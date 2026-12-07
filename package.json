@@ -9,5 +9,11 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "devDependencies": {
+    "@fission-ai/openspec": "^2.3.0"
+  },
+  "overrides": {
+    "tar": "^8.1.4"
+  }
 }
