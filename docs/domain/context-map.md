@@ -1,0 +1,50 @@
+# Context map
+
+Four bounded contexts, built as modules of one Node.js process sharing one SQLite file. Each context owns
+its tables; no context reads another's tables or imports another's internals. Terms: [glossary](glossary.md).
+
+```mermaid
+flowchart LR
+  Catalog -- "Meal view (open host service)" --> Planning
+  Catalog -- "Meal view" --> Shopping
+  Catalog -- "Meal view" --> Announcements
+  Planning -- "MenuConfirmed / ConfirmedMenuChanged" --> Shopping
+  Planning -- "Confirmed slots view" --> Announcements
+  Announcements -- "ACL" --> HA[(Home Assistant)]
+```
+
+## Contexts
+
+| Context | Owns | Kind | Aggregates |
+|---|---|---|---|
+| **Catalog** | Meals, ingredients, placement, announcement settings | Supporting; mostly CRUD with a few invariants | Meal |
+| **Planning** | Week menus, generation, suggestions, served history | **Core**: where the real rules are | Week menu |
+| **Shopping** | Ingredient needs and their pending/cleared lifecycle | Supporting, event-driven | Shopping list (or ingredient need; decided in its design) |
+| **Announcements** | Announcement worker, deliveries | Supporting, best effort, owns the only outside integration | Announcement delivery |
+
+## Relationships
+
+| Upstream → downstream | Pattern | How |
+|---|---|---|
+| Catalog → Planning | Customer/supplier, open host service | Catalog publishes a read-only *meal view* (id, name, category, active, placement, ingredients, announcement setting). Planning shapes it to its needs; Catalog keeps it stable. |
+| Catalog → Shopping | Same open host service | Shopping reads a meal's ingredients only when a menu is confirmed or changed. Editing a meal never touches the list. |
+| Catalog → Announcements | Same open host service | The worker reads the meal's current announcement setting each minute, so edits apply to the next announcement with nothing to update. |
+| Planning → Shopping | Domain events (published language) | On `MenuConfirmed` / `ConfirmedMenuChanged`, Shopping reconciles that week's needs from the full slot list: an ingredient already pending is not added again; a meal removed before clearing drops its pending needs; cleared needs stay cleared. |
+| Planning → Announcements | Customer/supplier, open host service | Planning publishes a *confirmed slots view* (slots of confirmed menus in a time range). The worker queries it; no events, no stored schedule. |
+| Announcements → Home Assistant | Anti-corruption layer | A *speaker* port with one operation (say text). The adapter calls an HA script over REST; entity names, voice and volume stay in HA. |
+
+## Shared kernel
+
+Kept deliberately tiny, changed only with all contexts in view:
+
+- `MealId`, `WeekId` (the Monday's date), `Mealtime` (`lunch` 13:00, `dinner` 21:00), `SlotRef` (week + date + mealtime).
+
+## Integration rules
+
+- Events are dispatched in-process after the publishing transaction commits; handlers reconcile from the
+  full slot list, so handling an event twice is harmless.
+- No in-memory timers: the announcement worker re-derives what is due every minute from stored state.
+
+## Open points (for the owning change's design)
+
+- Event delivery if the process dies between commit and dispatch (outbox, or Shopping reconciling on start).
