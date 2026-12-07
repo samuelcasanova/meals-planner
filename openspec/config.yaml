@@ -1,32 +1,50 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Personal experiment, built to learn practices reusable in brownfield work projects.
+  The design approach is Domain-Driven Design (DDD); see the DDD section in CLAUDE.md.
+  Ubiquitous language: docs/domain/glossary.md. Bounded contexts: docs/domain/context-map.md.
+  Input material (earlier specs, mockups) lives in docs/inputs/ and is reference, not truth.
+  Architecture decisions that outlive a single change are recorded as ADRs in docs/adr/.
+  The reader already knows their own input: never restate it, link to it and write only what is new.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Before drafting, make sure requirements were gathered with the interview-me skill; if open questions remain, list them instead of guessing
+    - Do not restate the user's input or docs/inputs/; link to them (file#section) and write only what is new - decisions, assumptions, gaps, risks
+    - Keep it under 300 words
+    - Name the bounded context(s) the change touches and any new domain terms
+    - Always state what is out of scope
+  specs:
+    - Use one spec folder per bounded context (or a capability inside one), named in the ubiquitous language
+    - Write requirements in glossary terms only; a new term must be added to docs/domain/glossary.md in the same change
+    - Every requirement has at least one testable scenario (GIVEN/WHEN/THEN) phrased as domain behaviour, not UI or database steps
+  design:
+    - Do not repeat requirements from specs; reference them and cover only how and why
+    - Model the domain explicitly - aggregates and their invariants, entities vs value objects, domain events, repositories per aggregate root
+    - Say which bounded context owns each concept and how contexts integrate (shared kernel, customer/supplier, anti-corruption layer)
+    - Keep the domain layer free of framework, database and UI dependencies
+    - Use the source-driven-development skill for framework and library choices, citing official docs
+    - Flag every decision that should become an ADR (context boundaries, aggregate boundaries, lasting tech choices)
+    - For each decision, give the options considered and why one won, in a few lines
+  tasks:
+    - Each task is a thin vertical slice that can be implemented, tested and committed on its own
+    - Each task names the test that proves it is done; domain-layer tests come before application and infrastructure code
+    - One line per task, no restating the design
+    - Include tasks to update docs/domain/glossary.md and docs/domain/context-map.md when they change
+    - Include a final task to write any ADRs flagged in design.md
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Follow the incremental-implementation and test-driven-development skills for every task (failing test first)
+      - Name code after the ubiquitous language; if the code needs a term the glossary lacks, stop and propose the term
+      - Enforce invariants inside aggregates; no anemic models where the domain has real rules, and no DDD ceremony in plain CRUD areas
+      - Commit after each task following the git-workflow-and-versioning skill
+      - Use the debugging-and-error-recovery skill when a test or build fails
+      - Before reporting the change as done, run the code-review-and-quality and code-simplification skills on the diff, including a check against the DDD rules
+      - Report progress as what changed and what is next, without repeating the plan
+  archive:
+    guidance:
+      - Before archiving, confirm the ADRs flagged in design.md exist in docs/adr/ (documentation-and-adrs skill)
+      - Confirm docs/domain/glossary.md and docs/domain/context-map.md match the archived specs
