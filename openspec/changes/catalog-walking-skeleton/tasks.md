@@ -15,8 +15,8 @@
 
 ## 3. Catalog application
 
-- [ ] 3.1 `AddMeal` with `InMemoryMealRepository`; verify `AddMeal.test.ts` covers added, duplicate in other spelling, accents ignored, empty name, unknown category
-- [ ] 3.2 `ListMeals` ordered by name key; verify `ListMeals.test.ts` covers alphabetical order and empty catalog
+- [x] 3.1 `AddMeal` with `InMemoryMealRepository`; verify `AddMeal.test.ts` covers added, duplicate in other spelling, accents ignored, empty name, unknown category
+- [x] 3.2 `ListMeals` ordered by name key; verify `ListMeals.test.ts` covers alphabetical order and empty catalog
 
 ## 4. Catalog persistence
 
