@@ -35,6 +35,7 @@ For anything that goes through OpenSpec, use it rather than Claude Code's built-
   - `save` inserts or updates by id, in every implementation; a method that only inserts is called `add`.
   - Shared contract tests run against every implementation and cover both the first save and saving again.
   - Uniqueness checks never count the aggregate being saved.
+  - `save` raises no business errors; business rules are checked before calling it. A database constraint may stay as a safety net.
 - **The domain layer:** it has no framework, database or UI dependencies, and its tests run without any of them.
 
 **Keep it proportional.** Use the tactical patterns where the domain has real rules. Plain CRUD areas stay simple. Boundary decisions (contexts, aggregates) get an ADR.
