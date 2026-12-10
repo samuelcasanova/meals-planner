@@ -54,8 +54,9 @@ consumer yet); offline support; OpenAPI docs; authentication.
    for no gain.
 3. **Fastify 5 + official `@fastify/type-provider-zod`**, built-in pino logger (`logger: true`), routes under
    `/api`, tested with `app.inject()` ([type providers](https://fastify.dev/docs/latest/Reference/Type-Providers/#zod),
-   [testing](https://fastify.dev/docs/latest/Guides/Testing/#testing-with-http-injection)). The community
-   `fastify-type-provider-zod` was rejected: v7 lists `@fastify/swagger` among its peer dependencies.
+   [testing](https://fastify.dev/docs/latest/Guides/Testing/#testing-with-http-injection)). Chosen over the community
+   `fastify-type-provider-zod` for being the officially maintained one; both list `@fastify/swagger` as a peer
+   dependency, so npm installs it although it is unused.
    Endpoints: `GET /api/meals`, `POST /api/meals`, `GET /api/health` (returns the version).
 4. **SQLite through built-in `node:sqlite`** (`Database` class, stability 1.2 release candidate in Node 26,
    [docs](https://nodejs.org/api/sqlite.html#class-database)) instead of `better-sqlite3` named in

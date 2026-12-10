@@ -25,9 +25,9 @@
 
 ## 5. HTTP API
 
-- [ ] 5.1 Fastify app factory with zod type provider, pino, `GET /api/health`, shared contracts in `src/apps/contracts`; verify `health.test.ts` via `inject`
-- [ ] 5.2 `POST /api/meals` and `GET /api/meals` mapping domain errors to 400/409; verify `meals.routes.test.ts` via `inject`
-- [ ] 5.3 Static serving of the built web with SPA fallback and graceful `SIGTERM` (close app and DB); verify `/platos` → `index.html`, `/api/unknown` → JSON 404 in `static.test.ts`
+- [x] 5.1 Fastify app factory with zod type provider, pino, `GET /api/health`, shared contracts in `src/apps/contracts`; verify `health.test.ts` via `inject`
+- [x] 5.2 `POST /api/meals` and `GET /api/meals` mapping domain errors to 400/409; verify `meals.routes.test.ts` via `inject`
+- [x] 5.3 Static serving of the built web with SPA fallback and graceful `SIGTERM` (close app and DB); verify `/platos` → `index.html`, `/api/unknown` → JSON 404 in `static.test.ts`
 
 ## 6. Web
 
