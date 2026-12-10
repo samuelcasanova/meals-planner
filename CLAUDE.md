@@ -30,6 +30,9 @@ For anything that goes through OpenSpec, use it rather than Claude Code's built-
 - **Value objects:** prefer them to primitives for domain concepts (money, email, IDs, quantities).
 - **Domain events:** use them for things the business cares about having happened, named in the past tense.
 - **Repositories:** one per aggregate root. Their interfaces live in the domain layer and their implementations in infrastructure.
+  - `save` inserts or updates by id, in every implementation; a method that only inserts is called `add`.
+  - Shared contract tests run against every implementation and cover both the first save and saving again.
+  - Uniqueness checks never count the aggregate being saved.
 - **The domain layer:** it has no framework, database or UI dependencies, and its tests run without any of them.
 
 **Keep it proportional.** Use the tactical patterns where the domain has real rules. Plain CRUD areas stay simple. Boundary decisions (contexts, aggregates) get an ADR.
