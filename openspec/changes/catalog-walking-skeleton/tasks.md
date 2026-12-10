@@ -2,9 +2,9 @@
 
 ## 1. Scaffolding
 
-- [ ] 1.1 Set `package.json` (ESM, `engines.node >=26`, scripts `dev`, `test`, `typecheck`, `build`, `start`) and tsconfig per design §2; verify `npm run typecheck` and `npm test` pass on an empty suite
-- [ ] 1.2 Create the folder layout (design §1) with Vitest `projects` node/jsdom; verify a placeholder test runs in each project
-- [ ] 1.3 Add the architecture test (domain imports only its own domain and the shared kernel); verify it fails on a deliberately forbidden import, then passes once removed
+- [x] 1.1 Set `package.json` (ESM, `engines.node >=26`, scripts `dev`, `test`, `typecheck`, `build`, `start`) and tsconfig per design §2; verify `npm run typecheck` and `npm test` pass on an empty suite
+- [x] 1.2 Create the folder layout (design §1) with Vitest `projects` node/jsdom; verify a placeholder test runs in each project
+- [x] 1.3 Add the architecture test (domain imports only its own domain and the shared kernel); verify it fails on a deliberately forbidden import, then passes once removed
 
 ## 2. Catalog domain
 
