@@ -5,6 +5,10 @@ export class MealId {
     this.value = value;
   }
 
+  static from(value: string): MealId {
+    return new MealId(value);
+  }
+
   static generate(): MealId {
     return new MealId(crypto.randomUUID());
   }

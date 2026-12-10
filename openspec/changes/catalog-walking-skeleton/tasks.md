@@ -20,8 +20,8 @@
 
 ## 4. Catalog persistence
 
-- [ ] 4.1 `node:sqlite` connection (WAL, transaction helper, close) and per-context migration runner; verify `migrations.test.ts` applies once and is idempotent on a temp file
-- [ ] 4.2 `SqliteMealRepository` + migration `0001` with `UNIQUE(name_key)`; verify one repository contract test suite passes for both in-memory and SQLite, including reopen-after-close (spec "Catalog survives restarts") and index backstop mapped to `MealNameAlreadyInCatalogError`
+- [x] 4.1 `node:sqlite` connection (WAL, transaction helper, close) and per-context migration runner; verify `migrations.test.ts` applies once and is idempotent on a temp file
+- [x] 4.2 `SqliteMealRepository` + migration `0001` with `UNIQUE(name_key)`; verify one repository contract test suite passes for both in-memory and SQLite, including reopen-after-close (spec "Catalog survives restarts") and index backstop mapped to `MealNameAlreadyInCatalogError`
 
 ## 5. HTTP API
 
