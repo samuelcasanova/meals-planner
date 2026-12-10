@@ -45,8 +45,8 @@
 
 ## 8. Decisions
 
-- [ ] 8.1 Write ADRs flagged in design.md: `docs/adr/0001-stack.md`, `0002-persistence-and-backup.md`, `0003-bounded-contexts-and-module-layout.md`; verify each lists options and why one won
-- [ ] 8.2 Check `docs/domain/context-map.md` against the implemented layout; verify it links ADR 0003 and nothing in it contradicts the code
+- [x] 8.1 Write ADRs flagged in design.md: `docs/adr/0001-stack.md`, `0002-persistence-and-backup.md`, `0003-bounded-contexts-and-module-layout.md`; verify each lists options and why one won
+- [x] 8.2 Check `docs/domain/context-map.md` against the implemented layout; verify it links ADR 0003 and nothing in it contradicts the code
 
 ## 9. Integration
 

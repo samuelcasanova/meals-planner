@@ -2,6 +2,7 @@
 
 Four bounded contexts, built as modules of one Node.js process sharing one SQLite file. Each context owns
 its tables; no context reads another's tables or imports another's internals. Terms: [glossary](glossary.md).
+The module layout and its reasons are in [ADR 0003](../adr/0003-bounded-contexts-and-module-layout.md).
 
 ```mermaid
 flowchart LR
