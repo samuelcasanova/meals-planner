@@ -1,3 +1,4 @@
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 const webTests = 'src/apps/web/**/*.test.{ts,tsx}';
@@ -14,10 +15,12 @@ export default defineConfig({
         },
       },
       {
+        plugins: [react()],
         test: {
           name: 'jsdom',
           environment: 'jsdom',
           include: [webTests],
+          setupFiles: ['src/apps/web/shared/testSetup.ts'],
         },
       },
     ],

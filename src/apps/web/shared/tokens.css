@@ -1,0 +1,37 @@
+:root {
+  --color-background: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-text: #1a1a17;
+  --color-text-muted: #5f5f58;
+  --color-accent: #1e6b4e;
+  --color-accent-strong: #14503a;
+  --color-border: #e4e4de;
+  --color-input-border: #d9d9d2;
+  --color-error: #b3261e;
+  --color-category-green: #1f9d55;
+  --color-category-blue: #2f6fdb;
+  --color-category-red: #d63b4f;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', var(--font-body);
+  --radius-control: 10px;
+  --radius-card: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

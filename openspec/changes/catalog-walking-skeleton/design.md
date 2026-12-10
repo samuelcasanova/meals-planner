@@ -40,7 +40,7 @@ consumer yet); offline support; OpenAPI docs; authentication.
 
 1. **Code layout: contexts as modules, Codely-style.** `src/contexts/<context>/{domain,application,infrastructure}`,
    `src/contexts/shared-kernel/`, `src/platform/` (technical plumbing shared by
-   the contexts, e.g. `platform/sqlite`; no domain code), `src/apps/server/` (Fastify, composition root), `src/apps/web/` (React),
+   the contexts, e.g. `platform/sqlite`; no domain code), `src/apps/server/` (Fastify, composition root), `src/apps/web/` (React, one folder per context plus `shared/`),
    `src/apps/contracts/` (zod schemas of the HTTP API, shared by server and web). Departs from the agreed
    `src/server|web|shared`: it shows context boundaries in the tree and matches the owner's Codely example.
    Rules: domain imports nothing outside its context's domain and the shared kernel; contexts import other

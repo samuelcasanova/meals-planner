@@ -10,5 +10,6 @@
     "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["vitest.config.ts", "src"]
+  "include": ["vitest.config.ts", "src"],
+  "exclude": ["src/apps/web"]
 }

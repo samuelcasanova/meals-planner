@@ -1,0 +1,45 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Meal } from '../../contracts/meals.ts';
+import { Platos } from './Platos.tsx';
+
+const meal = (name: string, category: Meal['category']): Meal => ({
+  id: crypto.randomUUID(),
+  name,
+  category,
+  active: true,
+});
+
+function renderPlatos(response: Response) {
+  vi.stubGlobal('fetch', vi.fn(async () => response));
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <Platos />
+    </QueryClientProvider>,
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Platos', () => {
+  it('lists each meal with its name and category label, in the order received', async () => {
+    renderPlatos(Response.json([meal('Albóndigas', 'red'), meal('Ensalada', 'green'), meal('Merluza', 'blue')]));
+
+    const rows = within(await screen.findByRole('list', { name: 'Lista de platos' })).getAllByRole('listitem');
+
+    expect(rows.map((row) => row.textContent)).toEqual(['AlbóndigasRojo', 'EnsaladaVerde', 'MerluzaAzul']);
+  });
+
+  it('says so when the catalog is empty', async () => {
+    renderPlatos(Response.json([]));
+
+    expect(await screen.findByText('Todavía no hay platos.')).toBeDefined();
+  });
+
+  it('says so when the catalog cannot be loaded', async () => {
+    renderPlatos(new Response(null, { status: 500 }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe('No se pudieron cargar los platos.');
+  });
+});

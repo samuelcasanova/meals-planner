@@ -31,10 +31,10 @@
 
 ## 6. Web
 
-- [ ] 6.1 Vite + React shell, `tokens.css` from the mockup, React Router with the Platos route, TanStack Query, dev proxy to `/api`; verify `npm run dev` shows the empty Platos state
-- [ ] 6.2 Platos list (name, colour dot + Spanish label, empty state); verify `Platos.test.tsx` with a mocked API
-- [ ] 6.3 "Añadir plato" form (name, tipo) refreshing the list and showing the duplicate/required errors in Spanish; verify `AddMealForm.test.tsx`
-- [ ] 6.4 Web manifest and 192/512 icons; verify Chrome DevTools "Application → Manifest" shows it installable on the local build
+- [x] 6.1 Vite + React shell, `tokens.css` from the mockup, React Router with the Platos route, TanStack Query, dev proxy to `/api`; verify `npm run dev` shows the empty Platos state
+- [x] 6.2 Platos list (name, colour dot + Spanish label, empty state); verify `Platos.test.tsx` with a mocked API
+- [x] 6.3 "Añadir plato" form (name, tipo) refreshing the list and showing the duplicate/required errors in Spanish; verify `AddMealForm.test.tsx`
+- [x] 6.4 Web manifest and 192/512 icons; verify Chrome DevTools "Application → Manifest" shows it installable on the local build
 
 ## 7. Delivery
 
