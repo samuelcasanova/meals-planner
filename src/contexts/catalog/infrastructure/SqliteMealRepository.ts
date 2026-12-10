@@ -36,6 +36,10 @@ export class SqliteMealRepository implements MealRepository {
     }
   }
 
+  async existsWithNameKey(nameKey: string): Promise<boolean> {
+    return this.database.prepare('SELECT 1 FROM meals WHERE name_key = ?').get(nameKey) !== undefined;
+  }
+
   async findAll(): Promise<Meal[]> {
     const rows = this.database.prepare('SELECT id, name, category, active FROM meals').all();
     return (rows as unknown as MealRow[]).map((row) => Meal.from({ ...row, active: row.active === 1 }));

@@ -55,11 +55,11 @@ describe.each<[string, () => MealRepository]>([
     expect(await repository.findAll()).toEqual([saved]);
   });
 
-  it('refuses a second meal with the same name key', async () => {
+  it('knows which name keys are taken', async () => {
     await repository.save(meal('Salmón al horno'));
 
-    await expect(repository.save(meal('salmon al horno'))).rejects.toThrow(MealNameAlreadyInCatalogError);
-    expect(await repository.findAll()).toHaveLength(1);
+    expect(await repository.existsWithNameKey(MealName.from('SALMON al horno').key)).toBe(true);
+    expect(await repository.existsWithNameKey(MealName.from('Salmón').key)).toBe(false);
   });
 
   it.each(['Lentejas', 'Lentejas estofadas'])('updates a stored meal saved again as "%s"', async (name) => {
@@ -72,16 +72,6 @@ describe.each<[string, () => MealRepository]>([
     expect(await repository.findAll()).toEqual([updated]);
   });
 
-  it('refuses an update that takes the name of another meal', async () => {
-    const lentils = meal('Lentejas');
-    const paella = meal('Paella');
-    await repository.save(lentils);
-    await repository.save(paella);
-    const renamed = Meal.from({ id: paella.id.value, name: 'lentejas', category: 'red', active: true });
-
-    await expect(repository.save(renamed)).rejects.toThrow(MealNameAlreadyInCatalogError);
-    expect(await repository.findAll()).toEqual([lentils, paella]);
-  });
 });
 
 describe('SqliteMealRepository across restarts', () => {
@@ -91,5 +81,15 @@ describe('SqliteMealRepository across restarts', () => {
     database.close();
 
     expect(await openSqliteRepository().findAll()).toEqual([saved]);
+  });
+});
+
+describe('SqliteMealRepository safety net', () => {
+  it('reports a name taken by another meal at the same moment as already in the catalog', async () => {
+    const repository = openSqliteRepository();
+    await repository.save(meal('Salmón al horno'));
+
+    await expect(repository.save(meal('salmon al horno'))).rejects.toThrow(MealNameAlreadyInCatalogError);
+    expect(await repository.findAll()).toHaveLength(1);
   });
 });
