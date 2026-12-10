@@ -24,10 +24,12 @@ For anything that goes through OpenSpec, use it rather than Claude Code's built-
 - **Ubiquitous language:** `docs/domain/glossary.md` is the single source of domain terms. Specs, code, tests and commit messages use these terms. Add a new term to the glossary in the same change that introduces it.
 - **Bounded contexts:** they are listed in `docs/domain/context-map.md`, with how each one integrates with the others (shared kernel, customer/supplier, anti-corruption layer). OpenSpec spec folders follow the bounded contexts.
 - **Context boundaries:** a context never reaches into another context's internals. Integration goes through explicit interfaces or domain events.
+- **Web app:** screens and their code live in `src/apps/web/<context>/`, with cross-context pieces in `src/apps/web/shared/`. A screen that uses several contexts belongs to the one the user is working in.
 
 **Tactical design**
 - **Aggregates:** they guard their invariants. Change state only through the aggregate root, and keep aggregates small.
 - **Value objects:** prefer them to primitives for domain concepts (money, email, IDs, quantities).
+  - Allowed values are listed once, in the domain; API contracts import that list and the database doesn't copy it.
 - **Domain events:** use them for things the business cares about having happened, named in the past tense.
 - **Repositories:** one per aggregate root. Their interfaces live in the domain layer and their implementations in infrastructure.
   - `save` inserts or updates by id, in every implementation; a method that only inserts is called `add`.
