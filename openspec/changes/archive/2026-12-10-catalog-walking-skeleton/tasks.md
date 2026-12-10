@@ -50,7 +50,7 @@
 
 ## 9. Integration
 
-- [ ] 9.1 Tag `v0.1.0`, deploy through the homeserver follow-up below, run the smoke test against the deployed URL; verify it passes from a phone on the VPN too
+- [x] 9.1 Tag `v0.1.0`, deploy through the homeserver follow-up below, run the smoke test against the deployed URL; verify it passes from a phone on the VPN too
 
 ## Workflow follow-up
 
