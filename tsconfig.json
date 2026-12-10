@@ -10,6 +10,6 @@
     "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["vitest.config.ts", "src"],
+  "include": ["vitest.config.ts", "playwright.config.ts", "e2e", "src"],
   "exclude": ["src/apps/web"]
 }

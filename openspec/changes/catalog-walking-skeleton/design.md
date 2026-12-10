@@ -85,7 +85,7 @@ consumer yet); offline support; OpenAPI docs; authentication.
 9. **Tests:** Vitest `projects` — `node` for contexts and server, `jsdom` for web
    ([projects](https://vitest.dev/guide/projects#configuration)); one Playwright smoke test with
    `baseURL` from `BASE_URL`, **read-only** (health + Platos renders) so it never writes to the real catalog.
-10. **Delivery:** multi-stage Dockerfile — build stage runs `vite build`; runtime `node:26.14-slim` with
+10. **Delivery:** multi-stage Dockerfile — build stage runs `vite build`; runtime `node:26.15-slim` with
     production `node_modules`, `src/`, and the built web; `USER node`; works with `read_only: true` and a
     `/data` volume. Config by env: `PORT` (3000), `DATABASE_PATH` (`/data/meals.db`). GitHub Actions on `v*`
     tags: type-check, test, build, push to ghcr.io (mirrors `ai-task-automation`).

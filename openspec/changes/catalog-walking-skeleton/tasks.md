@@ -38,10 +38,10 @@
 
 ## 7. Delivery
 
-- [ ] 7.1 Multi-stage Dockerfile; verify `docker run --read-only -v <tmp>:/data` serves Platos, and a meal added survives `docker restart`
+- [x] 7.1 Multi-stage Dockerfile; verify `docker run --read-only -v <tmp>:/data` serves Platos, and a meal added survives `docker restart`
 - [ ] 7.2 GitHub Actions publish workflow on `v*` tags (typecheck, test, build, push to ghcr.io); verify with `act` or the first tag run
-- [ ] 7.3 Read-only Playwright smoke test (`BASE_URL`, health + Platos renders); verify it passes against the local container
-- [ ] 7.4 README: run locally, env vars, release by tag; verify the commands run as written
+- [x] 7.3 Read-only Playwright smoke test (`BASE_URL`, health + Platos renders); verify it passes against the local container
+- [x] 7.4 README: run locally, env vars, release by tag; verify the commands run as written
 
 ## 8. Decisions
 

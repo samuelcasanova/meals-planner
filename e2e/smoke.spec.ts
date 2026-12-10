@@ -1,0 +1,18 @@
+import { expect, test } from '@playwright/test';
+
+// Runs against the real deployment, so it must never write to the catalog.
+test('the API is healthy', async ({ request }) => {
+  const response = await request.get('/api/health');
+
+  expect(response.ok()).toBe(true);
+  expect(await response.json()).toMatchObject({ status: 'ok' });
+});
+
+test('Platos shows the catalog', async ({ page }) => {
+  await page.goto('/platos');
+
+  await expect(page.getByRole('heading', { name: 'Platos' })).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'Lista de platos' }).or(page.getByText('Todavía no hay platos.')),
+  ).toBeVisible();
+});
