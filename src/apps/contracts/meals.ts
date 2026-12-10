@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { categoryValues } from '../../contexts/catalog/domain/Category.ts';
 
 export const mealSchema = z.object({
   id: z.uuid(),
   name: z.string(),
-  category: z.enum(['green', 'blue', 'red']),
+  category: z.enum(categoryValues),
   active: z.boolean(),
 });
 

@@ -1,8 +1,8 @@
 import { InvalidCategoryError } from './InvalidCategoryError.ts';
 
-const values = ['green', 'blue', 'red'] as const;
+export const categoryValues = ['green', 'blue', 'red'] as const;
 
-export type CategoryValue = (typeof values)[number];
+export type CategoryValue = (typeof categoryValues)[number];
 
 export class Category {
   readonly value: CategoryValue;
@@ -12,7 +12,7 @@ export class Category {
   }
 
   static from(raw: string): Category {
-    const value = values.find((candidate) => candidate === raw);
+    const value = categoryValues.find((candidate) => candidate === raw);
     if (!value) throw new InvalidCategoryError(raw);
     return new Category(value);
   }
