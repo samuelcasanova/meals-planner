@@ -55,13 +55,6 @@ describe.each<[string, () => MealRepository]>([
     expect(await repository.findAll()).toEqual([saved]);
   });
 
-  it('knows which name keys are taken', async () => {
-    await repository.save(meal('Salmón al horno'));
-
-    expect(await repository.existsWithNameKey(MealName.from('SALMON al horno').key)).toBe(true);
-    expect(await repository.existsWithNameKey(MealName.from('Salmón').key)).toBe(false);
-  });
-
   it('refuses a second meal with the same name key', async () => {
     await repository.save(meal('Salmón al horno'));
 

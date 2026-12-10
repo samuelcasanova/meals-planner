@@ -16,10 +16,6 @@ export class InMemoryMealRepository implements MealRepository {
     else this.meals[position] = meal;
   }
 
-  async existsWithNameKey(nameKey: string): Promise<boolean> {
-    return this.meals.some((meal) => meal.name.key === nameKey);
-  }
-
   async findAll(): Promise<Meal[]> {
     return [...this.meals];
   }

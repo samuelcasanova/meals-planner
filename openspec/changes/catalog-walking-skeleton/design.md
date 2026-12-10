@@ -26,9 +26,9 @@ consumer yet); offline support; OpenAPI docs; authentication.
 - **MealName** — value object: tidies spaces, rejects empty, exposes `key` (lower-case, accents removed via
   Unicode NFD, spaces collapsed) used for equality and ordering.
 - **Category** — value object over `green | blue | red`; the Spanish label is UI-only.
-- **Name uniqueness** spans aggregates, so the Meal aggregate cannot guard it. The `AddMeal` application
-  service checks `MealRepository.existsWithNameKey(key)`; a `UNIQUE` index on `name_key` is the backstop for
-  races and maps to the same domain error. Alternative rejected: a "Catalog" aggregate holding all meals —
+- **Name uniqueness** spans aggregates, so the Meal aggregate cannot guard it. `MealRepository.save`
+  owns it: it rejects a name key held by another meal with `MealNameAlreadyInCatalogError` (in SQLite, a
+  `UNIQUE` index on `name_key`, which also covers races). Alternative rejected: a "Catalog" aggregate holding all meals —
   one big aggregate locking every edit, for a rule the index enforces cheaply. **ADR (aggregate boundary).**
 - **MealRepository** — interface in `catalog/domain`, `SqliteMealRepository` in `catalog/infrastructure`,
   `InMemoryMealRepository` in tests.

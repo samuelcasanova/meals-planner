@@ -32,10 +32,10 @@ src/apps/contracts/           HTTP API schemas used by server and web
 
 - Considered: one `Catalog` aggregate holding all meals, which could guard unique names itself.
 - Why: it would be one large aggregate locked by every edit, for a rule a database index enforces cheaply.
-- Name uniqueness is therefore checked by the `AddMeal` use case, with a unique index as the backstop for races.
+- Name uniqueness is therefore owned by `MealRepository.save`, which rejects a name held by another meal. In SQLite a unique index enforces it, races included. A separate check in the `AddMeal` use case was dropped in review: it duplicated the rule and no test could tell it apart from the repository's.
 
 ## Consequences
 
 - Use cases return plain views such as `MealView`, not aggregates.
-- Every new check of uniqueness across aggregates needs the same pair: a check in the use case and an index.
+- A rule of uniqueness across aggregates belongs to the repository contract and its shared contract tests, which every implementation must pass.
 - The architecture test does not cover `src/apps/`, so the web layout is kept by convention (`CLAUDE.md`).
