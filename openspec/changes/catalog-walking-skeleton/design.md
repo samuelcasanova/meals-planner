@@ -33,7 +33,7 @@ consumer yet); offline support; OpenAPI docs; authentication.
 - **MealRepository** — interface in `catalog/domain`, `SqliteMealRepository` in `catalog/infrastructure`,
   `InMemoryMealRepository` in tests.
 - No domain event yet (`MealAdded` has no consumer; add it when Planning needs one).
-- Domain errors: `MealNameRequired`, `InvalidCategory`, `MealNameAlreadyInCatalog`; the HTTP adapter maps
+- Domain errors: `MealNameRequiredError`, `InvalidCategoryError`, `MealNameAlreadyInCatalogError`; the HTTP adapter maps
   them to 400/400/409.
 
 ## Decisions

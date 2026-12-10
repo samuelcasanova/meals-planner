@@ -8,7 +8,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Term | UI label | Meaning |
 |---|---|---|
 | Catalog | Platos | The closed list of meals the menu is built from. |
-| Meal | Plato | A dish that can fill a slot. Has a unique name, a category, ingredients, a placement, an optional announcement setting and an active flag. |
+| Meal | Plato | A dish that can fill a slot. Has a name unique in the catalog (compared ignoring case, accents and repeated/edge spaces), a category, ingredients, a placement, an optional announcement setting and an active flag. |
 | Category | Tipo | Colour tag of a meal: `green` (Verde · saludable), `blue` (Azul · equilibrado), `red` (Rojo · poco saludable). Visual only: no rule depends on it. |
 | Ingredient | Ingrediente | Something worth remembering to buy when its meal is in the menu. Not a recipe line: staples kept at home are left out. Value object: two names are equal ignoring case, accents and repeated/edge spaces. A meal never lists the same ingredient twice. |
 | Placement | Dónde puede ir | Where the generator may put a meal: allowed mealtimes, allowed weekdays, season and repeat gap. |

@@ -8,10 +8,10 @@
 
 ## 2. Catalog domain
 
-- [ ] 2.1 `MealName` value object (tidy spaces, required, `key` ignoring case/accents/spaces); verify `MealName.test.ts`
-- [ ] 2.2 `Category` value object (`green|blue|red`); verify `Category.test.ts` rejects `yellow`
-- [ ] 2.3 `Meal` aggregate with `Meal.add` (active on creation) and `MealRepository` interface; verify `Meal.test.ts`
-- [ ] 2.4 Add the meal-name uniqueness rule to the *Meal* row of `docs/domain/glossary.md`; verify it matches spec "Meal name is unique in the catalog"
+- [x] 2.1 `MealName` value object (tidy spaces, required, `key` ignoring case/accents/spaces); verify `MealName.test.ts`
+- [x] 2.2 `Category` value object (`green|blue|red`); verify `Category.test.ts` rejects `yellow`
+- [x] 2.3 `Meal` aggregate with `Meal.add` (active on creation) and `MealRepository` interface; verify `Meal.test.ts`
+- [x] 2.4 Add the meal-name uniqueness rule to the *Meal* row of `docs/domain/glossary.md`; verify it matches spec "Meal name is unique in the catalog"
 
 ## 3. Catalog application
 
@@ -21,7 +21,7 @@
 ## 4. Catalog persistence
 
 - [ ] 4.1 `node:sqlite` connection (WAL, transaction helper, close) and per-context migration runner; verify `migrations.test.ts` applies once and is idempotent on a temp file
-- [ ] 4.2 `SqliteMealRepository` + migration `0001` with `UNIQUE(name_key)`; verify one repository contract test suite passes for both in-memory and SQLite, including reopen-after-close (spec "Catalog survives restarts") and index backstop mapped to `MealNameAlreadyInCatalog`
+- [ ] 4.2 `SqliteMealRepository` + migration `0001` with `UNIQUE(name_key)`; verify one repository contract test suite passes for both in-memory and SQLite, including reopen-after-close (spec "Catalog survives restarts") and index backstop mapped to `MealNameAlreadyInCatalogError`
 
 ## 5. HTTP API
 
