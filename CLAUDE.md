@@ -34,6 +34,11 @@ For anything that goes through OpenSpec, use it rather than Claude Code's built-
 
 **Keep it proportional.** Use the tactical patterns where the domain has real rules. Plain CRUD areas stay simple. Boundary decisions (contexts, aggregates) get an ADR.
 
+## Code conventions
+
+- **Error classes:** the name of every class that extends `Error` ends in `Error` (`InvalidCategoryError`).
+- **Factory methods:** a static method that builds an object from raw values is called `from` (`Category.from(raw)`), not `of`.
+
 ## Writing for me: only what is new
 
 Write every plan, proposal, design and progress update the same way:
