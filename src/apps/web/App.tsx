@@ -1,6 +1,7 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router';
 import styles from './App.module.css';
 import { Ingredientes } from './catalog/Ingredientes.tsx';
+import { MealForm } from './catalog/MealForm.tsx';
 import { Platos } from './catalog/Platos.tsx';
 
 export function App() {
@@ -19,6 +20,8 @@ export function App() {
       <main className={styles.main}>
         <Routes>
           <Route path="/platos" element={<Platos />} />
+          <Route path="/platos/nuevo" element={<MealForm />} />
+          <Route path="/platos/:id" element={<MealForm />} />
           <Route path="/ingredientes" element={<Ingredientes />} />
           <Route path="*" element={<Navigate to="/platos" replace />} />
         </Routes>

@@ -34,6 +34,19 @@ describe('Platos', () => {
     expect(rows.map((row) => row.textContent)).toEqual(['AlbóndigasRojo', 'EnsaladaVerde', 'MerluzaAzul']);
   });
 
+  it('links each meal to its Editar plato screen', async () => {
+    const lentils = meal('Lentejas', 'green');
+    renderPlatos(Response.json([lentils]));
+
+    expect((await screen.findByRole('link', { name: /Lentejas/ })).getAttribute('href')).toBe(`/platos/${lentils.id}`);
+  });
+
+  it('links to Añadir plato', () => {
+    renderPlatos(Response.json([]));
+
+    expect(screen.getByRole('link', { name: 'Añadir plato' }).getAttribute('href')).toBe('/platos/nuevo');
+  });
+
   it('links to the ingredient list', () => {
     renderPlatos(Response.json([]));
 

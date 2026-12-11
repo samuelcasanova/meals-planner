@@ -15,6 +15,8 @@
 }
 
 .add {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0 16px;
   border: 0;
@@ -22,6 +24,7 @@
   background: var(--color-accent);
   color: var(--color-surface);
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -58,8 +61,14 @@
   padding: 8px 14px;
 }
 
-.row + .row {
+.row + .row,
+.item + .item {
   border-top: 1px solid var(--color-border);
+}
+
+a.row {
+  color: inherit;
+  text-decoration: none;
 }
 
 .dot {

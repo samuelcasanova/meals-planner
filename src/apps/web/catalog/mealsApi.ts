@@ -1,5 +1,12 @@
-import { mealErrorSchema, mealsSchema, type AddMealRequest, type Meal } from '../../contracts/meals.ts';
-import { AddMealRejectedError } from './AddMealRejectedError.ts';
+import {
+  mealErrorSchema,
+  mealSchema,
+  mealsSchema,
+  type AddMealRequest,
+  type EditMealRequest,
+  type Meal,
+} from '../../contracts/meals.ts';
+import { MealRejectedError } from './MealRejectedError.ts';
 
 export const mealsQueryKey = ['meals'];
 
@@ -9,14 +16,24 @@ export async function fetchMeals(): Promise<Meal[]> {
   return mealsSchema.parse(await response.json());
 }
 
-export async function addMeal(meal: AddMealRequest): Promise<void> {
-  const response = await fetch('/api/meals', {
-    method: 'POST',
+export async function fetchMeal(id: string): Promise<Meal> {
+  const response = await fetch(`/api/meals/${id}`);
+  if (!response.ok) throw new Error(`GET /api/meals/${id} answered ${response.status}`);
+  return mealSchema.parse(await response.json());
+}
+
+async function send(method: 'POST' | 'PUT', url: string, meal: AddMealRequest): Promise<void> {
+  const response = await fetch(url, {
+    method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(meal),
   });
   if (response.ok) return;
 
   const error = mealErrorSchema.safeParse(await response.json().catch(() => null));
-  throw new AddMealRejectedError(error.data?.code);
+  throw new MealRejectedError(error.data?.code);
 }
+
+export const addMeal = (meal: AddMealRequest) => send('POST', '/api/meals', meal);
+
+export const editMeal = (id: string, meal: EditMealRequest) => send('PUT', `/api/meals/${id}`, meal);
