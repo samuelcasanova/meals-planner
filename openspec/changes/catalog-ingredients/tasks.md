@@ -21,7 +21,7 @@
 
 ## 4. Decisions and release
 
-- [ ] 4.1 Write `docs/adr/0004-ingredient-is-its-own-aggregate.md`; verify it covers aggregate boundary and ownership, lists the options and why one won, and links the reversed interview decision
+- [x] 4.1 Write `docs/adr/0004-ingredient-is-its-own-aggregate.md`; verify it covers aggregate boundary and ownership, lists the options and why one won, and links the reversed interview decision
 - [ ] 4.2 Tag `v0.2.0`, deploy, run the smoke test against the deployed URL; verify `/ingredientes` loads and an added ingredient survives a container restart
 
 ## Workflow follow-up
