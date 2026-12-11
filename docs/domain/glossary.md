@@ -13,7 +13,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Ingredient | Ingrediente | Something worth remembering to buy when its meal is in the menu. Not a recipe line: staples kept at home are left out. Entity in the closed ingredient list: its name is unique, compared ignoring case, accents and repeated/edge spaces. A meal never lists the same ingredient twice. |
 | Placement | Dónde puede ir | Where the generator may put a meal: allowed mealtimes, allowed weekdays, season and repeat gap. |
 | Season | Temporada | Months in which a meal may be generated. Empty means all year. Checked against the slot's date. |
-| Repeat gap | No repetir hasta pasadas N semanas | N in 1–4 (default 2). A meal served in week W may be generated again from week W+N. Gap 1 allows it every week. |
+| Repeat gap | No repetir hasta pasadas N semanas | N in 1–8 (default 2). A meal served in week W may be generated again from week W+N. Gap 1 allows it every week. |
 | Announcement setting | Aviso | Optional per meal: kind (`defrost` Descongelar, `soak` Poner en remojo, `other` Otra cosa), lead time in hours before the slot, spoken text (default generated from kind, meal and day). |
 | Active / inactive | Activo | Inactive meals are never generated or suggested but stay in history and in menus that already hold them. |
 | Deactivate | Desactivar | What deleting a meal becomes once it has been served. A meal never served can be deleted. |

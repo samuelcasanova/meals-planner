@@ -13,11 +13,11 @@ Requires `catalog-ingredients` archived. Each group ends with a feature working 
 
 ## 2. Placement
 
-- [ ] 2.1 `Mealtime` values in the shared kernel, `Weekday`, `Placement` VO with `Placement.default()`; verify `Placement.test.ts` (default, no mealtime, no weekday, gap 0 and 9, month 13, season sorted)
-- [ ] 2.2 `Meal` holds placement; migration `0003` rebuilds `meals` with the default backfill; verify `migrations.test.ts` (existing meal gets the default, `name_key` stays unique) and contract tests round-trip placement
-- [ ] 2.3 `AddMeal`/`EditMeal`, `MealView` and contracts carry placement; verify application tests and `meals.routes.test.ts` (no mealtime → 400 `mealtime-required`)
-- [ ] 2.4 "Dónde puede ir" in `MealForm` (toggle buttons, gap select 1–8) and mealtimes as the Platos row subtitle; verify `MealForm.test.tsx` and `Platos.test.tsx`
-- [ ] 2.5 Glossary **Repeat gap** becomes 1–8; verify it matches spec "Placement of a meal"
+- [x] 2.1 `Mealtime` values in the shared kernel, `Weekday`, `Placement` VO with `Placement.default()`; verify `Placement.test.ts` (default, no mealtime, no weekday, gap 0 and 9, month 13, season sorted)
+- [x] 2.2 `Meal` holds placement; migration `0003` rebuilds `meals` with the default backfill; verify `migrations.test.ts` (existing meal gets the default, `name_key` stays unique) and contract tests round-trip placement
+- [x] 2.3 `AddMeal`/`EditMeal`, `MealView` and contracts carry placement; verify application tests and `meals.routes.test.ts` (no mealtime → 400 `mealtime-required`)
+- [x] 2.4 "Dónde puede ir" in `MealForm` (toggle buttons, gap select 1–8) and mealtimes as the Platos row subtitle; verify `MealForm.test.tsx` and `Platos.test.tsx`
+- [x] 2.5 Glossary **Repeat gap** becomes 1–8; verify it matches spec "Placement of a meal"
 
 ## 3. Ingredients of a meal
 
