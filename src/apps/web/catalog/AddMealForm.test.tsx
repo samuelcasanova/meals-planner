@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Meal, MealErrorCode } from '../../contracts/meals.ts';
 import { Platos } from './Platos.tsx';
@@ -19,7 +20,9 @@ function renderPlatos(answerToPost: () => Response) {
   vi.stubGlobal('fetch', fetch);
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <Platos />
+      <MemoryRouter>
+        <Platos />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
   return fetch;

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Meal } from '../../contracts/meals.ts';
 import { Platos } from './Platos.tsx';
@@ -15,7 +16,9 @@ function renderPlatos(response: Response) {
   vi.stubGlobal('fetch', vi.fn(async () => response));
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <Platos />
+      <MemoryRouter>
+        <Platos />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -29,6 +32,12 @@ describe('Platos', () => {
     const rows = within(await screen.findByRole('list', { name: 'Lista de platos' })).getAllByRole('listitem');
 
     expect(rows.map((row) => row.textContent)).toEqual(['AlbóndigasRojo', 'EnsaladaVerde', 'MerluzaAzul']);
+  });
+
+  it('links to the ingredient list', () => {
+    renderPlatos(Response.json([]));
+
+    expect(screen.getByRole('link', { name: 'Ingredientes' }).getAttribute('href')).toBe('/ingredientes');
   });
 
   it('says so when the catalog is empty', async () => {

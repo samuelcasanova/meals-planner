@@ -6,12 +6,12 @@
 
 ## 2. Add and list ingredients
 
-- [ ] 2.1 Extract the tidy/key helper from `MealName`; `IngredientName` VO; verify `IngredientName.test.ts` and `MealName.test.ts`
-- [ ] 2.2 `IngredientId` in the shared kernel; `Ingredient` aggregate (`add`, `rename`) and `IngredientRepository` interface; verify `Ingredient.test.ts` (rename keeps id)
-- [ ] 2.3 `InMemoryIngredientRepository`, `SqliteIngredientRepository`, migration `0002-ingredients.sql`; verify one contract suite for both: first save, save again, `findById`, reopen after close, own name not counted as taken
-- [ ] 2.4 `IngredientNameUniqueness`, `AddIngredient`, `ListIngredients`; verify their tests cover added, spaces tidied, empty name, other spelling taken, alphabetical order, empty list
-- [ ] 2.5 `GET` and `POST /api/ingredients` (400/409) in `ingredientRoutes.ts`; verify `ingredients.routes.test.ts` via `inject`
-- [ ] 2.6 Ingredientes screen at `/ingredientes`, linked from Platos, with list, empty state and `AddIngredientForm` (Spanish errors); verify `Ingredientes.test.tsx` and `AddIngredientForm.test.tsx`
+- [x] 2.1 Extract the tidy/key helper from `MealName`; `IngredientName` VO; verify `IngredientName.test.ts` and `MealName.test.ts`
+- [x] 2.2 `IngredientId` in the shared kernel; `Ingredient` aggregate (`add`, `rename`) and `IngredientRepository` interface; verify `Ingredient.test.ts` (rename keeps id)
+- [x] 2.3 `InMemoryIngredientRepository`, `SqliteIngredientRepository`, migration `0002-ingredients.sql`; verify one contract suite for both: first save, save again, `findById`, reopen after close, own name not counted as taken
+- [x] 2.4 `IngredientNameUniqueness`, `AddIngredient`, `ListIngredients`; verify their tests cover added, spaces tidied, empty name, other spelling taken, alphabetical order, empty list
+- [x] 2.5 `GET` and `POST /api/ingredients` (400/409) in `ingredientRoutes.ts`; verify `ingredients.routes.test.ts` via `inject`
+- [x] 2.6 Ingredientes screen at `/ingredientes`, linked from Platos, with list, empty state and `AddIngredientForm` (Spanish errors); verify `Ingredientes.test.tsx` and `AddIngredientForm.test.tsx`
 
 ## 3. Rename an ingredient
 

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { mealSchema, type MealErrorCode } from '../../contracts/meals.ts';
-import styles from './AddMealForm.module.css';
+import styles from './CatalogForm.module.css';
 import { AddMealRejectedError } from './AddMealRejectedError.ts';
 import { categoryLabels } from './categories.ts';
 import { addMeal, mealsQueryKey } from './mealsApi.ts';

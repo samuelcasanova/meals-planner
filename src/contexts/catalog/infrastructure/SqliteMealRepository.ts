@@ -2,8 +2,7 @@ import type { Database } from 'node:sqlite';
 import { Meal } from '../domain/Meal.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
 import type { MealRepository } from '../domain/MealRepository.ts';
-
-const SQLITE_CONSTRAINT_UNIQUE = 2067;
+import { isUniqueViolation } from './isUniqueViolation.ts';
 
 interface MealRow {
   id: string;
@@ -44,8 +43,4 @@ export class SqliteMealRepository implements MealRepository {
     const rows = this.database.prepare('SELECT id, name, category, active FROM meals').all();
     return (rows as unknown as MealRow[]).map((row) => Meal.from({ ...row, active: row.active === 1 }));
   }
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Error && 'errcode' in error && error.errcode === SQLITE_CONSTRAINT_UNIQUE;
 }
