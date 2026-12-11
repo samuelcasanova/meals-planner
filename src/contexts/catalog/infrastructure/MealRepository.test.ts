@@ -9,11 +9,20 @@ import { Meal } from '../domain/Meal.ts';
 import { MealName } from '../domain/MealName.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
 import type { MealRepository } from '../domain/MealRepository.ts';
+import { Placement } from '../domain/Placement.ts';
 import { InMemoryMealRepository } from './InMemoryMealRepository.ts';
 import { migrateCatalog } from './migrateCatalog.ts';
 import { SqliteMealRepository } from './SqliteMealRepository.ts';
 
-const meal = (name: string) => Meal.add({ name: MealName.from(name), category: Category.from('red') });
+const meal = (name: string, placement = Placement.default()) =>
+  Meal.add({ name: MealName.from(name), category: Category.from('red'), placement });
+
+const dinnerOnFridaysInWinter = Placement.from({
+  mealtimes: ['dinner'],
+  weekdays: ['friday'],
+  season: [1, 2, 12],
+  repeatGap: 8,
+});
 
 let directory: string;
 let database: Database;
@@ -48,7 +57,7 @@ describe.each<[string, () => MealRepository]>([
   });
 
   it('finds a saved meal with all its data', async () => {
-    const saved = meal('Salmón al horno');
+    const saved = meal('Salmón al horno', dinnerOnFridaysInWinter);
 
     await repository.save(saved);
 
@@ -63,7 +72,11 @@ describe.each<[string, () => MealRepository]>([
   it('updates a meal saved again after an edit', async () => {
     const stored = meal('Lentejas');
     await repository.save(stored);
-    const edited = stored.edit({ name: MealName.from('Lentejas estofadas'), category: Category.from('green') });
+    const edited = stored.edit({
+      name: MealName.from('Lentejas estofadas'),
+      category: Category.from('green'),
+      placement: dinnerOnFridaysInWinter,
+    });
 
     await repository.save(edited);
 
@@ -74,7 +87,7 @@ describe.each<[string, () => MealRepository]>([
   it('knows when a name is taken by another meal, not by itself', async () => {
     const stored = meal('Salmón al horno');
     await repository.save(stored);
-    const respelled = stored.edit({ name: MealName.from('SALMON al horno'), category: stored.category });
+    const respelled = stored.edit({ ...stored, name: MealName.from('SALMON al horno') });
 
     expect(await repository.isNameTakenByAnotherMeal(meal('SALMON al horno'))).toBe(true);
     expect(await repository.isNameTakenByAnotherMeal(meal('Salmón'))).toBe(false);
@@ -84,13 +97,18 @@ describe.each<[string, () => MealRepository]>([
   it.each(['Lentejas', 'Lentejas estofadas'])('updates a stored meal saved again as "%s"', async (name) => {
     const stored = meal('Lentejas');
     await repository.save(stored);
-    const updated = Meal.from({ id: stored.id.value, name, category: 'green', active: false });
+    const updated = Meal.from({
+      id: stored.id.value,
+      name,
+      category: 'green',
+      active: false,
+      placement: Placement.default(),
+    });
 
     await repository.save(updated);
 
     expect(await repository.findAll()).toEqual([updated]);
   });
-
 });
 
 describe('SqliteMealRepository across restarts', () => {

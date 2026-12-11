@@ -5,9 +5,12 @@ import { EditMeal } from '../../contexts/catalog/application/EditMeal.ts';
 import { GetMeal } from '../../contexts/catalog/application/GetMeal.ts';
 import { ListMeals } from '../../contexts/catalog/application/ListMeals.ts';
 import { InvalidCategoryError } from '../../contexts/catalog/domain/InvalidCategoryError.ts';
+import { InvalidPlacementError } from '../../contexts/catalog/domain/InvalidPlacementError.ts';
 import { MealNameAlreadyInCatalogError } from '../../contexts/catalog/domain/MealNameAlreadyInCatalogError.ts';
 import { MealNameRequiredError } from '../../contexts/catalog/domain/MealNameRequiredError.ts';
 import { MealNotFoundError } from '../../contexts/catalog/domain/MealNotFoundError.ts';
+import { MealtimeRequiredError } from '../../contexts/catalog/domain/MealtimeRequiredError.ts';
+import { WeekdayRequiredError } from '../../contexts/catalog/domain/WeekdayRequiredError.ts';
 import type { MealRepository } from '../../contexts/catalog/domain/MealRepository.ts';
 import {
   addMealSchema,
@@ -21,6 +24,9 @@ import {
 const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409, MealErrorCode][] = [
   [MealNameRequiredError, 400, 'meal-name-required'],
   [InvalidCategoryError, 400, 'invalid-category'],
+  [MealtimeRequiredError, 400, 'mealtime-required'],
+  [WeekdayRequiredError, 400, 'weekday-required'],
+  [InvalidPlacementError, 400, 'invalid-placement'],
   [MealNameAlreadyInCatalogError, 409, 'meal-name-already-in-catalog'],
   [MealNotFoundError, 404, 'meal-not-found'],
 ];

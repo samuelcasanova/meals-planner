@@ -5,8 +5,10 @@ import { Meal } from './Meal.ts';
 import { MealName } from './MealName.ts';
 import { MealNameAlreadyInCatalogError } from './MealNameAlreadyInCatalogError.ts';
 import { MealNameUniqueness } from './MealNameUniqueness.ts';
+import { Placement } from './Placement.ts';
 
-const meal = (name: string) => Meal.add({ name: MealName.from(name), category: Category.from('green') });
+const meal = (name: string) =>
+  Meal.add({ name: MealName.from(name), category: Category.from('green'), placement: Placement.default() });
 
 describe('MealNameUniqueness', () => {
   let meals: InMemoryMealRepository;

@@ -97,6 +97,18 @@ a.row {
   font-weight: 600;
 }
 
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.detail {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
 .category {
   font-size: 12px;
   color: var(--color-text-muted);

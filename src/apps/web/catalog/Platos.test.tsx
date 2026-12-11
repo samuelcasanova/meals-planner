@@ -2,13 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Meal } from '../../contracts/meals.ts';
+import { defaultPlacement, type Meal } from '../../contracts/meals.ts';
 import { Platos } from './Platos.tsx';
 
-const meal = (name: string, category: Meal['category']): Meal => ({
+const meal = (name: string, category: Meal['category'], mealtimes = defaultPlacement.mealtimes): Meal => ({
   id: crypto.randomUUID(),
   name,
   category,
+  placement: { ...defaultPlacement, mealtimes },
   active: true,
 });
 
@@ -26,12 +27,22 @@ function renderPlatos(response: Response) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Platos', () => {
-  it('lists each meal with its name and category label, in the order received', async () => {
-    renderPlatos(Response.json([meal('Albóndigas', 'red'), meal('Ensalada', 'green'), meal('Merluza', 'blue')]));
+  it('lists each meal with its name, mealtimes and category label, in the order received', async () => {
+    renderPlatos(
+      Response.json([
+        meal('Albóndigas', 'red'),
+        meal('Ensalada', 'green', ['lunch']),
+        meal('Merluza', 'blue', ['dinner']),
+      ]),
+    );
 
     const rows = within(await screen.findByRole('list', { name: 'Lista de platos' })).getAllByRole('listitem');
 
-    expect(rows.map((row) => row.textContent)).toEqual(['AlbóndigasRojo', 'EnsaladaVerde', 'MerluzaAzul']);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'AlbóndigasComida o cenaRojo',
+      'EnsaladaComidaVerde',
+      'MerluzaCenaAzul',
+    ]);
   });
 
   it('links each meal to its Editar plato screen', async () => {

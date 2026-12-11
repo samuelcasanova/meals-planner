@@ -3,10 +3,23 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Meal, MealErrorCode } from '../../contracts/meals.ts';
+import { defaultPlacement, type Meal, type MealErrorCode } from '../../contracts/meals.ts';
 import { App } from '../App.tsx';
 
-const lentils: Meal = { id: crypto.randomUUID(), name: 'Lentejas', category: 'green', active: true };
+const dinnerOnFridays: Meal['placement'] = {
+  mealtimes: ['dinner'],
+  weekdays: ['friday'],
+  season: [11, 12],
+  repeatGap: 3,
+};
+
+const lentils: Meal = {
+  id: crypto.randomUUID(),
+  name: 'Lentejas',
+  category: 'green',
+  placement: dinnerOnFridays,
+  active: true,
+};
 
 const stored = (url: string) => (url === '/api/meals' ? Response.json([lentils]) : Response.json(lentils));
 
@@ -31,6 +44,25 @@ function renderAt(path: string, answerToSave = () => Response.json(lentils), ans
 const nameField = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Nombre' });
 const categoryButton = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) });
 
+const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const months = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+];
+const pressed = (names: string[]) =>
+  names.filter((name) => screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true');
+const gapSelect = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'No repetir hasta pasadas' });
+
 const rejection = (code: MealErrorCode, status: number) => () => Response.json({ code, message: 'x' }, { status });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -45,7 +77,13 @@ describe('MealForm at /platos/nuevo', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByRole('heading', { name: 'Platos' })).toBeDefined();
-    expect(saved).toEqual([{ url: '/api/meals', method: 'POST', body: { name: 'Lentejas', category: 'blue' } }]);
+    expect(saved).toEqual([
+      {
+        url: '/api/meals',
+        method: 'POST',
+        body: { name: 'Lentejas', category: 'blue', placement: defaultPlacement },
+      },
+    ]);
   });
 
   it('starts with Verde chosen, one Tipo at a time', async () => {
@@ -104,7 +142,11 @@ describe('MealForm at /platos/:id', () => {
 
     expect(await screen.findByRole('heading', { name: 'Platos' })).toBeDefined();
     expect(saved).toEqual([
-      { url: `/api/meals/${lentils.id}`, method: 'PUT', body: { name: 'Lentejas estofadas', category: 'blue' } },
+      {
+        url: `/api/meals/${lentils.id}`,
+        method: 'PUT',
+        body: { name: 'Lentejas estofadas', category: 'blue', placement: dinnerOnFridays },
+      },
     ]);
   });
 
@@ -121,5 +163,71 @@ describe('MealForm at /platos/:id', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe('No se pudo cargar el plato.');
     expect(screen.queryByRole('textbox')).toBeNull();
+  });
+});
+
+describe('MealForm, Dónde puede ir', () => {
+  it('starts a new meal with the default placement', () => {
+    renderAt('/platos/nuevo');
+
+    expect(pressed(['Comida', 'Cena'])).toEqual(['Comida', 'Cena']);
+    expect(pressed(days)).toEqual(days);
+    expect(pressed(months)).toEqual(months);
+    expect(screen.getByText('Todo el año.')).toBeDefined();
+    expect(gapSelect().value).toBe('2');
+    expect([...gapSelect().options].map((option) => option.text)).toEqual([
+      '1 semana',
+      '2 semanas',
+      '3 semanas',
+      '4 semanas',
+      '5 semanas',
+      '6 semanas',
+      '7 semanas',
+      '8 semanas',
+    ]);
+  });
+
+  it('sends the placement chosen', async () => {
+    const { saved, user } = renderAt('/platos/nuevo', () => Response.json(lentils, { status: 201 }));
+
+    await user.type(nameField(), 'Cocido');
+    await user.click(screen.getByRole('button', { name: 'Comida' }));
+    await user.click(screen.getByRole('button', { name: 'Lunes' }));
+    for (const month of months.slice(2, 11)) await user.click(screen.getByRole('button', { name: month }));
+    await user.selectOptions(gapSelect(), '4 semanas');
+
+    expect(screen.getByText('Sale 3 meses al año; el resto no se propone.')).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('heading', { name: 'Platos' });
+    expect(saved[0]?.body).toMatchObject({
+      placement: {
+        mealtimes: ['dinner'],
+        weekdays: ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+        season: [1, 2, 12],
+        repeatGap: 4,
+      },
+    });
+  });
+
+  it('shows the stored placement of a meal', async () => {
+    renderAt(`/platos/${lentils.id}`);
+
+    await screen.findByRole('textbox', { name: 'Nombre' });
+    expect(pressed(['Comida', 'Cena'])).toEqual(['Cena']);
+    expect(pressed(days)).toEqual(['Viernes']);
+    expect(pressed(months)).toEqual(['Noviembre', 'Diciembre']);
+    expect(gapSelect().value).toBe('3');
+  });
+
+  it.each([
+    [rejection('mealtime-required', 400), 'Elige comida, cena o las dos.'],
+    [rejection('weekday-required', 400), 'Elige al menos un día.'],
+  ])('explains a placement rejection in Spanish (%#)', async (answer, message) => {
+    const { user } = renderAt('/platos/nuevo', answer);
+
+    await user.type(nameField(), 'Cocido');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
   });
 });

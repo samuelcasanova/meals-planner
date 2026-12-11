@@ -10,9 +10,27 @@ interface MealRow {
   name: string;
   category: string;
   active: number;
+  mealtimes: string;
+  weekdays: string;
+  season: string;
+  repeat_gap: number;
 }
 
-const toMeal = (row: MealRow): Meal => Meal.from({ ...row, active: row.active === 1 });
+const columns = 'id, name, category, active, mealtimes, weekdays, season, repeat_gap';
+
+const toMeal = (row: MealRow): Meal =>
+  Meal.from({
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    active: row.active === 1,
+    placement: {
+      mealtimes: JSON.parse(row.mealtimes),
+      weekdays: JSON.parse(row.weekdays),
+      season: JSON.parse(row.season),
+      repeatGap: row.repeat_gap,
+    },
+  });
 
 export class SqliteMealRepository implements MealRepository {
   private readonly database: Database;
@@ -23,15 +41,31 @@ export class SqliteMealRepository implements MealRepository {
 
   async save(meal: Meal): Promise<void> {
     const upsert = this.database.prepare(`
-      INSERT INTO meals (id, name, name_key, category, active) VALUES (?, ?, ?, ?, ?)
+      INSERT INTO meals (id, name, name_key, category, active, mealtimes, weekdays, season, repeat_gap)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (id) DO UPDATE SET
         name = excluded.name,
         name_key = excluded.name_key,
         category = excluded.category,
-        active = excluded.active
+        active = excluded.active,
+        mealtimes = excluded.mealtimes,
+        weekdays = excluded.weekdays,
+        season = excluded.season,
+        repeat_gap = excluded.repeat_gap
     `);
+    const { placement } = meal;
     try {
-      upsert.run(meal.id.value, meal.name.value, meal.name.key, meal.category.value, Number(meal.active));
+      upsert.run(
+        meal.id.value,
+        meal.name.value,
+        meal.name.key,
+        meal.category.value,
+        Number(meal.active),
+        JSON.stringify(placement.mealtimes),
+        JSON.stringify(placement.weekdays),
+        JSON.stringify(placement.season),
+        placement.repeatGap,
+      );
     } catch (error) {
       if (isUniqueViolation(error)) throw new MealNameAlreadyInCatalogError(meal.name.value);
       throw error;
@@ -39,12 +73,12 @@ export class SqliteMealRepository implements MealRepository {
   }
 
   async findById(id: MealId): Promise<Meal | undefined> {
-    const row = this.database.prepare('SELECT id, name, category, active FROM meals WHERE id = ?').get(id.value);
+    const row = this.database.prepare(`SELECT ${columns} FROM meals WHERE id = ?`).get(id.value);
     return row === undefined ? undefined : toMeal(row as unknown as MealRow);
   }
 
   async findAll(): Promise<Meal[]> {
-    const rows = this.database.prepare('SELECT id, name, category, active FROM meals').all();
+    const rows = this.database.prepare(`SELECT ${columns} FROM meals`).all();
     return (rows as unknown as MealRow[]).map(toMeal);
   }
 

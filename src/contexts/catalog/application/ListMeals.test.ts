@@ -13,7 +13,13 @@ describe('ListMeals', () => {
     const meals = await new ListMeals(repository).run();
 
     expect(meals.map((meal) => meal.name)).toEqual(['Albóndigas', 'Éclair', 'ensalada', 'Tortilla']);
-    expect(meals[0]).toEqual({ id: expect.any(String), name: 'Albóndigas', category: 'blue', active: true });
+    expect(meals[0]).toEqual({
+      id: expect.any(String),
+      name: 'Albóndigas',
+      category: 'blue',
+      placement: expect.objectContaining({ repeatGap: 2 }),
+      active: true,
+    });
   });
 
   it('is empty for an empty catalog', async () => {

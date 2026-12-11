@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InvalidCategoryError } from '../domain/InvalidCategoryError.ts';
+import { InvalidPlacementError } from '../domain/InvalidPlacementError.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
 import { MealNameRequiredError } from '../domain/MealNameRequiredError.ts';
 import { MealNotFoundError } from '../domain/MealNotFoundError.ts';
+import { WeekdayRequiredError } from '../domain/WeekdayRequiredError.ts';
 import { InMemoryMealRepository } from '../infrastructure/InMemoryMealRepository.ts';
 import { AddMeal } from './AddMeal.ts';
 import { EditMeal } from './EditMeal.ts';
 import { ListMeals } from './ListMeals.ts';
+
+const dinnerOnFridays = { mealtimes: ['dinner'], weekdays: ['friday'], season: [11, 12], repeatGap: 3 };
 
 describe('EditMeal', () => {
   let meals: InMemoryMealRepository;
@@ -20,33 +24,46 @@ describe('EditMeal', () => {
     chickpeasId = (await new AddMeal(meals).run({ name: 'Garbanzos', category: 'green' })).id;
   });
 
+  const edit = (changes: { name?: string; category?: string; placement?: typeof dinnerOnFridays }) =>
+    editMeal.run({ id: chickpeasId, name: 'Garbanzos', category: 'green', placement: dinnerOnFridays, ...changes });
+
   const listed = async () => (await new ListMeals(meals).run()).map(({ name, category }) => `${name} ${category}`);
 
-  it('changes name and category, keeping id and active flag', async () => {
-    const view = await editMeal.run({ id: chickpeasId, name: '  Garbanzos   con espinacas ', category: 'blue' });
+  it('replaces name, category and placement, keeping id and active flag', async () => {
+    const view = await edit({ name: '  Garbanzos   con espinacas ', category: 'blue' });
 
-    expect(view).toEqual({ id: chickpeasId, name: 'Garbanzos con espinacas', category: 'blue', active: true });
+    expect(view).toEqual({
+      id: chickpeasId,
+      name: 'Garbanzos con espinacas',
+      category: 'blue',
+      placement: dinnerOnFridays,
+      active: true,
+    });
     expect(await listed()).toEqual(['Garbanzos con espinacas blue', 'Lentejas green']);
   });
 
   it('allows respelling its own name', async () => {
-    await editMeal.run({ id: chickpeasId, name: 'GARBANZOS', category: 'green' });
+    await edit({ name: 'GARBANZOS' });
 
     expect(await listed()).toEqual(['GARBANZOS green', 'Lentejas green']);
   });
 
   it.each([
-    ['lentejas', 'green', MealNameAlreadyInCatalogError],
-    ['  ', 'green', MealNameRequiredError],
-    ['Garbanzos', 'yellow', InvalidCategoryError],
-  ])('rejects "%s" %s and leaves the meal unchanged', async (name, category, error) => {
-    await expect(editMeal.run({ id: chickpeasId, name, category })).rejects.toThrow(error);
-    expect(await listed()).toEqual(['Garbanzos green', 'Lentejas green']);
+    [{ name: 'lentejas' }, MealNameAlreadyInCatalogError],
+    [{ name: '  ' }, MealNameRequiredError],
+    [{ category: 'yellow' }, InvalidCategoryError],
+    [{ placement: { ...dinnerOnFridays, weekdays: [] } }, WeekdayRequiredError],
+    [{ placement: { ...dinnerOnFridays, repeatGap: 9 } }, InvalidPlacementError],
+  ])('rejects %o and leaves the meal unchanged', async (changes, error) => {
+    const before = await new ListMeals(meals).run();
+
+    await expect(edit(changes)).rejects.toThrow(error);
+    expect(await new ListMeals(meals).run()).toEqual(before);
   });
 
   it('rejects an unknown meal', async () => {
-    await expect(editMeal.run({ id: crypto.randomUUID(), name: 'Paella', category: 'red' })).rejects.toThrow(
-      MealNotFoundError,
-    );
+    await expect(
+      editMeal.run({ id: crypto.randomUUID(), name: 'Paella', category: 'red', placement: dinnerOnFridays }),
+    ).rejects.toThrow(MealNotFoundError);
   });
 });

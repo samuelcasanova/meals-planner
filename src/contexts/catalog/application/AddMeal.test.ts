@@ -2,8 +2,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { InvalidCategoryError } from '../domain/InvalidCategoryError.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
 import { MealNameRequiredError } from '../domain/MealNameRequiredError.ts';
+import { MealtimeRequiredError } from '../domain/MealtimeRequiredError.ts';
 import { InMemoryMealRepository } from '../infrastructure/InMemoryMealRepository.ts';
 import { AddMeal } from './AddMeal.ts';
+
+const defaultPlacement = {
+  mealtimes: ['lunch', 'dinner'],
+  weekdays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+  season: [],
+  repeatGap: 2,
+};
 
 describe('AddMeal', () => {
   let repository: InMemoryMealRepository;
@@ -16,11 +24,23 @@ describe('AddMeal', () => {
 
   const storedNames = async () => (await repository.findAll()).map((meal) => meal.name.value);
 
-  it('adds an active meal to the catalog', async () => {
+  it('adds an active meal with the default placement when none is given', async () => {
     const added = await addMeal.run({ name: 'Lentejas', category: 'green' });
 
-    expect(added).toEqual({ id: expect.any(String), name: 'Lentejas', category: 'green', active: true });
+    expect(added).toEqual({
+      id: expect.any(String),
+      name: 'Lentejas',
+      category: 'green',
+      placement: defaultPlacement,
+      active: true,
+    });
     expect(await storedNames()).toEqual(['Lentejas']);
+  });
+
+  it('adds a meal with the placement given', async () => {
+    const placement = { mealtimes: ['dinner'], weekdays: ['friday', 'saturday'], season: [6, 7, 8], repeatGap: 4 };
+
+    expect((await addMeal.run({ name: 'Gazpacho', category: 'green', placement })).placement).toEqual(placement);
   });
 
   it.each([
@@ -36,6 +56,7 @@ describe('AddMeal', () => {
   it.each([
     [{ name: '   ', category: 'green' }, MealNameRequiredError],
     [{ name: 'Paella', category: 'yellow' }, InvalidCategoryError],
+    [{ name: 'Paella', category: 'red', placement: { ...defaultPlacement, mealtimes: [] } }, MealtimeRequiredError],
   ])('rejects %o and leaves the catalog unchanged', async (input, error) => {
     await expect(addMeal.run(input)).rejects.toThrow(error);
     expect(await storedNames()).toEqual([]);
