@@ -16,6 +16,7 @@ rules:
     - Name the bounded context(s) the change touches and any new domain terms
     - Always state what is out of scope
   specs:
+    - Specify only behaviour specific to this domain. Generic behaviour is assumed, never written as a requirement or scenario - entities keep their identity when changed, can be added, changed and listed (possibly empty), survive restarts, and unknown ids are rejected; value objects compare by value; a uniqueness rule never counts the item itself
     - Use one spec folder per bounded context (or a capability inside one), named in the ubiquitous language
     - Write requirements in glossary terms only; a new term must be added to docs/domain/glossary.md in the same change
     - Every requirement has at least one testable scenario (GIVEN/WHEN/THEN) phrased as domain behaviour, not UI or database steps
