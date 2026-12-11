@@ -1,0 +1,30 @@
+# catalog/ingredients Specification
+
+## Purpose
+
+The closed list of ingredients that meals refer to: what is worth remembering to buy. Ingredients can be added
+and renamed.
+
+## Requirements
+
+### Requirement: Ingredient name
+The system SHALL store an ingredient's name with leading, trailing and repeated spaces removed, SHALL reject a
+name that is then empty, and SHALL reject a name equal to another ingredient's name, comparing ignoring case,
+accents and spaces.
+
+#### Scenario: Spaces tidied
+- **WHEN** an ingredient "  Pan   rallado " is added
+- **THEN** the list contains "Pan rallado"
+
+#### Scenario: Same name in another spelling
+- **GIVEN** the list contains "Limón"
+- **WHEN** an ingredient "limon" is added
+- **THEN** the addition is rejected because the name is already in the list
+
+### Requirement: Ingredient list order
+The system SHALL list ingredients alphabetically, ignoring case and accents.
+
+#### Scenario: Case and accents ignored
+- **GIVEN** the list contains "Zanahoria", "aceite" and "Ñora"
+- **WHEN** the ingredients are listed
+- **THEN** they are listed as "aceite", "Ñora", "Zanahoria"
