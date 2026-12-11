@@ -38,13 +38,12 @@ changed; where it departs from specs.md this file wins. Terms: [glossary](../dom
 ## Ingredients
 
 - An ingredient is what to remember to buy for a meal, not a recipe line; staples are simply not listed.
-- Value object, no identity: names equal ignoring case, accents and spaces; no duplicates in a meal;
-  autocomplete from known names when editing. "Editar plato" hint becomes "Solo lo que hay que acordarse de
-  comprar".
-- Kept as a value object even with the future To Do link (decided 2026-12-10). Each ingredient will go to one
-  of ~7 To Do lists (6 sections of one supermarket, 1 for another). That **destination** belongs to Shopping,
-  as an entity keyed by the ingredient's normalized name, not to Catalog. Renaming an ingredient then means
-  choosing its destination again, which is accepted.
+- **Entity with identity** (2026-12-11, reverses the 2026-12-10 decision): ingredients form a closed list that
+  meals pick from; names are unique ignoring case, accents and spaces; no duplicates in a meal. "Editar plato"
+  hint becomes "Solo lo que hay que acordarse de comprar".
+- Each ingredient will go to one of ~7 To Do lists (6 sections of one supermarket, 1 for another). That
+  **destination** belongs to Shopping, keyed by `IngredientId`, so renaming an ingredient keeps it. Catalog
+  owns the ingredient list.
 - **No destinations in the MVP**: no grouping by destination, no per-ingredient setting. Both arrive with the
   Microsoft To Do integration.
 

@@ -18,7 +18,7 @@ flowchart LR
 
 | Context | Owns | Kind | Aggregates |
 |---|---|---|---|
-| **Catalog** | Meals, ingredients, placement, announcement settings | Supporting; mostly CRUD with a few invariants | Meal |
+| **Catalog** | Meals, ingredients, placement, announcement settings | Supporting; mostly CRUD with a few invariants | Meal, Ingredient |
 | **Planning** | Week menus, generation, suggestions, served history | **Core**: where the real rules are | Week menu |
 | **Shopping** | Ingredient needs and their pending/cleared lifecycle | Supporting, event-driven | Shopping list (or ingredient need; decided in its design) |
 | **Announcements** | Announcement worker, deliveries | Supporting, best effort, owns the only outside integration | Announcement delivery |
@@ -38,7 +38,7 @@ flowchart LR
 
 Kept deliberately tiny, changed only with all contexts in view:
 
-- `MealId`, `WeekId` (the Monday's date), `Mealtime` (`lunch` 13:00, `dinner` 21:00), `SlotRef` (week + date + mealtime).
+- `MealId`, `IngredientId` (Shopping keys needs and destinations by it), `WeekId` (the Monday's date), `Mealtime` (`lunch` 13:00, `dinner` 21:00), `SlotRef` (week + date + mealtime).
 
 ## Integration rules
 

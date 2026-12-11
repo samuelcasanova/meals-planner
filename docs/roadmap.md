@@ -9,17 +9,18 @@ Decisions behind the order: [interview-outcome.md](inputs/interview-outcome.md).
 | # | Change | Context | Scope | Status |
 |---|---|---|---|---|
 | 1 | `catalog-walking-skeleton` | Catalog | Add a meal (name, colour) and list it, through every layer, deployed | Archived 2026-12-10 |
-| 2 | `catalog-meal-details` | Catalog | Ingredients with autocomplete, placement (mealtimes, days, season, gap), search and colour filter, rename, deactivate instead of delete | Next |
-| 3 | `catalog-seed-import` | Catalog | One-off import of `seed/meals.yaml` into an empty catalog | Waits for the fridge-magnets photo |
-| 4 | `planning-generate-draft` | Planning | Week menu, generate the next week's draft obeying the generation rules, pinned and empty slots | Planned |
-| 5 | `planning-edit-menu` | Planning | Replace with suggestions, move (swap), rule warnings, undo | Planned |
-| 6 | `planning-confirm` | Planning | Confirm, served history, publish `MenuConfirmed` / `ConfirmedMenuChanged`, confirmed slots view | Planned |
-| 7 | `shopping-staging-list` | Shopping | Ingredient needs from confirmed menus, per-ingredient copy, clear list | Planned |
-| 8 | `announcements-speaker` | Catalog, Announcements | Per-meal announcement setting, "Probar" through Home Assistant | Planned |
-| 9 | `announcements-scheduling` | Announcements | Minute worker, deliveries (sent/failed), Avisos screen | Planned |
+| 2 | `catalog-ingredients` | Catalog | Closed ingredient list: add, rename, list | Next |
+| 3 | `catalog-meal-details` | Catalog | Ingredients picked from the list, placement (mealtimes, days, season, gap), search and colour filter, rename, deactivate instead of delete | Planned |
+| 4 | `catalog-seed-import` | Catalog | One-off import of `seed/meals.yaml` into an empty catalog | Waits for the fridge-magnets photo |
+| 5 | `planning-generate-draft` | Planning | Week menu, generate the next week's draft obeying the generation rules, pinned and empty slots | Planned |
+| 6 | `planning-edit-menu` | Planning | Replace with suggestions, move (swap), rule warnings, undo | Planned |
+| 7 | `planning-confirm` | Planning | Confirm, served history, publish `MenuConfirmed` / `ConfirmedMenuChanged`, confirmed slots view | Planned |
+| 8 | `shopping-staging-list` | Shopping | Ingredient needs from confirmed menus, per-ingredient copy, clear list | Planned |
+| 9 | `announcements-speaker` | Catalog, Announcements | Per-meal announcement setting, "Probar" through Home Assistant | Planned |
+| 10 | `announcements-scheduling` | Announcements | Minute worker, deliveries (sent/failed), Avisos screen | Planned |
 
 ## After the MVP
 
 | # | Change | Context | Scope | Status |
 |---|---|---|---|---|
-| 10 | `shopping-todo-sync` | Shopping | Microsoft To Do integration (Graph, anti-corruption layer), ingredient destinations (~7 lists), list grouped by destination | Deferred |
+| 11 | `shopping-todo-sync` | Shopping | Microsoft To Do integration (Graph, anti-corruption layer), ingredient destinations (~7 lists), list grouped by destination | Deferred |

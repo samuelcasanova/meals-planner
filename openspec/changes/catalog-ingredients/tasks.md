@@ -2,7 +2,7 @@
 
 ## 1. Record the decision
 
-- [ ] 1.1 Update `docs/domain/glossary.md` (Ingredient is an entity with a unique name), `docs/domain/context-map.md` (Catalog aggregates Meal and Ingredient; `IngredientId` in the shared kernel; Shopping keys needs and destinations by it), `docs/inputs/interview-outcome.md#ingredients` (2026-12-11 reversal) and `docs/roadmap.md` (new row before `catalog-meal-details`); verify none of them still calls an ingredient a value object
+- [x] 1.1 Update `docs/domain/glossary.md` (Ingredient is an entity with a unique name), `docs/domain/context-map.md` (Catalog aggregates Meal and Ingredient; `IngredientId` in the shared kernel; Shopping keys needs and destinations by it), `docs/inputs/interview-outcome.md#ingredients` (2026-12-11 reversal) and `docs/roadmap.md` (new row before `catalog-meal-details`); verify none of them still calls an ingredient a value object
 
 ## 2. Add and list ingredients
 
