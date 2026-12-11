@@ -1,7 +1,9 @@
+import type { MealId } from '../../shared-kernel/MealId.ts';
 import type { Meal } from './Meal.ts';
 
 export interface MealRepository {
   save(meal: Meal): Promise<void>;
-  existsWithNameKey(nameKey: string): Promise<boolean>;
+  findById(id: MealId): Promise<Meal | undefined>;
   findAll(): Promise<Meal[]>;
+  isNameTakenByAnotherMeal(meal: Meal): Promise<boolean>;
 }

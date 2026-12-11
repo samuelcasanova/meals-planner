@@ -24,7 +24,11 @@ export class Meal {
     );
   }
 
-  static add(name: MealName, category: Category): Meal {
-    return new Meal(MealId.generate(), name, category, true);
+  static add(details: { name: MealName; category: Category }): Meal {
+    return new Meal(MealId.generate(), details.name, details.category, true);
+  }
+
+  edit(details: { name: MealName; category: Category }): Meal {
+    return new Meal(this.id, details.name, details.category, this.active);
   }
 }

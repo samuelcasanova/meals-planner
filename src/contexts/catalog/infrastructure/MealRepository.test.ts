@@ -13,7 +13,7 @@ import { InMemoryMealRepository } from './InMemoryMealRepository.ts';
 import { migrateCatalog } from './migrateCatalog.ts';
 import { SqliteMealRepository } from './SqliteMealRepository.ts';
 
-const meal = (name: string) => Meal.add(MealName.from(name), Category.from('red'));
+const meal = (name: string) => Meal.add({ name: MealName.from(name), category: Category.from('red') });
 
 let directory: string;
 let database: Database;
@@ -53,13 +53,32 @@ describe.each<[string, () => MealRepository]>([
     await repository.save(saved);
 
     expect(await repository.findAll()).toEqual([saved]);
+    expect(await repository.findById(saved.id)).toEqual(saved);
   });
 
-  it('knows which name keys are taken', async () => {
-    await repository.save(meal('Salmón al horno'));
+  it('finds nothing for an unknown id', async () => {
+    expect(await repository.findById(meal('Lentejas').id)).toBeUndefined();
+  });
 
-    expect(await repository.existsWithNameKey(MealName.from('SALMON al horno').key)).toBe(true);
-    expect(await repository.existsWithNameKey(MealName.from('Salmón').key)).toBe(false);
+  it('updates a meal saved again after an edit', async () => {
+    const stored = meal('Lentejas');
+    await repository.save(stored);
+    const edited = stored.edit({ name: MealName.from('Lentejas estofadas'), category: Category.from('green') });
+
+    await repository.save(edited);
+
+    expect(await repository.findAll()).toEqual([edited]);
+    expect(await repository.findById(stored.id)).toEqual(edited);
+  });
+
+  it('knows when a name is taken by another meal, not by itself', async () => {
+    const stored = meal('Salmón al horno');
+    await repository.save(stored);
+    const respelled = stored.edit({ name: MealName.from('SALMON al horno'), category: stored.category });
+
+    expect(await repository.isNameTakenByAnotherMeal(meal('SALMON al horno'))).toBe(true);
+    expect(await repository.isNameTakenByAnotherMeal(meal('Salmón'))).toBe(false);
+    expect(await repository.isNameTakenByAnotherMeal(respelled)).toBe(false);
   });
 
   it.each(['Lentejas', 'Lentejas estofadas'])('updates a stored meal saved again as "%s"', async (name) => {

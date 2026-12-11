@@ -1,4 +1,5 @@
 import type { Database } from 'node:sqlite';
+import type { MealId } from '../../shared-kernel/MealId.ts';
 import { Meal } from '../domain/Meal.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
 import type { MealRepository } from '../domain/MealRepository.ts';
@@ -10,6 +11,8 @@ interface MealRow {
   category: string;
   active: number;
 }
+
+const toMeal = (row: MealRow): Meal => Meal.from({ ...row, active: row.active === 1 });
 
 export class SqliteMealRepository implements MealRepository {
   private readonly database: Database;
@@ -35,12 +38,18 @@ export class SqliteMealRepository implements MealRepository {
     }
   }
 
-  async existsWithNameKey(nameKey: string): Promise<boolean> {
-    return this.database.prepare('SELECT 1 FROM meals WHERE name_key = ?').get(nameKey) !== undefined;
+  async findById(id: MealId): Promise<Meal | undefined> {
+    const row = this.database.prepare('SELECT id, name, category, active FROM meals WHERE id = ?').get(id.value);
+    return row === undefined ? undefined : toMeal(row as unknown as MealRow);
   }
 
   async findAll(): Promise<Meal[]> {
     const rows = this.database.prepare('SELECT id, name, category, active FROM meals').all();
-    return (rows as unknown as MealRow[]).map((row) => Meal.from({ ...row, active: row.active === 1 }));
+    return (rows as unknown as MealRow[]).map(toMeal);
+  }
+
+  async isNameTakenByAnotherMeal(meal: Meal): Promise<boolean> {
+    const query = this.database.prepare('SELECT 1 FROM meals WHERE name_key = ? AND id <> ?');
+    return query.get(meal.name.key, meal.id.value) !== undefined;
   }
 }

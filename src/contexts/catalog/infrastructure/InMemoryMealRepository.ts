@@ -1,3 +1,4 @@
+import type { MealId } from '../../shared-kernel/MealId.ts';
 import type { Meal } from '../domain/Meal.ts';
 import type { MealRepository } from '../domain/MealRepository.ts';
 
@@ -10,11 +11,15 @@ export class InMemoryMealRepository implements MealRepository {
     else this.meals[position] = meal;
   }
 
-  async existsWithNameKey(nameKey: string): Promise<boolean> {
-    return this.meals.some((meal) => meal.name.key === nameKey);
+  async findById(id: MealId): Promise<Meal | undefined> {
+    return this.meals.find((stored) => stored.id.value === id.value);
   }
 
   async findAll(): Promise<Meal[]> {
     return [...this.meals];
+  }
+
+  async isNameTakenByAnotherMeal(meal: Meal): Promise<boolean> {
+    return this.meals.some((stored) => stored.name.key === meal.name.key && stored.id.value !== meal.id.value);
   }
 }
