@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { AddIngredientForm } from './AddIngredientForm.tsx';
 import styles from './CatalogScreen.module.css';
+import { IngredientRow } from './IngredientRow.tsx';
 import { fetchIngredients, ingredientsQueryKey } from './ingredientsApi.ts';
 
 export function Ingredientes() {
@@ -28,9 +29,7 @@ export function Ingredientes() {
       {!!ingredients.data?.length && (
         <ul className={styles.list} aria-label="Lista de ingredientes">
           {ingredients.data.map((ingredient) => (
-            <li key={ingredient.id} className={styles.row}>
-              <span className={styles.name}>{ingredient.name}</span>
-            </li>
+            <IngredientRow key={ingredient.id} ingredient={ingredient} />
           ))}
         </ul>
       )}

@@ -3,6 +3,7 @@ import {
   ingredientsSchema,
   type AddIngredientRequest,
   type Ingredient,
+  type RenameIngredientRequest,
 } from '../../contracts/ingredients.ts';
 import { IngredientRejectedError } from './IngredientRejectedError.ts';
 
@@ -14,9 +15,9 @@ export async function fetchIngredients(): Promise<Ingredient[]> {
   return ingredientsSchema.parse(await response.json());
 }
 
-export async function addIngredient(ingredient: AddIngredientRequest): Promise<void> {
-  const response = await fetch('/api/ingredients', {
-    method: 'POST',
+async function send(method: 'POST' | 'PUT', url: string, ingredient: AddIngredientRequest): Promise<void> {
+  const response = await fetch(url, {
+    method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(ingredient),
   });
@@ -25,3 +26,8 @@ export async function addIngredient(ingredient: AddIngredientRequest): Promise<v
   const error = ingredientErrorSchema.safeParse(await response.json().catch(() => null));
   throw new IngredientRejectedError(error.data?.code);
 }
+
+export const addIngredient = (ingredient: AddIngredientRequest) => send('POST', '/api/ingredients', ingredient);
+
+export const renameIngredient = (id: string, ingredient: RenameIngredientRequest) =>
+  send('PUT', `/api/ingredients/${id}`, ingredient);

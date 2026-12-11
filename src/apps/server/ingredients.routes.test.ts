@@ -40,4 +40,37 @@ describe('/api/ingredients', () => {
   it('answers 400 to a body without a name', async () => {
     expect((await add({})).statusCode).toBe(400);
   });
+
+  const rename = (id: string, name: string) =>
+    server.inject({ method: 'PUT', url: `/api/ingredients/${id}`, payload: { name } });
+
+  it('renames an ingredient', async () => {
+    const { id } = (await add({ name: 'Tomate' })).json();
+
+    const response = await rename(id, 'Tomate triturado');
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ id, name: 'Tomate triturado' });
+    expect(await list()).toEqual([response.json()]);
+  });
+
+  it.each([
+    ['  ', 400, 'ingredient-name-required'],
+    ['puerro', 409, 'ingredient-name-already-in-list'],
+  ])('rejects renaming to "%s"', async (name, status, code) => {
+    await add({ name: 'Puerro' });
+    const { id } = (await add({ name: 'Cebolla' })).json();
+
+    const response = await rename(id, name);
+
+    expect(response.statusCode).toBe(status);
+    expect(response.json()).toMatchObject({ code });
+  });
+
+  it('answers 404 to renaming an unknown ingredient', async () => {
+    const response = await rename(crypto.randomUUID(), 'Ajo');
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ code: 'ingredient-not-found' });
+  });
 });

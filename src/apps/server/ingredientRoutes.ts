@@ -1,20 +1,25 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
+import { z } from 'zod';
 import { AddIngredient } from '../../contexts/catalog/application/AddIngredient.ts';
 import { ListIngredients } from '../../contexts/catalog/application/ListIngredients.ts';
+import { RenameIngredient } from '../../contexts/catalog/application/RenameIngredient.ts';
 import { IngredientNameAlreadyInListError } from '../../contexts/catalog/domain/IngredientNameAlreadyInListError.ts';
 import { IngredientNameRequiredError } from '../../contexts/catalog/domain/IngredientNameRequiredError.ts';
+import { IngredientNotFoundError } from '../../contexts/catalog/domain/IngredientNotFoundError.ts';
 import type { IngredientRepository } from '../../contexts/catalog/domain/IngredientRepository.ts';
 import {
   addIngredientSchema,
   ingredientErrorSchema,
   ingredientSchema,
   ingredientsSchema,
+  renameIngredientSchema,
   type IngredientErrorCode,
 } from '../contracts/ingredients.ts';
 
-const domainErrors: [new (...args: never[]) => Error, 400 | 409, IngredientErrorCode][] = [
+const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409, IngredientErrorCode][] = [
   [IngredientNameRequiredError, 400, 'ingredient-name-required'],
   [IngredientNameAlreadyInListError, 409, 'ingredient-name-already-in-list'],
+  [IngredientNotFoundError, 404, 'ingredient-not-found'],
 ];
 
 export const ingredientRoutes: FastifyPluginAsyncZod<{ ingredients: IngredientRepository }> = async (
@@ -23,6 +28,7 @@ export const ingredientRoutes: FastifyPluginAsyncZod<{ ingredients: IngredientRe
 ) => {
   const addIngredient = new AddIngredient(ingredients);
   const listIngredients = new ListIngredients(ingredients);
+  const renameIngredient = new RenameIngredient(ingredients);
 
   server.setErrorHandler((error, _request, reply) => {
     const known = domainErrors.find(([type]) => error instanceof type);
@@ -38,5 +44,17 @@ export const ingredientRoutes: FastifyPluginAsyncZod<{ ingredients: IngredientRe
     '/api/ingredients',
     { schema: { body: addIngredientSchema, response: { 201: ingredientSchema, 409: ingredientErrorSchema } } },
     async (request, reply) => reply.code(201).send(await addIngredient.run(request.body)),
+  );
+
+  server.put(
+    '/api/ingredients/:id',
+    {
+      schema: {
+        params: z.object({ id: z.string() }),
+        body: renameIngredientSchema,
+        response: { 200: ingredientSchema, 404: ingredientErrorSchema, 409: ingredientErrorSchema },
+      },
+    },
+    (request) => renameIngredient.run({ id: request.params.id, name: request.body.name }),
   );
 };

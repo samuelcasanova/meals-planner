@@ -15,9 +15,9 @@
 
 ## 3. Rename an ingredient
 
-- [ ] 3.1 `RenameIngredient` with `IngredientNotFoundError`; verify its tests cover renamed, rename to another's name, respelling own name, empty name, unknown ingredient
-- [ ] 3.2 `PUT /api/ingredients/:id` (400/404/409); verify `ingredients.routes.test.ts`
-- [ ] 3.3 Inline rename on each Ingredientes row; verify `Ingredientes.test.tsx` shows the new name and the duplicate error
+- [x] 3.1 `RenameIngredient` with `IngredientNotFoundError`; verify its tests cover renamed, rename to another's name, respelling own name, empty name, unknown ingredient
+- [x] 3.2 `PUT /api/ingredients/:id` (400/404/409); verify `ingredients.routes.test.ts`
+- [x] 3.3 Inline rename on each Ingredientes row; verify `Ingredientes.test.tsx` shows the new name and the duplicate error
 
 ## 4. Decisions and release
 

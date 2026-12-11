@@ -30,7 +30,7 @@ describe('Ingredientes', () => {
   it('lists each ingredient in the order received', async () => {
     renderIngredientes(async () => Response.json([ingredient('Ajo'), ingredient('Puerro')]));
 
-    expect(await rowTexts()).toEqual(['Ajo', 'Puerro']);
+    expect(await rowTexts()).toEqual(['AjoRenombrar', 'PuerroRenombrar']);
   });
 
   it('says so when there are no ingredients', async () => {
@@ -64,7 +64,49 @@ describe('Ingredientes', () => {
     await user.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Ajo');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(await rowTexts()).toEqual(['Ajo']);
+    expect(await rowTexts()).toEqual(['AjoRenombrar']);
     expect(screen.queryByRole('textbox')).toBeNull();
   });
+
+  async function renameTomato(answer: (stored: Ingredient[], name: string) => Response) {
+    const stored = [ingredient('Tomate')];
+    const requests: string[] = [];
+    renderIngredientes(async (url, request) => {
+      if (request?.method !== 'PUT') return Response.json(stored);
+      requests.push(url);
+      return answer(stored, JSON.parse(String(request.body)).name);
+    });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Renombrar Tomate' }));
+    const field = screen.getByRole('textbox', { name: 'Nombre' });
+    expect((field as HTMLInputElement).value).toBe('Tomate');
+    await user.clear(field);
+    await user.type(field, 'Tomate triturado');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    return { id: stored[0]!.id, requests, user };
+  }
+
+  it('shows the new name after renaming', async () => {
+    const { id, requests } = await renameTomato((stored, name) => {
+      stored[0] = { ...stored[0]!, name };
+      return Response.json(stored[0]);
+    });
+
+    expect(await screen.findByRole('button', { name: 'Renombrar Tomate triturado' })).toBeDefined();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(requests).toEqual([`/api/ingredients/${id}`]);
+  });
+
+  it('explains a duplicate name and lets the rename be cancelled', async () => {
+    const { user } = await renameTomato(() =>
+      Response.json({ code: 'ingredient-name-already-in-list', message: 'x' }, { status: 409 }),
+    );
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Ya hay un ingrediente con ese nombre.');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(await rowTexts()).toEqual(['TomateRenombrar']);
+  });
 });
+
