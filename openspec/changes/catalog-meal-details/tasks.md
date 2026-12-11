@@ -4,12 +4,12 @@ Requires `catalog-ingredients` archived. Each group ends with a feature working 
 
 ## 1. Edit a meal (name, category)
 
-- [ ] 1.1 `MealNameUniqueness` and `MealRepository.isNameTakenByAnotherMeal` (replaces `existsWithNameKey`); `AddMeal` uses it; verify `MealNameUniqueness.test.ts` and repository contract tests (own name not counted) for both repositories
-- [ ] 1.2 `Meal.edit` keeping id and active flag; verify `Meal.test.ts`
-- [ ] 1.3 `MealRepository.findById`, `GetMeal`, `EditMeal`, `MealNotFoundError`; verify `EditMeal.test.ts` (rename to another meal's name rejected) and contract tests (save again after edit)
-- [ ] 1.4 `GET` and `PUT /api/meals/:id` (400/404/409); verify `meals.routes.test.ts` via `inject`
-- [ ] 1.5 `MealForm` (Nombre, Tipo buttons, Guardar) at `/platos/nuevo` and `/platos/:id`, rows link to it, `AddMealForm` removed; verify `MealForm.test.tsx` and `Platos.test.tsx`
-- [ ] 1.6 `docs/roadmap.md`: meal-details row says deactivate/reactivate, `planning-confirm` row gains delete of a never-served meal; verify both rows
+- [x] 1.1 `MealNameUniqueness` and `MealRepository.isNameTakenByAnotherMeal` (replaces `existsWithNameKey`); `AddMeal` uses it; verify `MealNameUniqueness.test.ts` and repository contract tests (own name not counted) for both repositories
+- [x] 1.2 `Meal.edit` keeping id and active flag; verify `Meal.test.ts`
+- [x] 1.3 `MealRepository.findById`, `GetMeal`, `EditMeal`, `MealNotFoundError`; verify `EditMeal.test.ts` (rename to another meal's name rejected) and contract tests (save again after edit)
+- [x] 1.4 `GET` and `PUT /api/meals/:id` (400/404/409); verify `meals.routes.test.ts` via `inject`
+- [x] 1.5 `MealForm` (Nombre, Tipo buttons, Guardar, Cancelar) at `/platos/nuevo` and `/platos/:id`, rows link to it, `AddMealForm` removed; verify `MealForm.test.tsx` and `Platos.test.tsx`
+- [x] 1.6 `docs/roadmap.md`: meal-details row says deactivate/reactivate, `planning-confirm` row gains delete of a never-served meal; verify both rows
 
 ## 2. Placement
 
