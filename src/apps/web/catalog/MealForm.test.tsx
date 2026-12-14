@@ -246,7 +246,9 @@ describe('MealForm, Dónde puede ir', () => {
 describe('MealForm, ingredient picker', () => {
   const picker = () => screen.getByRole('combobox', { name: 'Añadir ingrediente' });
   const offered = () =>
-    within(screen.getByRole('listbox')).queryAllByRole('option').map((option) => option.textContent);
+    within(screen.getByRole('listbox'))
+      .queryAllByRole('option')
+      .map((option) => option.textContent);
   const chosen = () =>
     screen
       .queryAllByRole('button', { name: /^Quitar / })
@@ -278,7 +280,9 @@ describe('MealForm, ingredient picker', () => {
 
     await user.type(picker(), 'tom');
     await user.keyboard('{ArrowDown}');
-    expect(picker().getAttribute('aria-activedescendant')).toBe(within(screen.getByRole('listbox')).getByRole('option', { name: 'Tomate' }).id);
+    expect(picker().getAttribute('aria-activedescendant')).toBe(
+      within(screen.getByRole('listbox')).getByRole('option', { name: 'Tomate' }).id,
+    );
     await user.keyboard('{Enter}');
     await user.type(picker(), 'aj{ArrowDown}{Enter}');
 
@@ -358,7 +362,9 @@ describe('MealForm, creating an ingredient from the picker', () => {
   const picker = () => screen.getByRole('combobox', { name: 'Añadir ingrediente' });
   const dialog = () => within(screen.getByRole('dialog'));
   const options = () =>
-    within(screen.getByRole('listbox')).getAllByRole('option').map((option) => option.textContent);
+    within(screen.getByRole('listbox'))
+      .getAllByRole('option')
+      .map((option) => option.textContent);
   const chosen = () =>
     screen
       .queryAllByRole('button', { name: /^Quitar / })
@@ -385,14 +391,17 @@ describe('MealForm, creating an ingredient from the picker', () => {
     expect(options()).toEqual(['Ajo', 'Cebolla', 'Tomate', 'Crear «a»']);
   });
 
-  it.each(['limon', ' LIMÓN ', 'Cebolla'])('does not offer Crear for "%s", which is already in the list', async (typed) => {
-    const { user } = renderAt('/platos/nuevo');
-    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+  it.each(['limon', ' LIMÓN ', 'Cebolla'])(
+    'does not offer Crear for "%s", which is already in the list',
+    async (typed) => {
+      const { user } = renderAt('/platos/nuevo');
+      await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
 
-    await user.type(picker(), typed);
+      await user.type(picker(), typed);
 
-    expect(options().some((option) => option.startsWith('Crear'))).toBe(false);
-  });
+      expect(options().some((option) => option.startsWith('Crear'))).toBe(false);
+    },
+  );
 
   it('opens a dialog with the typed name, creates the ingredient and adds it to the meal', async () => {
     const { saved, user } = await startCreatingPepper(() => Response.json(pepper, { status: 201 }));
@@ -435,4 +444,3 @@ describe('MealForm, creating an ingredient from the picker', () => {
     expect(nameField().value).toBe('Menestra');
   });
 });
-

@@ -151,7 +151,10 @@ describe('/api/meals', () => {
 
     expect(added.json().ingredients).toEqual([tomato, onion]);
     await server.inject({ method: 'PUT', url: `/api/ingredients/${tomato.id}`, payload: { name: 'Tomate triturado' } });
-    expect((await get(added.json().id)).json().ingredients).toEqual([{ id: tomato.id, name: 'Tomate triturado' }, onion]);
+    expect((await get(added.json().id)).json().ingredients).toEqual([
+      { id: tomato.id, name: 'Tomate triturado' },
+      onion,
+    ]);
 
     const edited = await edit(added.json().id, {
       name: 'Sofrito',

@@ -13,7 +13,11 @@ describe('SQLite platform', () => {
 
   const open = () => openDatabase(join(directory, 'meals.db'));
   const migration = (file: string, sql: string) => writeFileSync(join(directory, file), sql);
-  const rows = (sql: string) => database.prepare(sql).all().map((row) => ({ ...row }));
+  const rows = (sql: string) =>
+    database
+      .prepare(sql)
+      .all()
+      .map((row) => ({ ...row }));
 
   beforeEach(() => {
     directory = mkdtempSync(join(tmpdir(), 'meals-'));

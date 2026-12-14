@@ -12,7 +12,9 @@ export function migrate(database: Database, context: string, directory: string):
 
   const isApplied = database.prepare('SELECT 1 FROM schema_migrations WHERE context = ? AND version = ?');
   const record = database.prepare('INSERT INTO schema_migrations (context, version) VALUES (?, ?)');
-  const files = readdirSync(directory).filter((file) => file.endsWith('.sql')).sort();
+  const files = readdirSync(directory)
+    .filter((file) => file.endsWith('.sql'))
+    .sort();
 
   for (const file of files) {
     const version = parse(file).name;

@@ -68,9 +68,9 @@ describe('AddMeal', () => {
   it('rejects the same ingredient twice', async () => {
     const onion = await listIngredient('Cebolla');
 
-    await expect(
-      addMeal.run({ name: 'Sofrito', category: 'green', ingredientIds: [onion, onion] }),
-    ).rejects.toThrow(DuplicateIngredientError);
+    await expect(addMeal.run({ name: 'Sofrito', category: 'green', ingredientIds: [onion, onion] })).rejects.toThrow(
+      DuplicateIngredientError,
+    );
     expect(await storedNames()).toEqual([]);
   });
 

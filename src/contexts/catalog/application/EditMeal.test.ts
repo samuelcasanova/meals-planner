@@ -47,7 +47,8 @@ describe('EditMeal', () => {
       ...changes,
     });
 
-  const listed = async () => (await new ListMeals(meals, ingredients).run()).map(({ name, category }) => `${name} ${category}`);
+  const listed = async () =>
+    (await new ListMeals(meals, ingredients).run()).map(({ name, category }) => `${name} ${category}`);
 
   it('replaces name, category and placement, keeping id and active flag', async () => {
     const view = await edit({ name: '  Garbanzos   con espinacas ', category: 'blue', ingredientIds: [onion] });

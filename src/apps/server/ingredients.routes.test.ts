@@ -109,4 +109,3 @@ describe('/api/ingredients', () => {
     expect(response.json()).toMatchObject({ code: 'ingredient-not-found' });
   });
 });
-

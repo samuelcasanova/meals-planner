@@ -139,13 +139,11 @@ describe('Ingredientes', () => {
     [404, 'ingredient-not-found', 'Ese ingrediente ya no está en la lista.'],
     [500, undefined, 'No se pudo eliminar el ingrediente.'],
   ])('explains a %i in Spanish and keeps the row', async (status, code, message) => {
-    await deleteTomato(() => (code ? Response.json({ code, message: 'x' }, { status }) : new Response(null, { status })));
+    await deleteTomato(() =>
+      code ? Response.json({ code, message: 'x' }, { status }) : new Response(null, { status }),
+    );
 
     expect((await screen.findByRole('alert')).textContent).toBe(message);
-    expect(await rowTexts()).toEqual([
-      'AjoRenombrarEliminar',
-      `TomateRenombrarEliminar${message}`,
-    ]);
+    expect(await rowTexts()).toEqual(['AjoRenombrarEliminar', `TomateRenombrarEliminar${message}`]);
   });
 });
-

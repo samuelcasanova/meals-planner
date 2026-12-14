@@ -15,7 +15,10 @@ const meal = (name: string, category: Meal['category'], mealtimes = defaultPlace
 });
 
 function renderPlatos(response: Response) {
-  vi.stubGlobal('fetch', vi.fn(async () => response));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => response),
+  );
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter>

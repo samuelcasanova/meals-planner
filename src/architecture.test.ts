@@ -5,12 +5,12 @@ import { forbiddenImports } from './architecture.ts';
 const domainFile = 'src/contexts/catalog/domain/Meal.ts';
 
 describe('forbiddenImports', () => {
-  it.each([
-    "import { x } from './MealName.ts';",
-    "import type { MealId } from '../../shared-kernel/MealId.ts';",
-  ])('lets the domain use %s', (source) => {
-    expect(forbiddenImports(domainFile, source)).toEqual([]);
-  });
+  it.each(["import { x } from './MealName.ts';", "import type { MealId } from '../../shared-kernel/MealId.ts';"])(
+    'lets the domain use %s',
+    (source) => {
+      expect(forbiddenImports(domainFile, source)).toEqual([]);
+    },
+  );
 
   it.each([
     ['import Fastify from "fastify";', 'fastify'],
