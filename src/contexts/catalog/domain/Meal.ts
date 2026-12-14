@@ -62,4 +62,12 @@ export class Meal {
   edit(details: MealDetails): Meal {
     return new Meal(this.id, details, this.active);
   }
+
+  deactivate(): Meal {
+    return new Meal(this.id, this, false);
+  }
+
+  reactivate(): Meal {
+    return new Meal(this.id, this, true);
+  }
 }

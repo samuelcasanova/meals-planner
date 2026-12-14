@@ -1,9 +1,11 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { AddMeal } from '../../contexts/catalog/application/AddMeal.ts';
+import { DeactivateMeal } from '../../contexts/catalog/application/DeactivateMeal.ts';
 import { EditMeal } from '../../contexts/catalog/application/EditMeal.ts';
 import { GetMeal } from '../../contexts/catalog/application/GetMeal.ts';
 import { ListMeals } from '../../contexts/catalog/application/ListMeals.ts';
+import { ReactivateMeal } from '../../contexts/catalog/application/ReactivateMeal.ts';
 import { DuplicateIngredientError } from '../../contexts/catalog/domain/DuplicateIngredientError.ts';
 import { IngredientNotFoundError } from '../../contexts/catalog/domain/IngredientNotFoundError.ts';
 import type { IngredientRepository } from '../../contexts/catalog/domain/IngredientRepository.ts';
@@ -18,6 +20,7 @@ import type { MealRepository } from '../../contexts/catalog/domain/MealRepositor
 import {
   addMealSchema,
   editMealSchema,
+  listMealsQuerySchema,
   mealErrorSchema,
   mealSchema,
   mealsSchema,
@@ -44,6 +47,8 @@ export const mealRoutes: FastifyPluginAsyncZod<{
   const listMeals = new ListMeals(meals, ingredients);
   const getMeal = new GetMeal(meals, ingredients);
   const editMeal = new EditMeal(meals, ingredients);
+  const deactivateMeal = new DeactivateMeal(meals, ingredients);
+  const reactivateMeal = new ReactivateMeal(meals, ingredients);
 
   server.setErrorHandler((error, _request, reply) => {
     const known = domainErrors.find(([type]) => error instanceof type);
@@ -53,7 +58,11 @@ export const mealRoutes: FastifyPluginAsyncZod<{
     return reply.code(status).send({ code, message: (error as Error).message });
   });
 
-  server.get('/api/meals', { schema: { response: { 200: mealsSchema } } }, () => listMeals.run());
+  server.get(
+    '/api/meals',
+    { schema: { querystring: listMealsQuerySchema, response: { 200: mealsSchema, 400: mealErrorSchema } } },
+    (request) => listMeals.run(request.query),
+  );
 
   server.post(
     '/api/meals',
@@ -80,4 +89,15 @@ export const mealRoutes: FastifyPluginAsyncZod<{
     },
     (request) => editMeal.run({ id: request.params.id, ...request.body }),
   );
+
+  for (const [action, change] of [
+    ['deactivate', deactivateMeal],
+    ['reactivate', reactivateMeal],
+  ] as const) {
+    server.post(
+      `/api/meals/:id/${action}`,
+      { schema: { params: byId, response: { 200: mealSchema, 404: mealErrorSchema } } },
+      (request) => change.run(request.params),
+    );
+  }
 };

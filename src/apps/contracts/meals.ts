@@ -39,6 +39,8 @@ export const editMealSchema = addMealSchema.extend({
   placement: placementSchema,
 });
 
+export const listMealsQuerySchema = z.object({ search: z.string().optional(), category: z.string().optional() });
+
 export const mealErrorSchema = z.object({
   code: z.enum([
     'meal-name-required',

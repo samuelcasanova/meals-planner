@@ -86,3 +86,30 @@ describe('Meal.edit', () => {
     expect(edit(inactive).active).toBe(false);
   });
 });
+
+describe('Meal.deactivate and Meal.reactivate', () => {
+  const populated = () => Meal.add({ ...details([onion, tomato]), placement: dinnerOnFridays });
+
+  it('deactivates a meal, keeping its id and every detail', () => {
+    const meal = populated();
+
+    const inactive = meal.deactivate();
+
+    expect(inactive.active).toBe(false);
+    expect(inactive).toEqual({ ...meal, active: false });
+    expect(meal.active).toBe(true);
+  });
+
+  it('reactivates a deactivated meal, keeping every detail', () => {
+    const meal = populated();
+
+    expect(meal.deactivate().reactivate()).toEqual(meal);
+  });
+
+  it('leaves a meal already in that state as it is', () => {
+    const meal = populated();
+
+    expect(meal.reactivate()).toEqual(meal);
+    expect(meal.deactivate().deactivate()).toEqual(meal.deactivate());
+  });
+});

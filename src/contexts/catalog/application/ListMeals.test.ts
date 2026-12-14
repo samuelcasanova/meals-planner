@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { InvalidCategoryError } from '../domain/InvalidCategoryError.ts';
 import { InMemoryIngredientRepository } from '../infrastructure/InMemoryIngredientRepository.ts';
 import { InMemoryMealRepository } from '../infrastructure/InMemoryMealRepository.ts';
+import { AddIngredient } from './AddIngredient.ts';
 import { AddMeal } from './AddMeal.ts';
 import { ListMeals } from './ListMeals.ts';
+import { RenameIngredient } from './RenameIngredient.ts';
 
 describe('ListMeals', () => {
   it('orders meals by name ignoring case and accents', async () => {
@@ -27,5 +30,60 @@ describe('ListMeals', () => {
 
   it('is empty for an empty catalog', async () => {
     expect(await new ListMeals(new InMemoryMealRepository(), new InMemoryIngredientRepository()).run()).toEqual([]);
+  });
+
+  describe('narrowed', () => {
+    let meals: InMemoryMealRepository;
+    let ingredients: InMemoryIngredientRepository;
+
+    beforeEach(async () => {
+      meals = new InMemoryMealRepository();
+      ingredients = new InMemoryIngredientRepository();
+      const garbanzos = (await new AddIngredient(ingredients).run({ name: 'Garbanzos' })).id;
+      const lemon = (await new AddIngredient(ingredients).run({ name: 'Limón' })).id;
+      const add = (name: string, category: string, ingredientIds: string[] = []) =>
+        new AddMeal(meals, ingredients).run({ name, category, ingredientIds });
+      await add('Cocido', 'red', [garbanzos]);
+      await add('Salmón al horno', 'blue', [lemon]);
+      await add('Ensalada de pasta', 'green');
+      await add('Pasta carbonara', 'red');
+      await add('Ensalada', 'green');
+    });
+
+    const names = async (input: { search?: string; category?: string }) =>
+      (await new ListMeals(meals, ingredients).run(input)).map((meal) => meal.name);
+
+    it('lists everything without search or category', async () => {
+      expect(await names({})).toHaveLength(5);
+      expect(await names({ search: '   ' })).toHaveLength(5);
+    });
+
+    it('matches an ingredient, ignoring case, accents and extra spaces', async () => {
+      expect(await names({ search: '  LIMON ' })).toEqual(['Salmón al horno']);
+    });
+
+    it('matches part of a meal name, ignoring case and accents', async () => {
+      expect(await names({ search: 'salmon AL' })).toEqual(['Salmón al horno']);
+    });
+
+    it('matches the current name of a renamed ingredient, not the old one', async () => {
+      const [garbanzos] = await ingredients.findAll();
+      await new RenameIngredient(ingredients).run({ id: garbanzos!.id.value, name: 'Garbanzos de bote' });
+
+      expect(await names({ search: 'bote' })).toEqual(['Cocido']);
+      expect(await names({ search: 'zzz' })).toEqual([]);
+    });
+
+    it('narrows to one category', async () => {
+      expect(await names({ category: 'red' })).toEqual(['Cocido', 'Pasta carbonara']);
+    });
+
+    it('combines category and search', async () => {
+      expect(await names({ search: 'pasta', category: 'green' })).toEqual(['Ensalada de pasta']);
+    });
+
+    it('rejects an unknown category', async () => {
+      await expect(names({ category: 'yellow' })).rejects.toThrow(InvalidCategoryError);
+    });
   });
 });

@@ -192,4 +192,78 @@ describe('/api/meals', () => {
     expect(response.statusCode).toBe(404);
     expect(response.json()).toEqual({ code: 'meal-not-found', message: expect.any(String) });
   });
+
+  describe('search and category', () => {
+    beforeEach(async () => {
+      const lemon = (
+        await server.inject({ method: 'POST', url: '/api/ingredients', payload: { name: 'Limón' } })
+      ).json();
+      await add({ name: 'Salmón al horno', category: 'blue', ingredientIds: [lemon.id] });
+      await add({ name: 'Ensalada de pasta', category: 'green' });
+      await add({ name: 'Pasta carbonara', category: 'red' });
+    });
+
+    const names = async (query: string) => {
+      const response = await server.inject(`/api/meals${query}`);
+      expect(response.statusCode).toBe(200);
+      return response.json().map((meal: { name: string }) => meal.name);
+    };
+
+    it('narrows by an ingredient name, ignoring accents', async () => {
+      expect(await names('?search=limon')).toEqual(['Salmón al horno']);
+    });
+
+    it('narrows by category', async () => {
+      expect(await names('?category=red')).toEqual(['Pasta carbonara']);
+    });
+
+    it('combines search and category', async () => {
+      expect(await names('?search=pasta&category=green')).toEqual(['Ensalada de pasta']);
+    });
+
+    it('lists everything for an empty search', async () => {
+      expect(await names('?search=')).toHaveLength(3);
+    });
+
+    it('answers 400 to an unknown category', async () => {
+      const response = await server.inject('/api/meals?category=yellow');
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({ code: 'invalid-category', message: expect.any(String) });
+    });
+  });
+
+  describe.each([
+    ['deactivate', false],
+    ['reactivate', true],
+  ])('POST /api/meals/:id/%s', (action, activeAfter) => {
+    const post = (id: string) => server.inject({ method: 'POST', url: `/api/meals/${id}/${action}` });
+
+    it('changes only the active flag and keeps the meal in the list', async () => {
+      const added = (await add({ name: 'Pizza', category: 'red', placement: dinnerOnFridays })).json();
+      if (activeAfter) await server.inject({ method: 'POST', url: `/api/meals/${added.id}/deactivate` });
+
+      const response = await post(added.id);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({ ...added, active: activeAfter });
+      expect(await list()).toEqual([response.json()]);
+    });
+
+    it('answers 404 to an unknown meal', async () => {
+      const response = await post(crypto.randomUUID());
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json()).toEqual({ code: 'meal-not-found', message: expect.any(String) });
+    });
+  });
+
+  it('keeps a deactivated meal when it is edited', async () => {
+    const { id } = (await add({ name: 'Pizza', category: 'red' })).json();
+    await server.inject({ method: 'POST', url: `/api/meals/${id}/deactivate` });
+
+    const response = await edit(id, { name: 'Pizza', category: 'blue', ingredientIds: [], placement: dinnerOnFridays });
+
+    expect(response.json()).toMatchObject({ category: 'blue', active: false });
+  });
 });
