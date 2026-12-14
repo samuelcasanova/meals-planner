@@ -30,7 +30,7 @@ describe('Ingredientes', () => {
   it('lists each ingredient in the order received', async () => {
     renderIngredientes(async () => Response.json([ingredient('Ajo'), ingredient('Puerro')]));
 
-    expect(await rowTexts()).toEqual(['AjoRenombrar', 'PuerroRenombrar']);
+    expect(await rowTexts()).toEqual(['AjoRenombrarEliminar', 'PuerroRenombrarEliminar']);
   });
 
   it('says so when there are no ingredients', async () => {
@@ -64,7 +64,7 @@ describe('Ingredientes', () => {
     await user.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Ajo');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(await rowTexts()).toEqual(['AjoRenombrar']);
+    expect(await rowTexts()).toEqual(['AjoRenombrarEliminar']);
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
@@ -106,7 +106,46 @@ describe('Ingredientes', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Ya hay un ingrediente con ese nombre.');
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(await rowTexts()).toEqual(['TomateRenombrar']);
+    expect(await rowTexts()).toEqual(['TomateRenombrarEliminar']);
+  });
+
+  async function deleteTomato(answer: (stored: Ingredient[]) => Response) {
+    const stored = [ingredient('Ajo'), ingredient('Tomate')];
+    const tomatoId = stored[1]!.id;
+    const requests: { url: string; method?: string }[] = [];
+    renderIngredientes(async (url, request) => {
+      if (request?.method !== 'DELETE') return Response.json(stored);
+      requests.push({ url, method: request.method });
+      return answer(stored);
+    });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Eliminar Tomate' }));
+    return { id: tomatoId, requests };
+  }
+
+  it('removes a deleted ingredient from the list', async () => {
+    const { id, requests } = await deleteTomato((stored) => {
+      stored.pop();
+      return new Response(null, { status: 204 });
+    });
+
+    await vi.waitFor(async () => expect(await rowTexts()).toEqual(['AjoRenombrarEliminar']));
+    expect(requests).toEqual([{ url: `/api/ingredients/${id}`, method: 'DELETE' }]);
+  });
+
+  it.each([
+    [409, 'ingredient-in-use', 'No se puede eliminar: hay platos que lo usan.'],
+    [404, 'ingredient-not-found', 'Ese ingrediente ya no está en la lista.'],
+    [500, undefined, 'No se pudo eliminar el ingrediente.'],
+  ])('explains a %i in Spanish and keeps the row', async (status, code, message) => {
+    await deleteTomato(() => (code ? Response.json({ code, message: 'x' }, { status }) : new Response(null, { status })));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+    expect(await rowTexts()).toEqual([
+      'AjoRenombrarEliminar',
+      `TomateRenombrarEliminar${message}`,
+    ]);
   });
 });
 

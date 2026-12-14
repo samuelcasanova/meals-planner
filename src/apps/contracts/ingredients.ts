@@ -9,7 +9,7 @@ export const addIngredientSchema = z.object({ name: z.string() });
 export const renameIngredientSchema = addIngredientSchema;
 
 export const ingredientErrorSchema = z.object({
-  code: z.enum(['ingredient-name-required', 'ingredient-name-already-in-list', 'ingredient-not-found']),
+  code: z.enum(['ingredient-name-required', 'ingredient-name-already-in-list', 'ingredient-not-found', 'ingredient-in-use']),
   message: z.string(),
 });
 

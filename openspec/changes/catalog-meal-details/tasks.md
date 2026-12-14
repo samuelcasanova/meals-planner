@@ -21,12 +21,12 @@ Requires `catalog-ingredients` archived. Each group ends with a feature working 
 
 ## 3. Ingredients of a meal
 
-- [ ] 3.1 `Meal` holds an ordered `IngredientId` list, rejecting duplicates; verify `Meal.test.ts`
-- [ ] 3.2 Migration `0004` `meal_ingredients` with foreign keys; `save` replaces links in a transaction; `isIngredientListed`; verify contract tests (round-trip order, save again, a missing ingredient id is refused by SQLite)
-- [ ] 3.3 `AddMeal`/`EditMeal` check ingredients exist; `MealView.ingredients` as `{id, name}`; verify application tests (unknown ingredient, renamed ingredient shows new name) and `meals.routes.test.ts`
-- [ ] 3.4 Ingredient picker (combobox) in `MealForm`; verify `MealForm.test.tsx` (keyboard selection, already listed ingredients not offered)
-- [ ] 3.5 "Crear «X»" dialog reusing `AddIngredientForm`, adding the new ingredient to the meal; verify `MealForm.test.tsx` (created and added, duplicate name error shown in the dialog)
-- [ ] 3.6 `DeleteIngredient` with `IngredientInUseError`, `DELETE /api/ingredients/:id` (404/409), delete button on Ingredientes rows; verify `DeleteIngredient.test.ts` (listed by an inactive meal), `ingredients.routes.test.ts`, `Ingredientes.test.tsx`
+- [x] 3.1 `Meal` holds an ordered `IngredientId` list, rejecting duplicates; verify `Meal.test.ts`
+- [x] 3.2 Migration `0004` `meal_ingredients` with foreign keys; `save` replaces links in a transaction; `isIngredientListed`; verify contract tests (round-trip order, save again, a missing ingredient id is refused by SQLite)
+- [x] 3.3 `AddMeal`/`EditMeal` check ingredients exist; `MealView.ingredients` as `{id, name}`; verify application tests (unknown ingredient, renamed ingredient shows new name) and `meals.routes.test.ts`
+- [x] 3.4 Ingredient picker (combobox) in `MealForm`; verify `MealForm.test.tsx` (keyboard selection, already listed ingredients not offered)
+- [x] 3.5 "Crear «X»" dialog reusing `AddIngredientForm`, adding the new ingredient to the meal; verify `MealForm.test.tsx` (created and added, duplicate name error shown in the dialog)
+- [x] 3.6 `DeleteIngredient` with `IngredientInUseError`, `DELETE /api/ingredients/:id` (404/409), delete button on Ingredientes rows; verify `DeleteIngredient.test.ts` (listed by an inactive meal), `ingredients.routes.test.ts`, `Ingredientes.test.tsx`
 
 ## 4. Search and colour filter
 

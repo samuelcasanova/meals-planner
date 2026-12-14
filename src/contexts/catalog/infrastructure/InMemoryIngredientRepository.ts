@@ -15,6 +15,11 @@ export class InMemoryIngredientRepository implements IngredientRepository {
     return this.ingredients.find((stored) => stored.id.value === id.value);
   }
 
+  async remove(id: IngredientId): Promise<void> {
+    const position = this.ingredients.findIndex((stored) => stored.id.value === id.value);
+    if (position !== -1) this.ingredients.splice(position, 1);
+  }
+
   async findAll(): Promise<Ingredient[]> {
     return [...this.ingredients];
   }

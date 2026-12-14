@@ -35,6 +35,10 @@ export class SqliteIngredientRepository implements IngredientRepository {
     return row === undefined ? undefined : Ingredient.from(row as unknown as IngredientRow);
   }
 
+  async remove(id: IngredientId): Promise<void> {
+    this.database.prepare('DELETE FROM ingredients WHERE id = ?').run(id.value);
+  }
+
   async findAll(): Promise<Ingredient[]> {
     const rows = this.database.prepare('SELECT id, name FROM ingredients').all();
     return (rows as unknown as IngredientRow[]).map((row) => Ingredient.from(row));

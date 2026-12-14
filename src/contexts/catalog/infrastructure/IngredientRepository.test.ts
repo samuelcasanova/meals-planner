@@ -65,6 +65,18 @@ describe.each<[string, () => IngredientRepository]>([
     expect(await repository.findAll()).toEqual([renamed]);
   });
 
+  it('forgets a removed ingredient and keeps the others', async () => {
+    const removed = ingredient('Limón');
+    const kept = ingredient('Ajo');
+    await repository.save(removed);
+    await repository.save(kept);
+
+    await repository.remove(removed.id);
+
+    expect(await repository.findAll()).toEqual([kept]);
+    expect(await repository.findById(removed.id)).toBeUndefined();
+  });
+
   it('knows when a name is taken by another ingredient, not by itself', async () => {
     const stored = ingredient('Limón');
     await repository.save(stored);

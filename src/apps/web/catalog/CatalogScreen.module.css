@@ -55,6 +55,7 @@
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   min-height: 60px;
@@ -144,4 +145,11 @@ a.row {
   font-weight: 600;
   color: var(--color-accent);
   cursor: pointer;
+}
+
+.rowError {
+  flex-basis: 100%;
+  margin: 0 0 4px;
+  color: var(--color-error);
+  font-size: 14px;
 }

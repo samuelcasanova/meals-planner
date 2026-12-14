@@ -21,8 +21,9 @@ export function buildServer({ database, logger, webRoot }: ServerOptions): Fasti
   server.addHook('onClose', async () => database.close());
   server.register(healthRoutes);
   const ingredients = new SqliteIngredientRepository(database);
-  server.register(mealRoutes, { meals: new SqliteMealRepository(database), ingredients });
-  server.register(ingredientRoutes, { ingredients });
+  const meals = new SqliteMealRepository(database);
+  server.register(mealRoutes, { meals, ingredients });
+  server.register(ingredientRoutes, { ingredients, meals });
   if (webRoot) serveWeb(server, webRoot);
   return server;
 }

@@ -3,9 +3,10 @@ import { buildTestServer } from './buildTestServer.ts';
 
 describe('/api/ingredients', () => {
   let server: ReturnType<typeof buildTestServer>['server'];
+  let database: ReturnType<typeof buildTestServer>['database'];
 
   beforeEach(() => {
-    server = buildTestServer().server;
+    ({ server, database } = buildTestServer());
   });
 
   afterEach(() => server.close());
@@ -73,4 +74,39 @@ describe('/api/ingredients', () => {
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'ingredient-not-found' });
   });
+
+  const remove = (id: string) => server.inject({ method: 'DELETE', url: `/api/ingredients/${id}` });
+
+  it('deletes an ingredient no meal lists', async () => {
+    const { id } = (await add({ name: 'Ajo' })).json();
+
+    const response = await remove(id);
+
+    expect(response.statusCode).toBe(204);
+    expect(await list()).toEqual([]);
+  });
+
+  it.each([true, false])('answers 409 to deleting an ingredient a meal lists (meal active: %s)', async (active) => {
+    const { id } = (await add({ name: 'Garbanzos' })).json();
+    const meal = await server.inject({
+      method: 'POST',
+      url: '/api/meals',
+      payload: { name: 'Cocido', category: 'red', ingredientIds: [id] },
+    });
+    if (!active) database.prepare('UPDATE meals SET active = 0 WHERE id = ?').run(meal.json().id);
+
+    const response = await remove(id);
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ code: 'ingredient-in-use', message: expect.any(String) });
+    expect(await list()).toHaveLength(1);
+  });
+
+  it('answers 404 to deleting an unknown ingredient', async () => {
+    const response = await remove(crypto.randomUUID());
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ code: 'ingredient-not-found' });
+  });
 });
+
