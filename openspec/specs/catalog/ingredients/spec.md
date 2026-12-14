@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The closed list of ingredients that meals refer to: what is worth remembering to buy. Ingredients can be added
-and renamed.
+The closed list of ingredients that meals refer to: what is worth remembering to buy. Ingredients can be added,
+renamed and, when no meal lists them, deleted.
 
 ## Requirements
 
@@ -28,3 +28,11 @@ The system SHALL list ingredients alphabetically, ignoring case and accents.
 - **GIVEN** the list contains "Zanahoria", "aceite" and "Ñora"
 - **WHEN** the ingredients are listed
 - **THEN** they are listed as "aceite", "Ñora", "Zanahoria"
+
+### Requirement: Delete an unused ingredient
+The system SHALL delete an ingredient from the list only when no meal, active or inactive, lists it.
+
+#### Scenario: Ingredient used by an inactive meal
+- **GIVEN** the inactive meal "Cocido" lists "Garbanzos"
+- **WHEN** "Garbanzos" is deleted
+- **THEN** the deletion is rejected because a meal lists it

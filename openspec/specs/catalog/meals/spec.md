@@ -2,14 +2,16 @@
 
 ## Purpose
 
-The catalog is the closed list of meals that every week menu is built from. This capability covers adding
-meals to the catalog and reading it back.
+The catalog is the closed list of meals that every week menu is built from. This capability covers adding and
+editing meals with their ingredients and placement, searching and filtering the catalog, and deactivating
+meals.
 
 ## Requirements
 
 ### Requirement: Add a meal to the catalog
-The system SHALL add a meal to the catalog given a name and a category (`green`, `blue` or `red`). A new meal
-is active. Leading, trailing and repeated spaces in the name are removed before it is stored.
+The system SHALL add a meal to the catalog given a name, a category (`green`, `blue` or `red`), its
+ingredients and its placement. A new meal is active. Leading, trailing and repeated spaces in the name are
+removed before it is stored.
 
 #### Scenario: Meal added
 - **GIVEN** a catalog without a meal named "Lentejas"
@@ -21,8 +23,8 @@ is active. Leading, trailing and repeated spaces in the name are removed before 
 - **THEN** the catalog contains a meal named "Pollo al horno"
 
 ### Requirement: Meal name is unique in the catalog
-The system SHALL reject adding a meal whose name equals the name of a meal already in the catalog, comparing
-names ignoring case, accents and spaces, and SHALL leave the catalog unchanged.
+The system SHALL reject adding or renaming a meal when its name equals the name of another meal in the
+catalog, comparing names ignoring case, accents and spaces, and SHALL leave the catalog unchanged.
 
 #### Scenario: Same name in another spelling
 - **GIVEN** the catalog contains "Fajitas de pollo"
@@ -34,6 +36,11 @@ names ignoring case, accents and spaces, and SHALL leave the catalog unchanged.
 - **GIVEN** the catalog contains "Salmón al horno"
 - **WHEN** a meal "Salmon al horno" is added
 - **THEN** the addition is rejected because the name is already in the catalog
+
+#### Scenario: Rename to another meal's name
+- **GIVEN** the catalog contains "Lentejas" and "Garbanzos"
+- **WHEN** "Garbanzos" is renamed to "lentejas"
+- **THEN** the rename is rejected because the name is already in the catalog
 
 ### Requirement: Meal name and category are required
 The system SHALL reject a meal whose name is empty after removing spaces, or whose category is not one of
@@ -48,8 +55,8 @@ The system SHALL reject a meal whose name is empty after removing spaces, or who
 - **THEN** the addition is rejected because the category is not valid
 
 ### Requirement: List the catalog
-The system SHALL list every meal in the catalog with its name, category and active flag, ordered by name
-alphabetically, ignoring case and accents.
+The system SHALL list every meal in the catalog, active or inactive, with its name, category, ingredients,
+placement and active flag, ordered by name alphabetically, ignoring case and accents.
 
 #### Scenario: Alphabetical order
 - **GIVEN** the catalog contains "Tortilla", "Ensalada" and "Albóndigas"
@@ -61,10 +68,61 @@ alphabetically, ignoring case and accents.
 - **WHEN** the catalog is listed
 - **THEN** the list is empty
 
-### Requirement: Catalog survives restarts
-The system SHALL keep every added meal when the application is stopped and started again.
+#### Scenario: Inactive meals listed
+- **GIVEN** the catalog contains an active "Tortilla" and an inactive "Ensalada"
+- **WHEN** the catalog is listed
+- **THEN** both meals are listed, "Ensalada" marked as inactive
 
-#### Scenario: Restart
-- **GIVEN** the meal "Lentejas" was added
-- **WHEN** the application is stopped and started again
-- **THEN** listing the catalog includes "Lentejas"
+### Requirement: Ingredients of a meal
+The system SHALL let a meal list ingredients from the ingredient list, in the order given, or none, and SHALL
+reject a meal that lists the same ingredient twice.
+
+#### Scenario: Same ingredient twice
+- **WHEN** a meal is given the ingredients "Cebolla", "Tomate" and "Cebolla"
+- **THEN** the addition or edit is rejected because an ingredient is listed twice
+
+### Requirement: Placement of a meal
+The system SHALL give every meal a placement: allowed mealtimes (`lunch`, `dinner`), allowed weekdays, a season
+(a set of months; empty means all year) and a repeat gap from 1 to 8. A meal added without a placement gets
+both mealtimes, every weekday, all year and repeat gap 2. A placement with no mealtime or no weekday SHALL be
+rejected.
+
+#### Scenario: Default placement
+- **WHEN** a meal is added without a placement
+- **THEN** its placement allows `lunch` and `dinner`, every weekday, all year, with repeat gap 2
+
+#### Scenario: No mealtime
+- **WHEN** a meal is given a placement with no mealtime
+- **THEN** the addition or edit is rejected because at least one mealtime is required
+
+#### Scenario: Repeat gap out of range
+- **WHEN** a meal is given a placement with repeat gap 9
+- **THEN** the addition or edit is rejected because the repeat gap must be from 1 to 8
+
+### Requirement: Search the catalog
+The system SHALL narrow the catalog listing to meals whose name or any ingredient contains the search text,
+comparing ignoring case, accents and spaces.
+
+#### Scenario: Match by ingredient, accents ignored
+- **GIVEN** "Cocido" lists ingredient "Garbanzos" and "Salmón al horno" lists "Limón"
+- **WHEN** the catalog is searched for "limon"
+- **THEN** only "Salmón al horno" is listed
+
+### Requirement: Filter the catalog by category
+The system SHALL narrow the catalog listing to the meals of one category when a category is given, combined
+with the search text when both are given.
+
+#### Scenario: Category and search combined
+- **GIVEN** the catalog contains "Ensalada de pasta" (`green`), "Pasta carbonara" (`red`) and "Ensalada" (`green`)
+- **WHEN** the catalog is searched for "pasta" in category `green`
+- **THEN** only "Ensalada de pasta" is listed
+
+### Requirement: Deactivate and reactivate a meal
+The system SHALL deactivate a meal instead of deleting it: it stays in the catalog, inactive, with all its
+details, until it is reactivated.
+
+#### Scenario: Deactivated and reactivated
+- **GIVEN** an active meal "Pizza" with ingredients and a placement
+- **WHEN** "Pizza" is deactivated
+- **THEN** the catalog still contains "Pizza", inactive, with the same ingredients and placement
+- **AND** reactivating "Pizza" makes it active again
