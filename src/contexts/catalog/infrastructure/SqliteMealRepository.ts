@@ -104,11 +104,13 @@ export class SqliteMealRepository implements MealRepository {
       .prepare('SELECT meal_id, ingredient_id FROM meal_ingredients ORDER BY position')
       .all() as unknown as { meal_id: string; ingredient_id: string }[];
 
-    const ingredientIdsByMeal = new Map<string, string[]>();
-    for (const link of links) {
-      ingredientIdsByMeal.set(link.meal_id, [...(ingredientIdsByMeal.get(link.meal_id) ?? []), link.ingredient_id]);
-    }
-    return rows.map((row) => toMeal(row, ingredientIdsByMeal.get(row.id) ?? []));
+    const ingredientIdsByMeal = Map.groupBy(links, (link) => link.meal_id);
+    return rows.map((row) =>
+      toMeal(
+        row,
+        (ingredientIdsByMeal.get(row.id) ?? []).map((link) => link.ingredient_id),
+      ),
+    );
   }
 
   async isNameTakenByAnotherMeal(meal: Meal): Promise<boolean> {

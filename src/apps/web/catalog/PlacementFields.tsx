@@ -27,11 +27,11 @@ export const placementOf = (draft: Placement): Placement => ({
 });
 
 interface PlacementFieldsProps {
-  draft: Placement;
-  onChange: (draft: Placement) => void;
+  placement: Placement;
+  onChange: (placement: Placement) => void;
 }
 
-export function PlacementFields({ draft: placement, onChange }: PlacementFieldsProps) {
+export function PlacementFields({ placement, onChange }: PlacementFieldsProps) {
   const ids = { mealtimes: useId(), weekdays: useId(), season: useId() };
 
   return (

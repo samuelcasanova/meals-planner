@@ -135,7 +135,7 @@ function MealFields({ initial, save }: { initial: MealDraft; save: (meal: EditMe
           <h2 id={ids.placement} className={styles.sectionTitle}>
             Dónde puede ir
           </h2>
-          <PlacementFields draft={placement} onChange={setPlacement} />
+          <PlacementFields placement={placement} onChange={setPlacement} />
         </section>
         {saving.isError && (
           <p role="alert" className={styles.error}>
