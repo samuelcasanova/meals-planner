@@ -10,9 +10,21 @@ import { MealRejectedError } from './MealRejectedError.ts';
 
 export const mealsQueryKey = ['meals'];
 
-export async function fetchMeals(): Promise<Meal[]> {
-  const response = await fetch('/api/meals');
-  if (!response.ok) throw new Error(`GET /api/meals answered ${response.status}`);
+export interface MealFilter {
+  search: string;
+  category?: Meal['category'];
+}
+
+export const mealListQueryKey = ({ search, category }: MealFilter) => [...mealsQueryKey, 'list', search, category];
+
+export async function fetchMeals({ search, category }: MealFilter): Promise<Meal[]> {
+  const query = new URLSearchParams();
+  if (search.trim() !== '') query.set('search', search.trim());
+  if (category) query.set('category', category);
+  const url = query.size > 0 ? `/api/meals?${query}` : '/api/meals';
+
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`GET ${url} answered ${response.status}`);
   return mealsSchema.parse(await response.json());
 }
 
@@ -33,6 +45,20 @@ async function send(method: 'POST' | 'PUT', url: string, meal: AddMealRequest): 
   const error = mealErrorSchema.safeParse(await response.json().catch(() => null));
   throw new MealRejectedError(error.data?.code);
 }
+
+const changeActivity =
+  (action: 'deactivate' | 'reactivate') =>
+  async (id: string): Promise<Meal> => {
+    const response = await fetch(`/api/meals/${id}/${action}`, { method: 'POST' });
+    if (response.ok) return mealSchema.parse(await response.json());
+
+    const error = mealErrorSchema.safeParse(await response.json().catch(() => null));
+    throw new MealRejectedError(error.data?.code);
+  };
+
+export const deactivateMeal = changeActivity('deactivate');
+
+export const reactivateMeal = changeActivity('reactivate');
 
 export const addMeal = (meal: AddMealRequest) => send('POST', '/api/meals', meal);
 

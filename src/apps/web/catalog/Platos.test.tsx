@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultPlacement, type Meal } from '../../contracts/meals.ts';
@@ -78,5 +79,107 @@ describe('Platos', () => {
     renderPlatos(new Response(null, { status: 500 }));
 
     expect((await screen.findByRole('alert')).textContent).toBe('No se pudieron cargar los platos.');
+  });
+
+  describe('search, colour filter and count', () => {
+    const catalog = [
+      meal('Cocido', 'red'),
+      meal('Ensalada de pasta', 'green'),
+      { ...meal('Pasta carbonara', 'red'), active: false },
+    ];
+
+    function renderCatalog() {
+      const requests: string[] = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) => {
+          requests.push(url);
+          const query = new URL(url, 'http://localhost').searchParams;
+          const search = query.get('search')?.toLowerCase() ?? '';
+          const found = catalog.filter(
+            (found) =>
+              (!query.get('category') || found.category === query.get('category')) &&
+              found.name.toLowerCase().includes(search),
+          );
+          return Response.json(found);
+        }),
+      );
+      render(
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter>
+            <Platos />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+      return { requests, user: userEvent.setup() };
+    }
+
+    it('shows an inactive meal as Inactivo instead of its mealtimes', async () => {
+      renderCatalog();
+
+      const rows = within(await screen.findByRole('list', { name: 'Lista de platos' })).getAllByRole('listitem');
+
+      expect(rows.map((row) => row.textContent)).toEqual([
+        'CocidoComida o cenaRojo',
+        'Ensalada de pastaComida o cenaVerde',
+        'Pasta carbonaraInactivoRojo',
+      ]);
+    });
+
+    const names = async () =>
+      within(await screen.findByRole('list', { name: 'Lista de platos' }))
+        .getAllByRole('listitem')
+        .map((row) => row.textContent?.split(/Comida|Cena|Inactivo/)[0]);
+    const chip = (label: string) => screen.getByRole('button', { name: label });
+
+    it('counts the active meals of the whole catalog', async () => {
+      renderCatalog();
+
+      expect(await screen.findByText('2 de 3 platos activos')).toBeDefined();
+    });
+
+    it('starts on Todos with a single request', async () => {
+      const { requests } = renderCatalog();
+
+      await names();
+      expect(chip('Todos').getAttribute('aria-pressed')).toBe('true');
+      expect(requests).toEqual(['/api/meals']);
+    });
+
+    it('narrows to one colour, keeping the count of the whole catalog', async () => {
+      const { requests, user } = renderCatalog();
+      await names();
+
+      await user.click(chip('Verde'));
+
+      expect(await screen.findByText('Ensalada de pasta', { exact: false })).toBeDefined();
+      expect(await names()).toEqual(['Ensalada de pasta']);
+      expect(chip('Verde').getAttribute('aria-pressed')).toBe('true');
+      expect(chip('Todos').getAttribute('aria-pressed')).toBe('false');
+      expect(requests).toContain('/api/meals?category=green');
+      expect(screen.getByText('2 de 3 platos activos')).toBeDefined();
+    });
+
+    it('searches once after typing stops, and combines with the colour', async () => {
+      const { requests, user } = renderCatalog();
+      await names();
+
+      await user.click(chip('Rojo'));
+      await user.type(screen.getByRole('searchbox', { name: 'Buscar plato o ingrediente' }), 'pasta');
+
+      await vi.waitFor(() => expect(requests).toContain('/api/meals?search=pasta&category=red'));
+      expect(await names()).toEqual(['Pasta carbonara']);
+      expect(requests.filter((url) => url.includes('search='))).toEqual(['/api/meals?search=pasta&category=red']);
+    });
+
+    it('says so when nothing matches', async () => {
+      const { user } = renderCatalog();
+      await names();
+
+      await user.type(screen.getByRole('searchbox', { name: 'Buscar plato o ingrediente' }), 'zzz');
+
+      expect(await screen.findByText('Ningún plato coincide.')).toBeDefined();
+      expect(screen.getByText('2 de 3 platos activos')).toBeDefined();
+    });
   });
 });

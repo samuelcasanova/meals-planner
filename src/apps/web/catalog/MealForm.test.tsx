@@ -38,7 +38,7 @@ function renderAt(path: string, answerToSave = (_url: string) => Response.json(l
   const saved: { url: string; method: string; body: unknown }[] = [];
   const fetch = vi.fn(async (url: string, request?: RequestInit) => {
     if (!request?.method) return answerToLoad(url);
-    saved.push({ url, method: request.method, body: JSON.parse(String(request.body)) });
+    saved.push({ url, method: request.method, body: request.body ? JSON.parse(String(request.body)) : undefined });
     return answerToSave(url);
   });
   vi.stubGlobal('fetch', fetch);
@@ -442,5 +442,52 @@ describe('MealForm, creating an ingredient from the picker', () => {
     expect(chosen()).toEqual([]);
     expect(saved).toEqual([]);
     expect(nameField().value).toBe('Menestra');
+  });
+});
+
+describe('MealForm, Activo switch', () => {
+  const activeSwitch = () => screen.getByRole('switch', { name: 'Activo' });
+  const inactiveLentils = { ...lentils, active: false };
+
+  it('is not offered for a meal that is not saved yet', () => {
+    renderAt('/platos/nuevo');
+
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+
+  it.each([
+    ['active', lentils, 'deactivate'],
+    ['inactive', inactiveLentils, 'reactivate'],
+  ])('flips a %s meal at once, without saving the rest of the form', async (_, meal, action) => {
+    let current = meal;
+    const { saved, user } = renderAt(
+      `/platos/${meal.id}`,
+      () => {
+        current = { ...current, active: !current.active };
+        return Response.json(current);
+      },
+      (url) => (url === '/api/ingredients' ? Response.json(listedIngredients) : Response.json(current)),
+    );
+    await screen.findByRole('textbox', { name: 'Nombre' });
+    expect(activeSwitch().getAttribute('aria-checked')).toBe(String(meal.active));
+    await user.type(nameField(), ' nuevo');
+
+    await user.click(activeSwitch());
+
+    await vi.waitFor(() => expect(activeSwitch().getAttribute('aria-checked')).toBe(String(!meal.active)));
+    expect(saved).toEqual([{ url: `/api/meals/${meal.id}/${action}`, method: 'POST', body: undefined }]);
+    expect(nameField().value).toBe('Lentejas nuevo');
+  });
+
+  it.each([
+    [rejection('meal-not-found', 404), 'Ese plato ya no está en el catálogo.'],
+    [() => new Response(null, { status: 500 }), 'No se pudo cambiar si el plato está activo.'],
+  ])('explains a failure in Spanish and keeps the switch as it was (%#)', async (answer, message) => {
+    const { user } = renderAt(`/platos/${lentils.id}`, answer);
+
+    await user.click(await screen.findByRole('switch', { name: 'Activo' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+    expect(activeSwitch().getAttribute('aria-checked')).toBe('true');
   });
 });

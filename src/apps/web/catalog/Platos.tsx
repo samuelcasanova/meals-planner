@@ -1,12 +1,27 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router';
+import { mealSchema } from '../../contracts/meals.ts';
 import { describeMealtimes } from '../shared/mealtimes.ts';
+import { useDebouncedValue } from '../shared/useDebouncedValue.ts';
 import { categoryLabels } from './categories.ts';
-import { fetchMeals, mealsQueryKey } from './mealsApi.ts';
+import { fetchMeals, mealListQueryKey, type MealFilter } from './mealsApi.ts';
 import styles from './CatalogScreen.module.css';
 
+const searchDelayInMilliseconds = 300;
+const everything: MealFilter = { search: '' };
+const categories = mealSchema.shape.category.options;
+
 export function Platos() {
-  const meals = useQuery({ queryKey: mealsQueryKey, queryFn: fetchMeals });
+  const [text, setText] = useState('');
+  const [category, setCategory] = useState<MealFilter['category']>();
+  const filter: MealFilter = { search: useDebouncedValue(text, searchDelayInMilliseconds), category };
+  const meals = useQuery({
+    queryKey: mealListQueryKey(filter),
+    queryFn: () => fetchMeals(filter),
+    placeholderData: keepPreviousData,
+  });
+  const catalog = useQuery({ queryKey: mealListQueryKey(everything), queryFn: () => fetchMeals(everything) });
 
   return (
     <>
@@ -22,23 +37,64 @@ export function Platos() {
           </Link>
         </div>
       </div>
+      <input
+        type="search"
+        className={styles.search}
+        aria-label="Buscar plato o ingrediente"
+        placeholder="Buscar plato o ingrediente"
+        autoComplete="off"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <div role="group" aria-label="Filtrar por tipo" className={styles.chips}>
+        <button
+          type="button"
+          className={styles.chip}
+          aria-pressed={category === undefined}
+          onClick={() => setCategory(undefined)}
+        >
+          Todos
+        </button>
+        {categories.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className={styles.chip}
+            aria-pressed={category === option}
+            onClick={() => setCategory(option)}
+          >
+            {categoryLabels[option]}
+          </button>
+        ))}
+      </div>
       {meals.isError && <p role="alert">No se pudieron cargar los platos.</p>}
-      {meals.data?.length === 0 && <p className={styles.empty}>Todavía no hay platos.</p>}
+      {meals.data?.length === 0 && (
+        <p className={styles.empty}>
+          {catalog.data?.length === 0 ? 'Todavía no hay platos.' : 'Ningún plato coincide.'}
+        </p>
+      )}
       {!!meals.data?.length && (
         <ul className={styles.list} aria-label="Lista de platos">
           {meals.data.map((meal) => (
             <li key={meal.id} className={styles.item}>
-              <Link className={styles.row} to={`/platos/${meal.id}`}>
+              <Link className={`${styles.row} ${meal.active ? '' : styles.inactive}`} to={`/platos/${meal.id}`}>
                 <span aria-hidden="true" className={`${styles.dot} ${styles[meal.category]}`} />
                 <span className={styles.text}>
                   <span className={styles.name}>{meal.name}</span>
-                  <span className={styles.detail}>{describeMealtimes(meal.placement.mealtimes)}</span>
+                  <span className={styles.detail}>
+                    {meal.active ? describeMealtimes(meal.placement.mealtimes) : 'Inactivo'}
+                  </span>
                 </span>
                 <span className={styles.category}>{categoryLabels[meal.category]}</span>
               </Link>
             </li>
           ))}
         </ul>
+      )}
+      {catalog.data && (
+        <p className={styles.footer}>
+          {catalog.data.filter((meal) => meal.active).length} de {catalog.data.length} platos activos
+        </p>
       )}
     </>
   );

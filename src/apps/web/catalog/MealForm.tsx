@@ -13,6 +13,7 @@ import screenStyles from './CatalogScreen.module.css';
 import { categoryDescriptions, categoryLabels } from './categories.ts';
 import { MealRejectedError } from './MealRejectedError.ts';
 import { addMeal, editMeal, fetchMeal, mealsQueryKey } from './mealsApi.ts';
+import { ActiveSwitch } from './ActiveSwitch.tsx';
 import { CreateIngredientDialog } from './CreateIngredientDialog.tsx';
 import { IngredientPicker } from './IngredientPicker.tsx';
 import { draftOf, PlacementFields, placementOf } from './PlacementFields.tsx';
@@ -45,7 +46,10 @@ export function MealForm() {
       <Link className={screenStyles.link} to="/platos">
         Platos
       </Link>
-      <h1 className={screenStyles.title}>{id === undefined ? 'Añadir plato' : 'Editar plato'}</h1>
+      <div className={screenStyles.heading}>
+        <h1 className={screenStyles.title}>{id === undefined ? 'Añadir plato' : 'Editar plato'}</h1>
+        {stored.data && <ActiveSwitch meal={stored.data} />}
+      </div>
       {stored.isError && <p role="alert">No se pudo cargar el plato.</p>}
       {id === undefined && <MealFields initial={newMeal} save={addMeal} />}
       {id !== undefined && stored.data && (
