@@ -43,8 +43,8 @@ Requires `catalog-ingredients` archived. Each group ends with a feature working 
 
 ## 6. Decisions and release
 
-- [ ] 6.1 Check `docs/domain/context-map.md` against the code (meal view fields, `Mealtime` in the shared kernel); verify nothing contradicts it
-- [ ] 6.2 Write `docs/adr/0005-value-object-collections-in-sqlite.md`; verify it lists options, why one won, and the foreign-key caveat
+- [x] 6.1 Check `docs/domain/context-map.md` against the code (meal view fields, `Mealtime` in the shared kernel); verify nothing contradicts it
+- [x] 6.2 Write `docs/adr/0005-value-object-collections-in-sqlite.md`; verify it lists options, why one won, and the foreign-key caveat
 - [ ] 6.3 Tag `v0.3.0`, deploy, run the smoke test against the deployed URL; verify an existing meal shows the default placement after the migration
 
 ## Workflow follow-up
