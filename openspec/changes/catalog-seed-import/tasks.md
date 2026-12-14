@@ -2,8 +2,8 @@
 
 ## 1. Seed draft
 
-- [ ] 1.1 Draft `seed/meals.json` from `docs/inputs/magnets.jpeg`: every magnet once, category by the less-healthy rule, guessed ingredients and the four uncoloured categories marked `review`; verify by counting entries against the photo
-- [ ] 1.2 Add *Initial import* to `docs/domain/glossary.md`; verify the term matches the spec
+- [x] 1.1 Draft `seed/meals.json` from `docs/inputs/magnets.jpeg`: every magnet once, category by the less-healthy rule, guessed ingredients and the four uncoloured categories marked `review`; verify by counting entries against the photo
+- [x] 1.2 Add *Initial import* to `docs/domain/glossary.md`; verify the term matches the spec
 
 ## 2. Import use case
 

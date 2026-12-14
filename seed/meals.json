@@ -1,0 +1,197 @@
+[
+  {
+    "name": "Guacamole",
+    "category": "green",
+    "ingredients": ["Aguacate"]
+  },
+  {
+    "name": "Sopa",
+    "category": "blue",
+    "ingredients": ["Pasta de sopa"]
+  },
+  {
+    "name": "Verduras cocidas",
+    "category": "green",
+    "ingredients": ["Patatas"]
+  },
+  {
+    "name": "Macarrones con carne",
+    "category": "blue",
+    "ingredients": ["Macarrones", "Salchichas macarrones", "Tomate triturado"]
+  },
+  {
+    "name": "Lentejas",
+    "category": "green",
+    "ingredients": ["Lentejas"]
+  },
+  {
+    "name": "Hummus",
+    "category": "green",
+    "ingredients": ["Garbanzos"]
+  },
+  {
+    "name": "Pizza",
+    "category": "red",
+    "ingredients": ["Masa de pizza", "Mozzarella", "Jamón dulce"]
+  },
+  { "name": "Croquetas", "category": "red", "ingredients": [] },
+  {
+    "name": "Embutidos",
+    "category": "red",
+    "ingredients": ["Jamón serrano", "Fuet", "Chorizo", "Tomate untar"]
+  },
+  {
+    "name": "Crema de verduras",
+    "category": "green",
+    "ingredients": []
+  },
+  {
+    "name": "Bikinis",
+    "category": "red",
+    "ingredients": ["Pan bimbo", "Jamón dulce", "Queso en lonchas"]
+  },
+  {
+    "name": "Espagueti Alfredo",
+    "category": "green",
+    "ingredients": ["Espaguetis"]
+  },
+  {
+    "name": "Crispitos de pescado",
+    "category": "blue",
+    "ingredients": ["Bacalao"]
+  },
+  { "name": "Arroz", "category": "green", "ingredients": ["Arroz"] },
+  {
+    "name": "Salchichas de pollo",
+    "category": "red",
+    "ingredients": ["Salchichas de pollo"]
+  },
+  { "name": "Empanadillas", "category": "red", "ingredients": ["Masa de empanadillas"] },
+  {
+    "name": "Ensalada caprese",
+    "category": "blue",
+    "ingredients": ["Tomate ensalada", "Mozzarella"]
+  },
+  {
+    "name": "Lasaña",
+    "category": "red",
+    "ingredients": ["Placas de lasaña", "Carne picada"]
+  },
+  {
+    "name": "Moniatos rellenos",
+    "category": "blue",
+    "ingredients": ["Boniatos"]
+  },
+  {
+    "name": "Revuelto",
+    "category": "blue",
+    "ingredients": ["Huevos", "Champiñones", "Gambitas"]
+  },
+  {
+    "name": "Guisantes con jamón",
+    "category": "red",
+    "ingredients": ["Guisantes", "Jamón serrano"]
+  },
+  {
+    "name": "Albóndigas",
+    "category": "red",
+    "ingredients": ["Carne picada", "Tomate triturado"]
+  },
+  {
+    "name": "Garbanzos con espinacas",
+    "category": "green",
+    "ingredients": ["Garbanzos", "Espinacas"]
+  },
+  {
+    "name": "Arroz Nelva",
+    "category": "blue",
+    "ingredients": ["Arroz", "Bacon"]
+  },
+  { "name": "Nuggets", "category": "red", "ingredients": ["Pechuga de pollo"] },
+  {
+    "name": "Tortilla de calabacín",
+    "category": "blue",
+    "ingredients": ["Huevos", "Calabacín"]
+  },
+  {
+    "name": "Judías verdes con patatas",
+    "category": "green",
+    "ingredients": ["Judías verdes", "Patatas"]
+  },
+  {
+    "name": "Ensaladilla",
+    "category": "blue",
+    "ingredients": ["Patatas", "Zanahoria"]
+  },
+  {
+    "name": "Ensalada verde",
+    "category": "green",
+    "ingredients": ["Lechuga", "Tomate ensalada"]
+  },
+  {
+    "name": "Crispitos de pollo caseros",
+    "category": "blue",
+    "ingredients": ["Pechuga de pollo", "Huevos"]
+  },
+  { "name": "San Jacobos", "category": "red", "ingredients": ["San Jacobos"] },
+  {
+    "name": "Risotto",
+    "category": "blue",
+    "ingredients": ["Arroz", "Carne picada"]
+  },
+  {
+    "name": "Tortilla de patatas",
+    "category": "blue",
+    "ingredients": ["Huevos", "Patatas"]
+  },
+  { "name": "Peskitos", "category": "blue", "ingredients": ["Peskitos"] },
+  { "name": "Calamares", "category": "blue", "ingredients": ["Calamares"] },
+  {
+    "name": "Hamburguesa de peskito",
+    "category": "blue",
+    "ingredients": ["Merluza", "Pan de hamburguesa"]
+  },
+  { "name": "Pescado", "category": "blue", "ingredients": ["Pescado"] },
+  {
+    "name": "Estofado",
+    "category": "blue",
+    "ingredients": ["Carne de estofado", "Patatas"]
+  },
+  { "name": "Pollo", "category": "blue", "ingredients": ["Pechuga de pollo"] },
+  {
+    "name": "Spaguetti con espinacas",
+    "category": "green",
+    "ingredients": ["Espaguetis", "Espinacas", "Parmesano"]
+  },
+  {
+    "name": "Fajitas",
+    "category": "blue",
+    "ingredients": ["Tortillas de fajitas", "Pechuga de pollo"]
+  },
+  {
+    "name": "Lomo",
+    "category": "blue",
+    "ingredients": ["Lomo"]
+  },
+  {
+    "name": "Tomate con bonito",
+    "category": "blue",
+    "ingredients": ["Tomate ensalada", "Bonito"]
+  },
+  {
+    "name": "Salmorejo",
+    "category": "green",
+    "ingredients": ["Tomate", "Jamón"]
+  },
+  {
+    "name": "Pasta de colores",
+    "category": "blue",
+    "ingredients": ["Pasta de colores"]
+  },
+  {
+    "name": "Hamburguesa",
+    "category": "red",
+    "ingredients": ["Hamburguesas de ternera"]
+  },
+  { "name": "Tortilla francesa", "category": "blue", "ingredients": ["Huevos"] }
+]
