@@ -14,9 +14,9 @@
 
 ## 3. Command
 
-- [ ] 3.1 `inTransaction` async helper, and `transaction()` joins an open transaction; `transaction.test.ts` covers commit, rollback on throw, and nesting
-- [ ] 3.2 `src/apps/cli/importCatalog.ts`: reads the file, parses JSON, checks the shape with zod, runs the import in `inTransaction`, prints counts; integration test with a temp file and a temp database, including rollback on a failing save
-- [ ] 3.3 Import `seed/meals.json` as it stands into a temp database; verify it is rejected listing the marked entries
+- [x] 3.1 `inTransaction` async helper, and `transaction()` joins an open transaction; `transaction.test.ts` covers commit, rollback on throw, and nesting
+- [x] 3.2 `src/apps/cli/importCatalog.ts`: reads the file, parses JSON, checks the shape with zod, runs the import in `inTransaction`, prints counts; integration test with a temp file and a temp database, including rollback on a failing save
+- [x] 3.3 Import `seed/meals.json` as it stands into a temp database; verify it is rejected listing the marked entries
 
 ## 4. Docs and release
 
