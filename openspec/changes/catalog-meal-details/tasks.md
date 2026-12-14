@@ -30,16 +30,16 @@ Requires `catalog-ingredients` archived. Each group ends with a feature working 
 
 ## 4. Search and colour filter
 
-- [ ] 4.1 `ListMeals` with optional search text (name or current ingredient names) and category; verify `ListMeals.test.ts`
-- [ ] 4.2 `GET /api/meals?search=&category=`; verify `meals.routes.test.ts`
-- [ ] 4.3 Search box (debounced), Todos/Verde/Azul/Rojo chips and "N de M platos activos" footer on Platos; verify `Platos.test.tsx`
+- [x] 4.1 `ListMeals` with optional search text (name or current ingredient names) and category; verify `ListMeals.test.ts`
+- [x] 4.2 `GET /api/meals?search=&category=`; verify `meals.routes.test.ts`
+- [x] 4.3 Search box (debounced), Todos/Verde/Azul/Rojo chips and "N de M platos activos" footer on Platos; verify `Platos.test.tsx`
 
 ## 5. Deactivate and reactivate
 
-- [ ] 5.1 `Meal.deactivate` / `Meal.reactivate`, `DeactivateMeal` / `ReactivateMeal`; verify `Meal.test.ts` and use case tests (details unchanged)
-- [ ] 5.2 `POST /api/meals/:id/deactivate|reactivate`; verify `meals.routes.test.ts`
-- [ ] 5.3 "Activo" switch on Editar plato; inactive Platos rows dimmed with "Inactivo" subtitle; verify `MealForm.test.tsx` and `Platos.test.tsx`
-- [ ] 5.4 Glossary: add **Reactivate** (Activar); verify it matches spec "Deactivate and reactivate a meal"
+- [x] 5.1 `Meal.deactivate` / `Meal.reactivate`, `DeactivateMeal` / `ReactivateMeal`; verify `Meal.test.ts` and use case tests (details unchanged)
+- [x] 5.2 `POST /api/meals/:id/deactivate|reactivate`; verify `meals.routes.test.ts`
+- [x] 5.3 "Activo" switch on Editar plato; inactive Platos rows dimmed with "Inactivo" subtitle; verify `MealForm.test.tsx` and `Platos.test.tsx`
+- [x] 5.4 Glossary: add **Reactivate** (Activar); verify it matches spec "Deactivate and reactivate a meal"
 
 ## 6. Decisions and release
 

@@ -17,6 +17,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Announcement setting | Aviso | Optional per meal: kind (`defrost` Descongelar, `soak` Poner en remojo, `other` Otra cosa), lead time in hours before the slot, spoken text (default generated from kind, meal and day). |
 | Active / inactive | Activo | Inactive meals are never generated or suggested but stay in history and in menus that already hold them. |
 | Deactivate | Desactivar | What deleting a meal becomes once it has been served. A meal never served can be deleted. |
+| Reactivate | Activar | Makes an inactive meal active again. Deactivating and reactivating change nothing but the active flag: name, category, ingredients and placement stay. |
 
 ## Planning
 
