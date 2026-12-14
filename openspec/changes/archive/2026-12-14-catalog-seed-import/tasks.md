@@ -22,4 +22,4 @@
 
 - [x] 4.1 Amend ADR 0003's layout with `src/apps/cli/`; add the `docker cp` + import commands to the README
 - [x] 4.2 Owner reviews `seed/meals.json` and removes every `review` mark; verify a local import into a temp database succeeds and prints the meal count
-- [ ] 4.3 Bump to 0.4.0, tag `v0.4.0`, deploy, empty the deployed catalog (no backup: test data), copy the seed in and run the import; verify Platos lists every meal and the smoke test passes
+- [x] 4.3 Bump to 0.4.0, tag `v0.4.0`, deploy, empty the deployed catalog (no backup: test data), copy the seed in and run the import; verify Platos lists every meal and the smoke test passes
