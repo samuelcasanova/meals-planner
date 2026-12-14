@@ -21,6 +21,7 @@ src/contexts/shared-kernel/
 src/platform/                 technical code shared by contexts, no domain
 src/apps/server/              HTTP routes and composition root
 src/apps/web/<context>/       screens, plus web/shared/
+src/apps/cli/                 one-off commands, composition roots like apps/server
 src/apps/contracts/           HTTP API schemas used by server and web
 ```
 

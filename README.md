@@ -43,6 +43,26 @@ docker run --rm --read-only -v meals-data:/data -p 3000:3000 meals-planner:dev
 
 It runs as the `node` user (uid 1000), so a host folder mounted at `/data` must be writable by that user.
 
+## Import the initial catalog
+
+One-off: loads `seed/meals.json` into an empty catalog, all or nothing. It refuses a catalog that already has meals or ingredients, and entries still carrying a `review` mark.
+
+Locally, against the dev database (delete `meals.db`, `meals.db-wal` and `meals.db-shm` first if it has data):
+
+```sh
+DATABASE_PATH=meals.db node src/apps/cli/importCatalog.ts seed/meals.json
+```
+
+In the container, with nobody editing meanwhile. The image does not ship the seed and its root is read-only, so copy it into the data volume:
+
+```sh
+docker cp seed/meals.json <container>:/data/meals.json
+docker exec <container> node src/apps/cli/importCatalog.ts /data/meals.json
+docker exec <container> rm /data/meals.json
+```
+
+To start again, stop the container, delete `/data/meals.db` and its `-wal`/`-shm` files, and start it again.
+
 ## Release
 
 Pushing a `v*` tag publishes `ghcr.io/samuelcasanova/meals-planner:<version>`. Set the same version in `package.json` first, as `/api/health` reports it.
