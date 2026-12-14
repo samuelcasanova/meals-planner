@@ -1,5 +1,6 @@
 import { CatalogNotEmptyError } from '../domain/CatalogNotEmptyError.ts';
 import { Category } from '../domain/Category.ts';
+import { DuplicateIngredientError } from '../domain/DuplicateIngredientError.ts';
 import { Ingredient } from '../domain/Ingredient.ts';
 import { ImportEntryToReviewError } from '../domain/ImportEntryToReviewError.ts';
 import { IngredientName } from '../domain/IngredientName.ts';
@@ -53,8 +54,11 @@ function build(entries: readonly ImportEntry[]): { meals: Meal[]; ingredients: I
     const name = MealName.from(entry.name);
     if (mealKeys.has(name.key)) throw new MealNameAlreadyInCatalogError(name.value);
     mealKeys.add(name.key);
+    const listedKeys = new Set<string>();
     const ingredientIds = entry.ingredients.map((raw) => {
       const ingredientName = IngredientName.from(raw);
+      if (listedKeys.has(ingredientName.key)) throw new DuplicateIngredientError(ingredientName.value, name.value);
+      listedKeys.add(ingredientName.key);
       const ingredient = ingredientsByKey.get(ingredientName.key) ?? Ingredient.add(ingredientName);
       ingredientsByKey.set(ingredientName.key, ingredient);
       return ingredient.id;

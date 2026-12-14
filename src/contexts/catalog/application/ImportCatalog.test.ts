@@ -92,4 +92,10 @@ describe('ImportCatalog', () => {
     expect(await storedMealNames()).toEqual([]);
     expect(await storedIngredientNames()).toEqual([]);
   });
+
+  it('names the ingredient and the meal when an ingredient is listed twice', async () => {
+    await expect(
+      importCatalog.run([{ name: 'Paella', category: 'blue', ingredients: ['Arroz', 'Gambas', 'arroz'] }]),
+    ).rejects.toThrow('The ingredient "arroz" is listed twice in "Paella"');
+  });
 });

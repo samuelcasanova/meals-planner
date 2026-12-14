@@ -1,6 +1,6 @@
 export class DuplicateIngredientError extends Error {
-  constructor(id: string) {
-    super(`The ingredient "${id}" is listed twice in the meal`);
+  constructor(ingredient: string, meal: string) {
+    super(`The ingredient "${ingredient}" is listed twice in "${meal}"`);
     this.name = 'DuplicateIngredientError';
   }
 }

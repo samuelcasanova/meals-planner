@@ -12,10 +12,10 @@ interface MealDetails {
   placement: Placement;
 }
 
-function ensureNoDuplicates(ingredientIds: readonly IngredientId[]): void {
+function ensureNoDuplicates(name: MealName, ingredientIds: readonly IngredientId[]): void {
   const seen = new Set<string>();
   for (const { value } of ingredientIds) {
-    if (seen.has(value)) throw new DuplicateIngredientError(value);
+    if (seen.has(value)) throw new DuplicateIngredientError(value, name.value);
     seen.add(value);
   }
 }
@@ -29,7 +29,7 @@ export class Meal {
   readonly active: boolean;
 
   private constructor(id: MealId, details: MealDetails, active: boolean) {
-    ensureNoDuplicates(details.ingredientIds);
+    ensureNoDuplicates(details.name, details.ingredientIds);
     this.id = id;
     this.name = details.name;
     this.category = details.category;
