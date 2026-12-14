@@ -7,10 +7,10 @@
 
 ## 2. Import use case
 
-- [ ] 2.1 `ImportCatalog` rejects a catalog with meals or ingredients (`CatalogNotEmptyError`); `ImportCatalog.test.ts` "Catalog not empty"
-- [ ] 2.2 Rejects entries still marked for review, naming them all (`ImportEntryToReviewError`); test "Entry still marked for review"
-- [ ] 2.3 Imports meals as active with the default placement, creating each ingredient once by name key; test "Shared ingredient created once"
-- [ ] 2.4 Validates every entry before saving anything (repeated name, invalid category, empty name, ingredient twice); test "One invalid meal rejects the whole import" asserts empty repositories
+- [x] 2.1 `ImportCatalog` rejects a catalog with meals or ingredients (`CatalogNotEmptyError`); `ImportCatalog.test.ts` "Catalog not empty"
+- [x] 2.2 Rejects entries still marked for review, naming them all (`ImportEntryToReviewError`); test "Entry still marked for review"
+- [x] 2.3 Imports meals as active with the default placement, creating each ingredient once by name key; test "Shared ingredient created once"
+- [x] 2.4 Validates every entry before saving anything (repeated name, invalid category, empty name, ingredient twice); test "One invalid meal rejects the whole import" asserts empty repositories
 
 ## 3. Command
 
