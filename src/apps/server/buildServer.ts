@@ -20,8 +20,9 @@ export function buildServer({ database, logger, webRoot }: ServerOptions): Fasti
   server.setSerializerCompiler(serializerCompiler);
   server.addHook('onClose', async () => database.close());
   server.register(healthRoutes);
-  server.register(mealRoutes, { meals: new SqliteMealRepository(database) });
-  server.register(ingredientRoutes, { ingredients: new SqliteIngredientRepository(database) });
+  const ingredients = new SqliteIngredientRepository(database);
+  server.register(mealRoutes, { meals: new SqliteMealRepository(database), ingredients });
+  server.register(ingredientRoutes, { ingredients });
   if (webRoot) serveWeb(server, webRoot);
   return server;
 }

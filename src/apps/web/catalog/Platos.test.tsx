@@ -9,6 +9,7 @@ const meal = (name: string, category: Meal['category'], mealtimes = defaultPlace
   id: crypto.randomUUID(),
   name,
   category,
+  ingredients: [],
   placement: { ...defaultPlacement, mealtimes },
   active: true,
 });

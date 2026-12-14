@@ -13,22 +13,33 @@ const dinnerOnFridays: Meal['placement'] = {
   repeatGap: 3,
 };
 
+const onion = { id: crypto.randomUUID(), name: 'Cebolla' };
+
 const lentils: Meal = {
   id: crypto.randomUUID(),
   name: 'Lentejas',
   category: 'green',
+  ingredients: [onion],
   placement: dinnerOnFridays,
   active: true,
 };
 
-const stored = (url: string) => (url === '/api/meals' ? Response.json([lentils]) : Response.json(lentils));
+const garlic = { id: crypto.randomUUID(), name: 'Ajo' };
+const tomato = { id: crypto.randomUUID(), name: 'Tomate' };
+const lemon = { id: crypto.randomUUID(), name: 'Limón' };
+const listedIngredients = [garlic, onion, lemon, tomato];
 
-function renderAt(path: string, answerToSave = () => Response.json(lentils), answerToLoad = stored) {
+const stored = (url: string) => {
+  if (url === '/api/ingredients') return Response.json(listedIngredients);
+  return url === '/api/meals' ? Response.json([lentils]) : Response.json(lentils);
+};
+
+function renderAt(path: string, answerToSave = (_url: string) => Response.json(lentils), answerToLoad = stored) {
   const saved: { url: string; method: string; body: unknown }[] = [];
   const fetch = vi.fn(async (url: string, request?: RequestInit) => {
     if (!request?.method) return answerToLoad(url);
     saved.push({ url, method: request.method, body: JSON.parse(String(request.body)) });
-    return answerToSave();
+    return answerToSave(url);
   });
   vi.stubGlobal('fetch', fetch);
   render(
@@ -81,7 +92,7 @@ describe('MealForm at /platos/nuevo', () => {
       {
         url: '/api/meals',
         method: 'POST',
-        body: { name: 'Lentejas', category: 'blue', placement: defaultPlacement },
+        body: { name: 'Lentejas', category: 'blue', ingredientIds: [], placement: defaultPlacement },
       },
     ]);
   });
@@ -145,7 +156,7 @@ describe('MealForm at /platos/:id', () => {
       {
         url: `/api/meals/${lentils.id}`,
         method: 'PUT',
-        body: { name: 'Lentejas estofadas', category: 'blue', placement: dinnerOnFridays },
+        body: { name: 'Lentejas estofadas', category: 'blue', ingredientIds: [onion.id], placement: dinnerOnFridays },
       },
     ]);
   });
@@ -231,3 +242,197 @@ describe('MealForm, Dónde puede ir', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(message);
   });
 });
+
+describe('MealForm, ingredient picker', () => {
+  const picker = () => screen.getByRole('combobox', { name: 'Añadir ingrediente' });
+  const offered = () =>
+    within(screen.getByRole('listbox')).queryAllByRole('option').map((option) => option.textContent);
+  const chosen = () =>
+    screen
+      .queryAllByRole('button', { name: /^Quitar / })
+      .map((button) => button.getAttribute('aria-label')?.replace('Quitar ', ''));
+
+  it('offers every ingredient of the list when opened with the arrow key', async () => {
+    const { user } = renderAt('/platos/nuevo');
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.click(picker());
+    await user.keyboard('{ArrowDown}');
+
+    expect(picker().getAttribute('aria-expanded')).toBe('true');
+    expect(offered()).toEqual(['Ajo', 'Cebolla', 'Limón', 'Tomate']);
+  });
+
+  it('narrows the choices as you type, ignoring case and accents', async () => {
+    const { user } = renderAt('/platos/nuevo');
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.type(picker(), 'LIMON');
+
+    expect(offered()).toEqual(['Limón']);
+  });
+
+  it('adds the ingredient chosen with the keyboard, in the order chosen, and clears the text', async () => {
+    const { saved, user } = renderAt('/platos/nuevo', () => Response.json(lentils, { status: 201 }));
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.type(picker(), 'tom');
+    await user.keyboard('{ArrowDown}');
+    expect(picker().getAttribute('aria-activedescendant')).toBe(within(screen.getByRole('listbox')).getByRole('option', { name: 'Tomate' }).id);
+    await user.keyboard('{Enter}');
+    await user.type(picker(), 'aj{ArrowDown}{Enter}');
+
+    expect(chosen()).toEqual(['Tomate', 'Ajo']);
+    expect((picker() as HTMLInputElement).value).toBe('');
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    await user.type(nameField(), 'Sofrito');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('heading', { name: 'Platos' });
+    expect(saved[0]?.body).toMatchObject({ ingredientIds: [tomato.id, garlic.id] });
+  });
+
+  it('adds the ingredient clicked', async () => {
+    const { user } = renderAt('/platos/nuevo');
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.click(picker());
+    await user.keyboard('{ArrowDown}');
+    await user.click(within(screen.getByRole('listbox')).getByRole('option', { name: 'Cebolla' }));
+
+    expect(chosen()).toEqual(['Cebolla']);
+  });
+
+  it('does not offer an ingredient the meal already lists, and offers it again once removed', async () => {
+    const { saved, user } = renderAt(`/platos/${lentils.id}`);
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    expect(chosen()).toEqual(['Cebolla']);
+    await user.click(picker());
+    await user.keyboard('{ArrowDown}');
+    expect(offered()).toEqual(['Ajo', 'Limón', 'Tomate']);
+
+    await user.click(screen.getByRole('button', { name: 'Quitar Cebolla' }));
+    expect(chosen()).toEqual([]);
+    await user.click(picker());
+    await user.keyboard('{ArrowDown}');
+    expect(offered()).toEqual(['Ajo', 'Cebolla', 'Limón', 'Tomate']);
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('heading', { name: 'Platos' });
+    expect(saved[0]?.body).toMatchObject({ ingredientIds: [] });
+  });
+
+  it('does not submit the form when Enter is pressed in the picker', async () => {
+    const { saved, user } = renderAt('/platos/nuevo');
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.type(picker(), 'xyz{Enter}');
+
+    expect(saved).toEqual([]);
+  });
+
+  it('closes the choices with Escape', async () => {
+    const { user } = renderAt('/platos/nuevo');
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.type(picker(), 'a');
+    expect(screen.queryByRole('listbox')).not.toBeNull();
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(picker().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('says so when the ingredient list cannot be loaded', async () => {
+    renderAt('/platos/nuevo', undefined, (url) =>
+      url === '/api/ingredients' ? new Response(null, { status: 500 }) : stored(url),
+    );
+
+    expect((await screen.findByRole('alert')).textContent).toBe('No se pudieron cargar los ingredientes.');
+  });
+});
+
+describe('MealForm, creating an ingredient from the picker', () => {
+  const pepper = { id: crypto.randomUUID(), name: 'Pimiento' };
+  const picker = () => screen.getByRole('combobox', { name: 'Añadir ingrediente' });
+  const dialog = () => within(screen.getByRole('dialog'));
+  const options = () =>
+    within(screen.getByRole('listbox')).getAllByRole('option').map((option) => option.textContent);
+  const chosen = () =>
+    screen
+      .queryAllByRole('button', { name: /^Quitar / })
+      .map((button) => button.getAttribute('aria-label')?.replace('Quitar ', ''));
+
+  const answerWith = (answerToIngredient: () => Response) => (url: string) =>
+    url === '/api/ingredients' ? answerToIngredient() : Response.json(lentils, { status: 201 });
+
+  async function startCreatingPepper(answerToIngredient: () => Response) {
+    const rendered = renderAt('/platos/nuevo', answerWith(answerToIngredient));
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+    await rendered.user.type(nameField(), 'Menestra');
+    await rendered.user.type(picker(), 'pimiento');
+    await rendered.user.keyboard('{ArrowDown}{Enter}');
+    return rendered;
+  }
+
+  it('offers Crear «X» as the last option when no ingredient has that name', async () => {
+    const { user } = renderAt('/platos/nuevo');
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.type(picker(), 'a');
+
+    expect(options()).toEqual(['Ajo', 'Cebolla', 'Tomate', 'Crear «a»']);
+  });
+
+  it.each(['limon', ' LIMÓN ', 'Cebolla'])('does not offer Crear for "%s", which is already in the list', async (typed) => {
+    const { user } = renderAt('/platos/nuevo');
+    await screen.findByRole('combobox', { name: 'Añadir ingrediente' });
+
+    await user.type(picker(), typed);
+
+    expect(options().some((option) => option.startsWith('Crear'))).toBe(false);
+  });
+
+  it('opens a dialog with the typed name, creates the ingredient and adds it to the meal', async () => {
+    const { saved, user } = await startCreatingPepper(() => Response.json(pepper, { status: 201 }));
+
+    expect(dialog().getByRole<HTMLInputElement>('textbox', { name: 'Nombre' }).value).toBe('pimiento');
+    await user.clear(dialog().getByRole('textbox', { name: 'Nombre' }));
+    await user.type(dialog().getByRole('textbox', { name: 'Nombre' }), 'Pimiento');
+    await user.click(dialog().getByRole('button', { name: 'Guardar' }));
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(chosen()).toEqual(['Pimiento']);
+    expect(saved).toEqual([{ url: '/api/ingredients', method: 'POST', body: { name: 'Pimiento' } }]);
+    expect(nameField().value).toBe('Menestra');
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('heading', { name: 'Platos' });
+    expect(saved[1]?.body).toMatchObject({ name: 'Menestra', ingredientIds: [pepper.id] });
+  });
+
+  it('explains a name already in the list inside the dialog and adds nothing', async () => {
+    const { saved, user } = await startCreatingPepper(() =>
+      Response.json({ code: 'ingredient-name-already-in-list', message: 'x' }, { status: 409 }),
+    );
+
+    await user.click(dialog().getByRole('button', { name: 'Guardar' }));
+
+    expect((await dialog().findByRole('alert')).textContent).toBe('Ya hay un ingrediente con ese nombre.');
+    expect(chosen()).toEqual([]);
+    expect(saved).toHaveLength(1);
+  });
+
+  it('closes the dialog on Cancelar without creating anything', async () => {
+    const { saved, user } = await startCreatingPepper(() => Response.json(pepper, { status: 201 }));
+
+    await user.click(dialog().getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(chosen()).toEqual([]);
+    expect(saved).toEqual([]);
+    expect(nameField().value).toBe('Menestra');
+  });
+});
+

@@ -4,6 +4,9 @@ import { AddMeal } from '../../contexts/catalog/application/AddMeal.ts';
 import { EditMeal } from '../../contexts/catalog/application/EditMeal.ts';
 import { GetMeal } from '../../contexts/catalog/application/GetMeal.ts';
 import { ListMeals } from '../../contexts/catalog/application/ListMeals.ts';
+import { DuplicateIngredientError } from '../../contexts/catalog/domain/DuplicateIngredientError.ts';
+import { IngredientNotFoundError } from '../../contexts/catalog/domain/IngredientNotFoundError.ts';
+import type { IngredientRepository } from '../../contexts/catalog/domain/IngredientRepository.ts';
 import { InvalidCategoryError } from '../../contexts/catalog/domain/InvalidCategoryError.ts';
 import { InvalidPlacementError } from '../../contexts/catalog/domain/InvalidPlacementError.ts';
 import { MealNameAlreadyInCatalogError } from '../../contexts/catalog/domain/MealNameAlreadyInCatalogError.ts';
@@ -27,15 +30,20 @@ const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409, MealError
   [MealtimeRequiredError, 400, 'mealtime-required'],
   [WeekdayRequiredError, 400, 'weekday-required'],
   [InvalidPlacementError, 400, 'invalid-placement'],
+  [IngredientNotFoundError, 400, 'ingredient-not-found'],
+  [DuplicateIngredientError, 400, 'duplicate-ingredient'],
   [MealNameAlreadyInCatalogError, 409, 'meal-name-already-in-catalog'],
   [MealNotFoundError, 404, 'meal-not-found'],
 ];
 
-export const mealRoutes: FastifyPluginAsyncZod<{ meals: MealRepository }> = async (server, { meals }) => {
-  const addMeal = new AddMeal(meals);
-  const listMeals = new ListMeals(meals);
-  const getMeal = new GetMeal(meals);
-  const editMeal = new EditMeal(meals);
+export const mealRoutes: FastifyPluginAsyncZod<{
+  meals: MealRepository;
+  ingredients: IngredientRepository;
+}> = async (server, { meals, ingredients }) => {
+  const addMeal = new AddMeal(meals, ingredients);
+  const listMeals = new ListMeals(meals, ingredients);
+  const getMeal = new GetMeal(meals, ingredients);
+  const editMeal = new EditMeal(meals, ingredients);
 
   server.setErrorHandler((error, _request, reply) => {
     const known = domainErrors.find(([type]) => error instanceof type);

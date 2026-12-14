@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import { IngredientId } from '../../shared-kernel/IngredientId.ts';
 import { Category } from './Category.ts';
+import { DuplicateIngredientError } from './DuplicateIngredientError.ts';
 import { Meal } from './Meal.ts';
 import { MealName } from './MealName.ts';
 import { Placement } from './Placement.ts';
 
 const dinnerOnFridays = Placement.from({ mealtimes: ['dinner'], weekdays: ['friday'], season: [1, 2], repeatGap: 4 });
 
-const add = () =>
-  Meal.add({ name: MealName.from('Lentejas'), category: Category.from('green'), placement: Placement.default() });
+const onion = IngredientId.generate();
+const tomato = IngredientId.generate();
+
+const details = (ingredientIds: IngredientId[] = []) => ({
+  name: MealName.from('Lentejas'),
+  category: Category.from('green'),
+  ingredientIds,
+  placement: Placement.default(),
+});
+
+const add = (ingredientIds: IngredientId[] = []) => Meal.add(details(ingredientIds));
 
 describe('Meal.add', () => {
   it('creates an active meal with its name, category and placement', () => {
@@ -22,6 +33,18 @@ describe('Meal.add', () => {
   it('gives every meal its own id', () => {
     expect(add().id.value).not.toBe(add().id.value);
   });
+
+  it('starts with no ingredients when none are given', () => {
+    expect(add().ingredientIds).toEqual([]);
+  });
+
+  it('keeps the ingredients in the order given', () => {
+    expect(add([tomato, onion]).ingredientIds).toEqual([tomato, onion]);
+  });
+
+  it('rejects the same ingredient twice', () => {
+    expect(() => add([onion, tomato, onion])).toThrow(DuplicateIngredientError);
+  });
 });
 
 describe('Meal.edit', () => {
@@ -29,6 +52,7 @@ describe('Meal.edit', () => {
     meal.edit({
       name: MealName.from('Lentejas estofadas'),
       category: Category.from('blue'),
+      ingredientIds: [tomato],
       placement: dinnerOnFridays,
     });
 
@@ -40,7 +64,12 @@ describe('Meal.edit', () => {
     expect(edited.id).toEqual(meal.id);
     expect(edited.name.value).toBe('Lentejas estofadas');
     expect(edited.category.value).toBe('blue');
+    expect(edited.ingredientIds).toEqual([tomato]);
     expect(edited.placement).toEqual(dinnerOnFridays);
+  });
+
+  it('rejects the same ingredient twice', () => {
+    expect(() => add().edit({ ...details([onion, onion]) })).toThrow(DuplicateIngredientError);
   });
 
   it('keeps the active flag', () => {
@@ -49,6 +78,7 @@ describe('Meal.edit', () => {
       name: 'Lentejas',
       category: 'green',
       active: false,
+      ingredientIds: [],
       placement: Placement.default(),
     });
 

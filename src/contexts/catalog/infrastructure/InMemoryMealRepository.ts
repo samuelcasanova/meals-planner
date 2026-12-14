@@ -1,3 +1,4 @@
+import type { IngredientId } from '../../shared-kernel/IngredientId.ts';
 import type { MealId } from '../../shared-kernel/MealId.ts';
 import type { Meal } from '../domain/Meal.ts';
 import type { MealRepository } from '../domain/MealRepository.ts';
@@ -21,5 +22,9 @@ export class InMemoryMealRepository implements MealRepository {
 
   async isNameTakenByAnotherMeal(meal: Meal): Promise<boolean> {
     return this.meals.some((stored) => stored.name.key === meal.name.key && stored.id.value !== meal.id.value);
+  }
+
+  async isIngredientListed(id: IngredientId): Promise<boolean> {
+    return this.meals.some((meal) => meal.ingredientIds.some((listed) => listed.value === id.value));
   }
 }

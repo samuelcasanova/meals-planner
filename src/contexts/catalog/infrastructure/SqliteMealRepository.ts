@@ -1,4 +1,6 @@
 import type { Database } from 'node:sqlite';
+import { transaction } from '../../../platform/sqlite/transaction.ts';
+import type { IngredientId } from '../../shared-kernel/IngredientId.ts';
 import type { MealId } from '../../shared-kernel/MealId.ts';
 import { Meal } from '../domain/Meal.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
@@ -18,12 +20,13 @@ interface MealRow {
 
 const columns = 'id, name, category, active, mealtimes, weekdays, season, repeat_gap';
 
-const toMeal = (row: MealRow): Meal =>
+const toMeal = (row: MealRow, ingredientIds: string[]): Meal =>
   Meal.from({
     id: row.id,
     name: row.name,
     category: row.category,
     active: row.active === 1,
+    ingredientIds,
     placement: {
       mealtimes: JSON.parse(row.mealtimes),
       weekdays: JSON.parse(row.weekdays),
@@ -53,19 +56,29 @@ export class SqliteMealRepository implements MealRepository {
         season = excluded.season,
         repeat_gap = excluded.repeat_gap
     `);
+    const dropLinks = this.database.prepare('DELETE FROM meal_ingredients WHERE meal_id = ?');
+    const addLink = this.database.prepare(
+      'INSERT INTO meal_ingredients (meal_id, ingredient_id, position) VALUES (?, ?, ?)',
+    );
     const { placement } = meal;
     try {
-      upsert.run(
-        meal.id.value,
-        meal.name.value,
-        meal.name.key,
-        meal.category.value,
-        Number(meal.active),
-        JSON.stringify(placement.mealtimes),
-        JSON.stringify(placement.weekdays),
-        JSON.stringify(placement.season),
-        placement.repeatGap,
-      );
+      transaction(this.database, () => {
+        upsert.run(
+          meal.id.value,
+          meal.name.value,
+          meal.name.key,
+          meal.category.value,
+          Number(meal.active),
+          JSON.stringify(placement.mealtimes),
+          JSON.stringify(placement.weekdays),
+          JSON.stringify(placement.season),
+          placement.repeatGap,
+        );
+        dropLinks.run(meal.id.value);
+        meal.ingredientIds.forEach((ingredientId, position) => {
+          addLink.run(meal.id.value, ingredientId.value, position);
+        });
+      });
     } catch (error) {
       if (isUniqueViolation(error)) throw new MealNameAlreadyInCatalogError(meal.name.value);
       throw error;
@@ -74,16 +87,36 @@ export class SqliteMealRepository implements MealRepository {
 
   async findById(id: MealId): Promise<Meal | undefined> {
     const row = this.database.prepare(`SELECT ${columns} FROM meals WHERE id = ?`).get(id.value);
-    return row === undefined ? undefined : toMeal(row as unknown as MealRow);
+    if (row === undefined) return undefined;
+
+    const links = this.database
+      .prepare('SELECT ingredient_id FROM meal_ingredients WHERE meal_id = ? ORDER BY position')
+      .all(id.value) as unknown as { ingredient_id: string }[];
+    return toMeal(
+      row as unknown as MealRow,
+      links.map((link) => link.ingredient_id),
+    );
   }
 
   async findAll(): Promise<Meal[]> {
-    const rows = this.database.prepare(`SELECT ${columns} FROM meals`).all();
-    return (rows as unknown as MealRow[]).map(toMeal);
+    const rows = this.database.prepare(`SELECT ${columns} FROM meals`).all() as unknown as MealRow[];
+    const links = this.database
+      .prepare('SELECT meal_id, ingredient_id FROM meal_ingredients ORDER BY position')
+      .all() as unknown as { meal_id: string; ingredient_id: string }[];
+
+    const ingredientIdsByMeal = new Map<string, string[]>();
+    for (const link of links) {
+      ingredientIdsByMeal.set(link.meal_id, [...(ingredientIdsByMeal.get(link.meal_id) ?? []), link.ingredient_id]);
+    }
+    return rows.map((row) => toMeal(row, ingredientIdsByMeal.get(row.id) ?? []));
   }
 
   async isNameTakenByAnotherMeal(meal: Meal): Promise<boolean> {
     const query = this.database.prepare('SELECT 1 FROM meals WHERE name_key = ? AND id <> ?');
     return query.get(meal.name.key, meal.id.value) !== undefined;
+  }
+
+  async isIngredientListed(id: IngredientId): Promise<boolean> {
+    return this.database.prepare('SELECT 1 FROM meal_ingredients WHERE ingredient_id = ?').get(id.value) !== undefined;
   }
 }

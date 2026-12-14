@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { DuplicateIngredientError } from '../domain/DuplicateIngredientError.ts';
+import { IngredientNotFoundError } from '../domain/IngredientNotFoundError.ts';
 import { InvalidCategoryError } from '../domain/InvalidCategoryError.ts';
 import { InvalidPlacementError } from '../domain/InvalidPlacementError.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
 import { MealNameRequiredError } from '../domain/MealNameRequiredError.ts';
 import { MealNotFoundError } from '../domain/MealNotFoundError.ts';
 import { WeekdayRequiredError } from '../domain/WeekdayRequiredError.ts';
+import { InMemoryIngredientRepository } from '../infrastructure/InMemoryIngredientRepository.ts';
 import { InMemoryMealRepository } from '../infrastructure/InMemoryMealRepository.ts';
+import { AddIngredient } from './AddIngredient.ts';
 import { AddMeal } from './AddMeal.ts';
 import { EditMeal } from './EditMeal.ts';
 import { ListMeals } from './ListMeals.ts';
@@ -14,28 +18,45 @@ const dinnerOnFridays = { mealtimes: ['dinner'], weekdays: ['friday'], season: [
 
 describe('EditMeal', () => {
   let meals: InMemoryMealRepository;
+  let ingredients: InMemoryIngredientRepository;
   let editMeal: EditMeal;
   let chickpeasId: string;
+  let onion: string;
 
   beforeEach(async () => {
     meals = new InMemoryMealRepository();
-    editMeal = new EditMeal(meals);
-    await new AddMeal(meals).run({ name: 'Lentejas', category: 'green' });
-    chickpeasId = (await new AddMeal(meals).run({ name: 'Garbanzos', category: 'green' })).id;
+    ingredients = new InMemoryIngredientRepository();
+    editMeal = new EditMeal(meals, ingredients);
+    onion = (await new AddIngredient(ingredients).run({ name: 'Cebolla' })).id;
+    await new AddMeal(meals, ingredients).run({ name: 'Lentejas', category: 'green' });
+    chickpeasId = (await new AddMeal(meals, ingredients).run({ name: 'Garbanzos', category: 'green' })).id;
   });
 
-  const edit = (changes: { name?: string; category?: string; placement?: typeof dinnerOnFridays }) =>
-    editMeal.run({ id: chickpeasId, name: 'Garbanzos', category: 'green', placement: dinnerOnFridays, ...changes });
+  const edit = (changes: {
+    name?: string;
+    category?: string;
+    ingredientIds?: string[];
+    placement?: typeof dinnerOnFridays;
+  }) =>
+    editMeal.run({
+      id: chickpeasId,
+      name: 'Garbanzos',
+      category: 'green',
+      ingredientIds: [],
+      placement: dinnerOnFridays,
+      ...changes,
+    });
 
-  const listed = async () => (await new ListMeals(meals).run()).map(({ name, category }) => `${name} ${category}`);
+  const listed = async () => (await new ListMeals(meals, ingredients).run()).map(({ name, category }) => `${name} ${category}`);
 
   it('replaces name, category and placement, keeping id and active flag', async () => {
-    const view = await edit({ name: '  Garbanzos   con espinacas ', category: 'blue' });
+    const view = await edit({ name: '  Garbanzos   con espinacas ', category: 'blue', ingredientIds: [onion] });
 
     expect(view).toEqual({
       id: chickpeasId,
       name: 'Garbanzos con espinacas',
       category: 'blue',
+      ingredients: [{ id: onion, name: 'Cebolla' }],
       placement: dinnerOnFridays,
       active: true,
     });
@@ -52,18 +73,29 @@ describe('EditMeal', () => {
     [{ name: 'lentejas' }, MealNameAlreadyInCatalogError],
     [{ name: '  ' }, MealNameRequiredError],
     [{ category: 'yellow' }, InvalidCategoryError],
+    [{ ingredientIds: [crypto.randomUUID()] }, IngredientNotFoundError],
     [{ placement: { ...dinnerOnFridays, weekdays: [] } }, WeekdayRequiredError],
     [{ placement: { ...dinnerOnFridays, repeatGap: 9 } }, InvalidPlacementError],
   ])('rejects %o and leaves the meal unchanged', async (changes, error) => {
-    const before = await new ListMeals(meals).run();
+    const before = await new ListMeals(meals, ingredients).run();
 
     await expect(edit(changes)).rejects.toThrow(error);
-    expect(await new ListMeals(meals).run()).toEqual(before);
+    expect(await new ListMeals(meals, ingredients).run()).toEqual(before);
+  });
+
+  it('rejects the same ingredient twice', async () => {
+    await expect(edit({ ingredientIds: [onion, onion] })).rejects.toThrow(DuplicateIngredientError);
   });
 
   it('rejects an unknown meal', async () => {
     await expect(
-      editMeal.run({ id: crypto.randomUUID(), name: 'Paella', category: 'red', placement: dinnerOnFridays }),
+      editMeal.run({
+        id: crypto.randomUUID(),
+        name: 'Paella',
+        category: 'red',
+        ingredientIds: [],
+        placement: dinnerOnFridays,
+      }),
     ).rejects.toThrow(MealNotFoundError);
   });
 });

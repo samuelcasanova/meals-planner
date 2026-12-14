@@ -1,17 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { defaultPlacement, mealSchema, type Meal, type MealErrorCode } from '../../contracts/meals.ts';
+import {
+  defaultPlacement,
+  mealSchema,
+  type EditMealRequest,
+  type Meal,
+  type MealErrorCode,
+} from '../../contracts/meals.ts';
 import styles from './CatalogForm.module.css';
 import screenStyles from './CatalogScreen.module.css';
 import { categoryDescriptions, categoryLabels } from './categories.ts';
 import { MealRejectedError } from './MealRejectedError.ts';
 import { addMeal, editMeal, fetchMeal, mealsQueryKey } from './mealsApi.ts';
+import { CreateIngredientDialog } from './CreateIngredientDialog.tsx';
+import { IngredientPicker } from './IngredientPicker.tsx';
 import { draftOf, PlacementFields, placementOf } from './PlacementFields.tsx';
 
-type MealDraft = Pick<Meal, 'name' | 'category' | 'placement'>;
+type MealDraft = Pick<Meal, 'name' | 'category' | 'ingredients' | 'placement'>;
 
-const newMeal: MealDraft = { name: '', category: 'green', placement: defaultPlacement };
+const newMeal: MealDraft = { name: '', category: 'green', ingredients: [], placement: defaultPlacement };
 
 const rejectionMessages: Partial<Record<MealErrorCode, string>> = {
   'meal-name-required': 'Escribe el nombre del plato.',
@@ -47,9 +55,11 @@ export function MealForm() {
   );
 }
 
-function MealFields({ initial, save }: { initial: MealDraft; save: (meal: MealDraft) => Promise<void> }) {
+function MealFields({ initial, save }: { initial: MealDraft; save: (meal: EditMealRequest) => Promise<void> }) {
   const [name, setName] = useState(initial.name);
   const [category, setCategory] = useState(initial.category);
+  const [ingredients, setIngredients] = useState(initial.ingredients);
+  const [ingredientToCreate, setIngredientToCreate] = useState<string>();
   const [placement, setPlacement] = useState(draftOf(initial.placement));
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -60,69 +70,90 @@ function MealFields({ initial, save }: { initial: MealDraft; save: (meal: MealDr
       await navigate('/platos');
     },
   });
-  const ids = { plato: useId(), category: useId(), placement: useId() };
+  const ids = { plato: useId(), category: useId(), ingredients: useId(), placement: useId() };
 
   return (
-    <form
-      className={styles.form}
-      onSubmit={(event) => {
-        event.preventDefault();
-        saving.mutate({ name, category, placement: placementOf(placement) });
-      }}
-    >
-      <section aria-labelledby={ids.plato} className={styles.section}>
-        <h2 id={ids.plato} className={styles.sectionTitle}>
-          Plato
-        </h2>
-        <label className={styles.field}>
-          Nombre
-          <input
-            className={styles.control}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            autoFocus
-            autoComplete="off"
-          />
-        </label>
-        <div className={styles.field}>
-          <span id={ids.category}>Tipo</span>
-          <div role="group" aria-labelledby={ids.category} className={styles.choices}>
-            {mealSchema.shape.category.options.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={styles.choice}
-                aria-pressed={category === option}
-                onClick={() => setCategory(option)}
-              >
-                <span aria-hidden="true" className={`${screenStyles.dot} ${screenStyles[option]}`} />
-                <span>
-                  <strong>{categoryLabels[option]}</strong> · {categoryDescriptions[option]}
-                </span>
-              </button>
-            ))}
+    <>
+      <form
+        className={styles.form}
+        onSubmit={(event) => {
+          event.preventDefault();
+          saving.mutate({
+            name,
+            category,
+            ingredientIds: ingredients.map((ingredient) => ingredient.id),
+            placement: placementOf(placement),
+          });
+        }}
+      >
+        <section aria-labelledby={ids.plato} className={styles.section}>
+          <h2 id={ids.plato} className={styles.sectionTitle}>
+            Plato
+          </h2>
+          <label className={styles.field}>
+            Nombre
+            <input
+              className={styles.control}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoFocus
+              autoComplete="off"
+            />
+          </label>
+          <div className={styles.field}>
+            <span id={ids.category}>Tipo</span>
+            <div role="group" aria-labelledby={ids.category} className={styles.choices}>
+              {mealSchema.shape.category.options.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={styles.choice}
+                  aria-pressed={category === option}
+                  onClick={() => setCategory(option)}
+                >
+                  <span aria-hidden="true" className={`${screenStyles.dot} ${screenStyles[option]}`} />
+                  <span>
+                    <strong>{categoryLabels[option]}</strong> · {categoryDescriptions[option]}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
+        </section>
+        <section aria-labelledby={ids.ingredients} className={styles.section}>
+          <h2 id={ids.ingredients} className={styles.sectionTitle}>
+            Ingredientes
+          </h2>
+          <p className={styles.hint}>Solo para no olvidarlos en la compra. Sin cantidades.</p>
+          <IngredientPicker chosen={ingredients} onChange={setIngredients} onCreate={setIngredientToCreate} />
+        </section>
+        <section aria-labelledby={ids.placement} className={styles.section}>
+          <h2 id={ids.placement} className={styles.sectionTitle}>
+            Dónde puede ir
+          </h2>
+          <PlacementFields draft={placement} onChange={setPlacement} />
+        </section>
+        {saving.isError && (
+          <p role="alert" className={styles.error}>
+            {messageFor(saving.error)}
+          </p>
+        )}
+        <div className={styles.actions}>
+          <button type="submit" className={styles.save} disabled={saving.isPending}>
+            Guardar
+          </button>
+          <button type="button" className={styles.cancel} onClick={() => navigate('/platos')}>
+            Cancelar
+          </button>
         </div>
-      </section>
-      <section aria-labelledby={ids.placement} className={styles.section}>
-        <h2 id={ids.placement} className={styles.sectionTitle}>
-          Dónde puede ir
-        </h2>
-        <PlacementFields draft={placement} onChange={setPlacement} />
-      </section>
-      {saving.isError && (
-        <p role="alert" className={styles.error}>
-          {messageFor(saving.error)}
-        </p>
+      </form>
+      {ingredientToCreate !== undefined && (
+        <CreateIngredientDialog
+          name={ingredientToCreate}
+          onAdded={(created) => setIngredients((current) => [...current, created])}
+          onClose={() => setIngredientToCreate(undefined)}
+        />
       )}
-      <div className={styles.actions}>
-        <button type="submit" className={styles.save} disabled={saving.isPending}>
-          Guardar
-        </button>
-        <button type="button" className={styles.cancel} onClick={() => navigate('/platos')}>
-          Cancelar
-        </button>
-      </div>
-    </form>
+    </>
   );
 }

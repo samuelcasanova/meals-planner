@@ -27,7 +27,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('AddIngredientForm', () => {
   it('sends the ingredient and closes', async () => {
-    const { fetch, onClose } = await addGarlic(() => Response.json({}, { status: 201 }));
+    const { fetch, onClose } = await addGarlic(() =>
+      Response.json({ id: crypto.randomUUID(), name: 'Ajo' }, { status: 201 }),
+    );
 
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
     const [url, request] = fetch.mock.calls[0]!;

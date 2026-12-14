@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { IngredientErrorCode } from '../../contracts/ingredients.ts';
+import type { Ingredient, IngredientErrorCode } from '../../contracts/ingredients.ts';
 import styles from './CatalogForm.module.css';
 import { IngredientRejectedError } from './IngredientRejectedError.ts';
 import { ingredientsQueryKey } from './ingredientsApi.ts';
 
-const rejectionMessages: Record<IngredientErrorCode, string> = {
+const rejectionMessages: Partial<Record<IngredientErrorCode, string>> = {
   'ingredient-name-required': 'Escribe el nombre del ingrediente.',
   'ingredient-name-already-in-list': 'Ya hay un ingrediente con ese nombre.',
   'ingredient-not-found': 'Ese ingrediente ya no está en la lista.',
@@ -16,16 +16,18 @@ const messageFor = (error: Error) =>
 
 interface IngredientFormProps {
   initialName?: string;
-  save: (name: string) => Promise<void>;
+  save: (name: string) => Promise<Ingredient>;
+  onSaved?: (ingredient: Ingredient) => void;
   onClose: () => void;
 }
 
-export function IngredientForm({ initialName, save, onClose }: IngredientFormProps) {
+export function IngredientForm({ initialName, save, onSaved, onClose }: IngredientFormProps) {
   const queryClient = useQueryClient();
   const saving = useMutation({
     mutationFn: save,
-    onSuccess: async () => {
+    onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ingredientsQueryKey });
+      onSaved?.(saved);
       onClose();
     },
   });
