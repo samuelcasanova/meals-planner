@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDayHeading, formatWeekRange } from './weekLabels.ts';
+import { formatDayHeading, formatRuleWarning, formatWeekRange } from './weekLabels.ts';
 
 describe('formatWeekRange', () => {
   it('names the month once when the week stays in it', () => {
@@ -14,5 +14,25 @@ describe('formatWeekRange', () => {
 describe('formatDayHeading', () => {
   it('gives the weekday and the day number', () => {
     expect(formatDayHeading('2026-12-21')).toBe('Lunes 21');
+  });
+});
+
+describe('formatRuleWarning', () => {
+  const thursdayDinner = { date: '2026-12-24', mealtime: 'dinner' } as const;
+  const sundayLunch = { date: '2026-12-27', mealtime: 'lunch' } as const;
+
+  it('names the mealtime', () => {
+    expect(formatRuleWarning('mealtime', thursdayDinner)).toBe('No suele ir en cenas');
+    expect(formatRuleWarning('mealtime', sundayLunch)).toBe('No suele ir en comidas');
+  });
+
+  it('names the weekday in the plural', () => {
+    expect(formatRuleWarning('weekday', thursdayDinner)).toBe('No suele ir los jueves');
+    expect(formatRuleWarning('weekday', sundayLunch)).toBe('No suele ir los domingos');
+  });
+
+  it('says the season and the repeat gap', () => {
+    expect(formatRuleWarning('season', thursdayDinner)).toBe('Fuera de temporada');
+    expect(formatRuleWarning('repeat-gap', thursdayDinner)).toBe('Aún no toca repetirlo');
   });
 });

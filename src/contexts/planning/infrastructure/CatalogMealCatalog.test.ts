@@ -31,9 +31,9 @@ describe('CatalogMealCatalog', () => {
     expect(entry).toMatchObject({ name: 'Paella', category: 'red' });
     expect(entry!.meal.id.value).toBe(paella.id);
     expect(entry!.meal.repeatGap).toBe(3);
-    expect(entry!.meal.allows(SlotRef.from('2026-12-27', 'lunch'))).toBe(true);
-    expect(entry!.meal.allows(SlotRef.from('2026-12-27', 'dinner'))).toBe(false);
-    expect(entry!.meal.allows(SlotRef.from('2027-01-03', 'lunch'))).toBe(false);
+    expect(entry!.meal.fits(SlotRef.from('2026-12-27', 'lunch'), undefined)).toBe(true);
+    expect(entry!.meal.fits(SlotRef.from('2026-12-27', 'dinner'), undefined)).toBe(false);
+    expect(entry!.meal.fits(SlotRef.from('2027-01-03', 'lunch'), undefined)).toBe(false);
   });
 
   it('includes inactive meals, which allow no slot', async () => {
@@ -44,6 +44,6 @@ describe('CatalogMealCatalog', () => {
     const [entry] = await catalog.all();
 
     expect(entry!.meal.active).toBe(false);
-    expect(entry!.meal.allows(SlotRef.from('2026-12-21', 'lunch'))).toBe(false);
+    expect(entry!.meal.fits(SlotRef.from('2026-12-21', 'lunch'), undefined)).toBe(false);
   });
 });

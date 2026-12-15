@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import styles from './MenuSemanal.module.css';
+import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotChangeRejectedError } from './SlotChangeRejectedError.ts';
 import { formatDayHeading } from './weekLabels.ts';
 import type { SlotAction } from './weekMenusApi.ts';
@@ -54,6 +55,7 @@ export function SlotPanel({ slot, isChanging, onAction, onClose }: SlotPanelProp
       <p className={styles.dialogDetail}>
         {formatDayHeading(slot.date)} · {mealtimeLabels[slot.mealtime]}
       </p>
+      <RuleWarnings slot={slot} />
       {failure && <p role="alert">{failure}</p>}
       <div className={styles.dialogActions}>
         <button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>

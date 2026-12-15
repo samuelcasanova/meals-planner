@@ -20,7 +20,7 @@ export class FillSlot {
     history: ServedHistory,
     random: () => number,
   ) {
-    this.change = new ChangeOpenWeekMenu(menus, catalog, clock);
+    this.change = new ChangeOpenWeekMenu(menus, catalog, clock, history);
     this.history = history;
     this.random = random;
   }

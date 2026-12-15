@@ -7,7 +7,11 @@ import { MenuSemanal } from './MenuSemanal.tsx';
 
 const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
 
-function menuOf(week: string, mealFor: (date: string, mealtime: 'lunch' | 'dinner') => string | null): WeekMenu {
+function menuOf(
+  week: string,
+  mealFor: (date: string, mealtime: 'lunch' | 'dinner') => string | null,
+  warningsFor: (date: string, mealtime: 'lunch' | 'dinner') => WeekMenuSlot['warnings'] = () => [],
+): WeekMenu {
   const slots = days.flatMap((date) =>
     (['lunch', 'dinner'] as const).map((mealtime): WeekMenuSlot => {
       const name = mealFor(date, mealtime);
@@ -16,6 +20,7 @@ function menuOf(week: string, mealFor: (date: string, mealtime: 'lunch' | 'dinne
         mealtime,
         state: name === null ? 'unfilled' : 'meal',
         pinned: false,
+        warnings: name === null ? [] : warningsFor(date, mealtime),
         meal: name === null ? null : { id: `${date}-${mealtime}`, name, category: 'green' },
       };
     }),
@@ -184,6 +189,36 @@ describe('MenuSemanal', () => {
       expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-14/slots/2026-12-21/lunch/pin', {
         method: 'POST',
       });
+    });
+  });
+
+  describe('rule warnings', () => {
+    const warnedMenu = () =>
+      menuOf(
+        '2026-12-21',
+        (date, mealtime) => (date === '2026-12-24' && mealtime === 'dinner' ? 'Paella' : 'Plato'),
+        (date, mealtime) => (date === '2026-12-24' && mealtime === 'dinner' ? ['mealtime', 'weekday'] : []),
+      );
+
+    it('shows a rule warning under the meal name of its row only', async () => {
+      renderMenu({ ...noMenus, next: { week: '2026-12-21', menu: warnedMenu() } });
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      const thursday = screen.getByRole('heading', { name: 'Jueves 24' }).closest('li')!;
+      expect(within(thursday).getByText('No suele ir en cenas')).toBeTruthy();
+      expect(within(thursday).getByText('No suele ir los jueves')).toBeTruthy();
+      expect(screen.getAllByText('No suele ir en cenas')).toHaveLength(1);
+    });
+
+    it('shows the rule warnings of the slot in its panel', async () => {
+      renderMenu({ ...noMenus, next: { week: '2026-12-21', menu: warnedMenu() } });
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getByRole('button', { name: /Paella/ }));
+
+      const panel = screen.getByRole('dialog', { name: 'Paella' });
+      expect(within(panel).getByText('No suele ir en cenas')).toBeTruthy();
+      expect(within(panel).getByText('No suele ir los jueves')).toBeTruthy();
     });
   });
 

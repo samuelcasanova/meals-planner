@@ -4,6 +4,7 @@ import type { OpenWeekMenus, WeekMenu, WeekMenuSlot } from '../../contracts/week
 import { categoryLabels } from '../shared/categories.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import { GenerateDialog } from './GenerateDialog.tsx';
+import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotPanel } from './SlotPanel.tsx';
 import styles from './MenuSemanal.module.css';
 import { formatDayHeading, formatWeekRange } from './weekLabels.ts';
@@ -31,7 +32,10 @@ function SlotRow({ slot, onOpen }: { slot: WeekMenuSlot; onOpen: () => void }) {
         <span className={styles.mealtime}>{mealtimeLabels[slot.mealtime]}</span>
         {slot.meal ? (
           <>
-            <span className={styles.mealName}>{slot.meal.name}</span>
+            <span className={styles.mealText}>
+              <span className={styles.mealName}>{slot.meal.name}</span>
+              <RuleWarnings slot={slot} />
+            </span>
             {slot.pinned && (
               <span className={styles.pinned}>
                 <span aria-hidden="true">📌 </span>fijado

@@ -4,11 +4,11 @@ Each group ends with something usable on the Menú semanal screen. Tests that pr
 
 ## 1. Rule warnings on the slots
 
-- [ ] 1.1 `RuleWarning` and `PlannableMeal.findWarnings` / `fits`, used by `MenuGenerator` instead of `allows` and its own gap check; verify new `PlannableMeal.test.ts` (each rule, several at once, inactive gives none) and `MenuGenerator.test.ts` unchanged and passing
-- [ ] 1.2 `warnings` on every slot of `WeekMenuView`, with `ServedHistory` passed to the use cases that return it; verify `GetOpenWeekMenus.test.ts` (warning goes away with the placement, deactivated meal gives none, gap with a fake history)
-- [ ] 1.3 `warnings` in the week menu contract; verify `weekMenus.routes.test.ts` (meal edited through `/api/meals` so it breaks a rule)
-- [ ] 1.4 Warning texts on the slot row and in the panel; verify `MenuSemanal.test.tsx`
-- [ ] 1.5 Glossary: **Rule warning** belongs to the meal in a slot, not to the edit; verify it matches spec "Rule warnings"
+- [x] 1.1 `RuleWarning` and `PlannableMeal.findWarnings` / `fits`, used by `MenuGenerator` instead of `allows` and its own gap check; verify new `PlannableMeal.test.ts` (each rule, several at once, inactive gives none) and `MenuGenerator.test.ts` unchanged and passing
+- [x] 1.2 `warnings` on every slot of `WeekMenuView`, with `ServedHistory` passed to the use cases that return it; verify `GetOpenWeekMenus.test.ts` (warning goes away with the placement, deactivated meal gives none, gap with a fake history)
+- [x] 1.3 `warnings` in the week menu contract; verify `weekMenus.routes.test.ts` (meal edited through `/api/meals` so it breaks a rule)
+- [x] 1.4 Warning texts on the slot row and in the panel; verify `MenuSemanal.test.tsx`
+- [x] 1.5 Glossary: **Rule warning** belongs to the meal in a slot, not to the edit; verify it matches spec "Rule warnings"
 
 ## 2. Replace with a suggestion
 

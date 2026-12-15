@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { menuStatusValues } from '../../contexts/planning/domain/MenuStatus.ts';
+import { ruleWarningValues } from '../../contexts/planning/domain/RuleWarning.ts';
 import { slotStateKindValues } from '../../contexts/planning/domain/SlotStateKind.ts';
 import { mealtimeValues } from '../../contexts/shared-kernel/Mealtime.ts';
 
@@ -8,6 +9,7 @@ export const slotSchema = z.object({
   mealtime: z.enum(mealtimeValues),
   state: z.enum(slotStateKindValues),
   pinned: z.boolean(),
+  warnings: z.array(z.enum(ruleWarningValues)),
   meal: z.object({ id: z.string(), name: z.string(), category: z.string() }).nullable(),
 });
 

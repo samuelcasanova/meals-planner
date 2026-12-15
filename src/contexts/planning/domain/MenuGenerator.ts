@@ -23,7 +23,7 @@ export class MenuGenerator {
       return last === undefined ? longestRepeatGap : slot.week.weeksFrom(last);
     };
     const candidatesOf = (slot: SlotRef) =>
-      meals.filter((meal) => meal.allows(slot) && !used.has(meal.id.value) && weeksSince(meal, slot) >= meal.repeatGap);
+      meals.filter((meal) => !used.has(meal.id.value) && meal.fits(slot, served.get(meal.id.value)));
 
     const fewestCandidatesFirst = slots
       .map((slot) => ({ slot, count: candidatesOf(slot).length }))

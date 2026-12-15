@@ -2,6 +2,8 @@ import type { MealId } from '../../shared-kernel/MealId.ts';
 import type { Mealtime } from '../../shared-kernel/Mealtime.ts';
 import type { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import type { Weekday } from '../../shared-kernel/Weekday.ts';
+import type { WeekId } from '../../shared-kernel/WeekId.ts';
+import type { RuleWarning } from './RuleWarning.ts';
 
 export interface PlannableMealDetails {
   id: MealId;
@@ -33,12 +35,18 @@ export class PlannableMeal {
     return new PlannableMeal(details);
   }
 
-  allows(slot: SlotRef): boolean {
-    return (
-      this.active &&
-      this.mealtimes.includes(slot.mealtime) &&
-      this.weekdays.includes(slot.weekday) &&
-      (this.season.length === 0 || this.season.includes(slot.month))
-    );
+  findWarnings(slot: SlotRef, lastServed: WeekId | undefined): RuleWarning[] {
+    if (!this.active) return [];
+    const broken: [RuleWarning, boolean][] = [
+      ['mealtime', !this.mealtimes.includes(slot.mealtime)],
+      ['weekday', !this.weekdays.includes(slot.weekday)],
+      ['season', this.season.length > 0 && !this.season.includes(slot.month)],
+      ['repeat-gap', lastServed !== undefined && slot.week.weeksFrom(lastServed) < this.repeatGap],
+    ];
+    return broken.filter(([, isBroken]) => isBroken).map(([warning]) => warning);
+  }
+
+  fits(slot: SlotRef, lastServed: WeekId | undefined): boolean {
+    return this.active && this.findWarnings(slot, lastServed).length === 0;
   }
 }

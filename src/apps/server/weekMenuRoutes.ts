@@ -46,12 +46,12 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
   history: ServedHistory;
   random: () => number;
 }> = async (server, { menus, catalog, clock, history, random }) => {
-  const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock);
+  const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock, history);
   const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, history, random);
   const slotChanges = {
-    pin: new PinSlot(menus, catalog, clock),
-    unpin: new UnpinSlot(menus, catalog, clock),
-    empty: new EmptySlot(menus, catalog, clock),
+    pin: new PinSlot(menus, catalog, clock, history),
+    unpin: new UnpinSlot(menus, catalog, clock, history),
+    empty: new EmptySlot(menus, catalog, clock, history),
     fill: new FillSlot(menus, catalog, clock, history, random),
   };
 

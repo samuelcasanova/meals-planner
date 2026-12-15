@@ -42,7 +42,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Replace | Cambiar por otro | Put another meal in a slot. |
 | Suggestion | — | One of 5 replacement candidates not already in the week, same category first, then longest since served, each with a reason or warning. |
 | Move | Mover a… | Swap the meals (and pinned flags) of two slots. |
-| Rule warning | — | A generation rule broken by a manual edit. Shown, never blocking. The only blocking rule is a meal twice in the same week. |
+| Rule warning | — | A generation rule (mealtime, weekday, season or repeat gap) that the meal in a slot breaks, however it got there. Follows the meal's current placement, so a later edit in Catalog can add or clear it. Shown, never blocking; an inactive meal has none. The only blocking rule is a meal twice in the same week. |
 | Undo | Deshacer | Reverts the last replace or move (one level). |
 | Served | Hace N semanas | A meal is served in a week when it is in that week's confirmed menu. Eating it is not tracked. |
 

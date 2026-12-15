@@ -59,6 +59,33 @@ describe('/api/week-menus', () => {
     expect(slots.at(-2)).toMatchObject({ date: '2026-12-27', mealtime: 'lunch', state: 'meal' });
   });
 
+  describe('rule warnings', () => {
+    it('shows a warning on a slot whose meal was edited in the catalog to break a rule', async () => {
+      const paella = (
+        await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 })
+      ).json();
+      await generate('2026-12-21');
+      const sundayLunch = (menu: { slots: { date: string; mealtime: string }[] }) =>
+        menu.slots.find((slot) => slot.date === '2026-12-27' && slot.mealtime === 'lunch');
+
+      const before = (await server.inject('/api/week-menus/open')).json().next.menu;
+      await server.inject({
+        method: 'PUT',
+        url: `/api/meals/${paella.id}`,
+        payload: {
+          name: 'Paella',
+          category: 'green',
+          ingredientIds: [],
+          placement: { mealtimes: ['dinner'], weekdays: ['sunday'], season: [], repeatGap: 2 },
+        },
+      });
+      const after = (await server.inject('/api/week-menus/open')).json().next.menu;
+
+      expect(sundayLunch(before)).toMatchObject({ warnings: [] });
+      expect(sundayLunch(after)).toMatchObject({ warnings: ['mealtime'] });
+    });
+  });
+
   describe('pinning', () => {
     const pin = (week: string, date: string, mealtime: string, action = 'pin') =>
       server.inject({ method: 'POST', url: `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}` });

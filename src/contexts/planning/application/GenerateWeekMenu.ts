@@ -38,15 +38,16 @@ export class GenerateWeekMenu {
     const entries = await this.catalog.all();
     const existing = await this.menus.findByWeek(week);
     const slots = existing?.slotsToGenerate() ?? SlotRef.allOf(week);
+    const served = await this.history.lastServedBefore(week);
     const assignment = new MenuGenerator().choose(
       slots,
       entries.map(({ meal }) => meal),
       existing?.pinnedMealIds() ?? new Set(),
-      await this.history.lastServedBefore(week),
+      served,
       this.random,
     );
     const menu = existing?.regenerate(assignment) ?? WeekMenu.generate(week, assignment);
     await this.menus.save(menu);
-    return toWeekMenuView(menu, entries);
+    return toWeekMenuView(menu, entries, served);
   }
 }
