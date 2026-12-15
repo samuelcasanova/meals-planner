@@ -37,7 +37,7 @@ Each group ends with something usable on the Menú semanal screen. Tests that pr
 
 ## 5. Decisions and release
 
-- [ ] 5.1 Write `docs/adr/0009-rule-warnings-are-worked-out-on-read.md`; verify it lists options and why one won for design decision 1
+- [x] 5.1 Write `docs/adr/0009-rule-warnings-are-worked-out-on-read.md`; verify it lists options and why one won for design decision 1
 - [ ] 5.2 Tag `v0.6.0`, deploy, run the smoke test; verify a replace and a move on the deployed app
 
 ## Workflow follow-up
