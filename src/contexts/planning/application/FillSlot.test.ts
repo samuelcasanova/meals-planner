@@ -14,6 +14,7 @@ import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
+import { RecordingWeekMenuEventPublisher } from '../infrastructure/RecordingWeekMenuEventPublisher.ts';
 import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { EmptySlot } from './EmptySlot.ts';
 import { FillSlot } from './FillSlot.ts';
@@ -46,7 +47,7 @@ describe('EmptySlot and FillSlot', () => {
   });
 
   const changeFor = (entries: CatalogEntry[], history: ServedHistory = new InMemoryServedHistory(menus)) =>
-    new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history);
+    new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history, new RecordingWeekMenuEventPublisher());
 
   it('Eating out', async () => {
     const lentejas = entry('Lentejas');
@@ -127,6 +128,7 @@ describe('EmptySlot and FillSlot', () => {
           new InMemoryMealCatalog([pasta]),
           { today: () => '2026-12-21' },
           new InMemoryServedHistory(menus),
+          new RecordingWeekMenuEventPublisher(),
         ),
         Math.random,
       ).run({

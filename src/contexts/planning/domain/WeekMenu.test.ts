@@ -404,3 +404,64 @@ describe('WeekMenu.move', () => {
     expect(stateAt(menu, mondayLunch)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
   });
 });
+
+describe('WeekMenu.deriveEventSince', () => {
+  const monday = SlotRef.from('2026-12-21', 'lunch');
+  const thursday = SlotRef.from('2026-12-24', 'dinner');
+  const friday = SlotRef.from('2026-12-25', 'dinner');
+  const saturday = SlotRef.from('2026-12-26', 'dinner');
+  const lentejas = MealId.generate();
+  const tortilla = MealId.generate();
+  const draft = WeekMenu.generate(week, new Map([[monday.key, lentejas]]));
+  const confirmed = WeekMenu.generate(
+    week,
+    new Map([
+      [monday.key, lentejas],
+      [thursday.key, tortilla],
+    ]),
+  ).confirm();
+  const slotOf = (event: { slots: { date: string; mealtime: string; mealId: string | null }[] }, ref: SlotRef) =>
+    event.slots.find((slot) => slot.date === ref.date && slot.mealtime === ref.mealtime);
+
+  it('Confirmation published with every slot', () => {
+    const event = draft.empty(saturday).confirm().deriveEventSince(draft.empty(saturday));
+
+    expect(event).toMatchObject({ type: 'MenuConfirmed', week: week.value });
+    expect(event?.slots).toHaveLength(14);
+    expect(slotOf(event!, monday)?.mealId).toBe(lentejas.value);
+    expect(slotOf(event!, saturday)?.mealId).toBeNull();
+  });
+
+  it('Move in a confirmed menu published once', () => {
+    const event = confirmed.move(monday, thursday).deriveEventSince(confirmed);
+
+    expect(event).toMatchObject({ type: 'ConfirmedMenuChanged', week: week.value });
+    expect(event?.slots).toHaveLength(14);
+    expect(slotOf(event!, monday)?.mealId).toBe(tortilla.value);
+    expect(slotOf(event!, thursday)?.mealId).toBe(lentejas.value);
+  });
+
+  it('Pin in a confirmed menu not published', () => {
+    expect(confirmed.pin(monday).deriveEventSince(confirmed)).toBeUndefined();
+  });
+
+  it('Unfilled slot emptied in a confirmed menu not published', () => {
+    expect(confirmed.empty(friday).deriveEventSince(confirmed)).toBeUndefined();
+  });
+
+  it('Change to a draft not published', () => {
+    expect(draft.replace(monday, tortilla).deriveEventSince(draft)).toBeUndefined();
+  });
+
+  it.each([
+    ['replaces a meal', (menu: WeekMenu) => menu.replace(monday, MealId.generate())],
+    ['fills an unfilled slot', (menu: WeekMenu) => menu.fill(friday, MealId.generate())],
+    ['empties a slot with a meal', (menu: WeekMenu) => menu.empty(monday)],
+  ])('publishes a change of a confirmed menu that %s', (_, change) => {
+    expect(change(confirmed).deriveEventSince(confirmed)?.type).toBe('ConfirmedMenuChanged');
+  });
+
+  it('publishes nothing when a confirmed menu is unchanged', () => {
+    expect(confirmed.unpin(monday).deriveEventSince(confirmed)).toBeUndefined();
+  });
+});

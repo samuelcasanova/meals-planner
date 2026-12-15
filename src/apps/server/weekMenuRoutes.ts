@@ -5,6 +5,7 @@ import { GetOpenWeekMenus } from '../../contexts/planning/application/GetOpenWee
 import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import type { MealCatalog } from '../../contexts/planning/domain/MealCatalog.ts';
 import type { ServedHistory } from '../../contexts/planning/domain/ServedHistory.ts';
+import type { WeekMenuEventPublisher } from '../../contexts/planning/domain/WeekMenuEventPublisher.ts';
 import type { WeekMenuRepository } from '../../contexts/planning/domain/WeekMenuRepository.ts';
 import { ChangeOpenWeekMenu } from '../../contexts/planning/application/ChangeOpenWeekMenu.ts';
 import { ConfirmWeekMenu } from '../../contexts/planning/application/ConfirmWeekMenu.ts';
@@ -66,10 +67,11 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
   clock: Clock;
   history: ServedHistory;
   random: () => number;
-}> = async (server, { menus, catalog, clock, history, random }) => {
+  publisher: WeekMenuEventPublisher;
+}> = async (server, { menus, catalog, clock, history, random, publisher }) => {
   const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock, history);
   const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, history, random);
-  const change = new ChangeOpenWeekMenu(menus, catalog, clock, history);
+  const change = new ChangeOpenWeekMenu(menus, catalog, clock, history, publisher);
   const confirmWeekMenu = new ConfirmWeekMenu(change);
   const moveMeal = new MoveMeal(change);
   const listDestinations = new ListDestinations(menus, catalog, clock, history);

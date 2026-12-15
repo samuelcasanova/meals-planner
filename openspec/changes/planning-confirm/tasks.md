@@ -21,12 +21,12 @@ Groups 1, 2 and 4 each end with something usable on screen. Tests that prove a s
 
 ## 3. Events
 
-- [ ] 3.1 `WeekMenuEvent` and `WeekMenu.deriveEventSince`; verify `WeekMenu.test.ts` (the scenarios of "Confirmation is published" and "Changes to a confirmed menu are published")
-- [ ] 3.2 `ChangeOpenWeekMenu` publishes after saving; verify `ChangeOpenWeekMenu.test.ts` (menu already saved when the event arrives, nothing published when the change is rejected)
-- [ ] 3.3 `InProcessEventBus`; verify `InProcessEventBus.test.ts` (handlers awaited, a failing one reported without stopping the others)
-- [ ] 3.4 Bus in `buildServer`, failures sent to the server log; verify `weekMenus.routes.test.ts` (a subscriber receives both events, a failing one leaves the answer at 200)
-- [ ] 3.5 Write `docs/adr/0010-events-in-process-without-an-outbox.md`, and in the context map replace the open point with the decision; verify both name row 8's reconciliation on start-up
-- [ ] 3.6 Glossary: `ConfirmedMenuChanged` covers filling a slot and leaves pinning out; verify it matches the spec
+- [x] 3.1 `WeekMenuEvent` and `WeekMenu.deriveEventSince`; verify `WeekMenu.test.ts` (the scenarios of "Confirmation is published" and "Changes to a confirmed menu are published")
+- [x] 3.2 `ChangeOpenWeekMenu` publishes after saving; verify `ChangeOpenWeekMenu.test.ts` (menu already saved when the event arrives, nothing published when the change is rejected)
+- [x] 3.3 `InProcessEventBus`; verify `InProcessEventBus.test.ts` (handlers awaited, a failing one reported without stopping the others)
+- [x] 3.4 Bus in `buildServer`, failures sent to the server log; verify `weekMenus.routes.test.ts` (a subscriber receives both events, a failing one leaves the answer at 200)
+- [x] 3.5 Write `docs/adr/0010-events-in-process-without-an-outbox.md`, and in the context map replace the open point with the decision; verify both name row 8's reconciliation on start-up
+- [x] 3.6 Glossary: `ConfirmedMenuChanged` covers filling a slot and leaves pinning out; verify it matches the spec
 
 ## 4. Delete a meal
 

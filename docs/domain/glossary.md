@@ -72,4 +72,4 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Event | Published by | Meaning |
 |---|---|---|
 | `MenuConfirmed` | Planning | A week menu moved from draft to confirmed. Carries the week and its slots. |
-| `ConfirmedMenuChanged` | Planning | A confirmed menu changed (replace, move, empty slot). Carries the week and its full slots. |
+| `ConfirmedMenuChanged` | Planning | A confirmed menu holds a different meal in some slot: replace, move, fill, or empty a slot that held a meal. Pinning, unpinning and emptying an unfilled slot change no meal and publish nothing. Carries the week and its 14 slots. |

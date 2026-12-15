@@ -44,8 +44,10 @@ Kept deliberately tiny, changed only with all contexts in view:
 
 - Events are dispatched in-process after the publishing transaction commits; handlers reconcile from the
   full slot list, so handling an event twice is harmless.
+- Delivery is not guaranteed: if the process dies between commit and dispatch the event is lost, so Shopping
+  (row 8) reconciles the confirmed menus of the open weeks on start-up ([ADR 0010](../adr/0010-events-in-process-without-an-outbox.md)).
 - No in-memory timers: the announcement worker re-derives what is due every minute from stored state.
 
 ## Open points (for the owning change's design)
 
-- Event delivery if the process dies between commit and dispatch (outbox, or Shopping reconciling on start).
+None.

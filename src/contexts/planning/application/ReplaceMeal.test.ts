@@ -14,6 +14,7 @@ import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
+import { RecordingWeekMenuEventPublisher } from '../infrastructure/RecordingWeekMenuEventPublisher.ts';
 import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { EmptySlot } from './EmptySlot.ts';
@@ -48,7 +49,7 @@ describe('ReplaceMeal', () => {
   });
 
   const replace = (entries: CatalogEntry[], history: ServedHistory = new InMemoryServedHistory(menus)) =>
-    new ReplaceMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history));
+    new ReplaceMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history, new RecordingWeekMenuEventPublisher()));
 
   it('Replacement that breaks a rule is accepted', async () => {
     const paella = entry('Paella', { mealtimes: ['lunch'] });
@@ -106,7 +107,7 @@ describe('ReplaceMeal', () => {
   describe('served meals', () => {
     const lentejas = entry('Lentejas', { repeatGap: 2 });
     const paella = entry('Paella', { repeatGap: 2 });
-    const change = () => new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog([lentejas, paella]), clock, new InMemoryServedHistory(menus));
+    const change = () => new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog([lentejas, paella]), clock, new InMemoryServedHistory(menus), new RecordingWeekMenuEventPublisher());
     const slotWith = (item: CatalogEntry, ref: SlotRef) => new Map([[ref.key, item.meal.id]]);
     const nextSlot = (ref: SlotRef) => ({ week: '2026-12-21', date: ref.date, mealtime: ref.mealtime });
 

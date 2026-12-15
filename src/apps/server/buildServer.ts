@@ -9,6 +9,8 @@ import { CatalogMealCatalog } from '../../contexts/planning/infrastructure/Catal
 import { SqliteServedHistory } from '../../contexts/planning/infrastructure/SqliteServedHistory.ts';
 import { SqliteWeekMenuRepository } from '../../contexts/planning/infrastructure/SqliteWeekMenuRepository.ts';
 import { SystemClock } from '../../contexts/planning/infrastructure/SystemClock.ts';
+import type { WeekMenuEvent } from '../../contexts/planning/domain/WeekMenuEvent.ts';
+import { InProcessEventBus } from '../../platform/events/InProcessEventBus.ts';
 import { healthRoutes } from './healthRoutes.ts';
 import { ingredientRoutes } from './ingredientRoutes.ts';
 import { mealRoutes } from './mealRoutes.ts';
@@ -21,6 +23,7 @@ interface ServerOptions {
   webRoot?: string;
   clock?: Clock;
   random?: () => number;
+  eventHandlers?: ((event: WeekMenuEvent) => Promise<void> | void)[];
 }
 
 export function buildServer({
@@ -29,6 +32,7 @@ export function buildServer({
   webRoot,
   clock = new SystemClock(),
   random = Math.random,
+  eventHandlers = [],
 }: ServerOptions): FastifyInstance {
   const server = Fastify({ logger });
   server.setValidatorCompiler(validatorCompiler);
@@ -40,12 +44,17 @@ export function buildServer({
   server.register(mealRoutes, { meals, ingredients });
   server.register(ingredientRoutes, { ingredients, meals });
   const catalog = new CatalogMealCatalog(new ListMeals(meals, ingredients));
+  const events = new InProcessEventBus<WeekMenuEvent>((error, event) =>
+    server.log.error({ err: error, event: event.type, week: event.week }, 'An event handler failed'),
+  );
+  eventHandlers.forEach((handler) => events.subscribe(handler));
   server.register(weekMenuRoutes, {
     menus: new SqliteWeekMenuRepository(database),
     catalog,
     clock,
     history: new SqliteServedHistory(database),
     random,
+    publisher: events,
   });
   if (webRoot) serveWeb(server, webRoot);
   return server;

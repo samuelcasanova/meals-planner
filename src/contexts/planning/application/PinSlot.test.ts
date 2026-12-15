@@ -8,6 +8,7 @@ import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
+import { RecordingWeekMenuEventPublisher } from '../infrastructure/RecordingWeekMenuEventPublisher.ts';
 import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { PinSlot } from './PinSlot.ts';
@@ -41,7 +42,7 @@ describe('PinSlot and UnpinSlot', () => {
   });
 
   const changeOn = (today: string) =>
-    new ChangeOpenWeekMenu(menus, catalog, { today: () => today }, new InMemoryServedHistory(menus));
+    new ChangeOpenWeekMenu(menus, catalog, { today: () => today }, new InMemoryServedHistory(menus), new RecordingWeekMenuEventPublisher());
   const pinOn = (today: string) => new PinSlot(changeOn(today));
   const unpinOn = (today: string) => new UnpinSlot(changeOn(today));
 

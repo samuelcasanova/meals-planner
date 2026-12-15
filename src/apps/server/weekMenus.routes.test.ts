@@ -1,13 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { WeekMenuEvent } from '../../contexts/planning/domain/WeekMenuEvent.ts';
 import { buildTestServer } from './buildTestServer.ts';
 
 describe('/api/week-menus', () => {
   let server: ReturnType<typeof buildTestServer>['server'];
   let today: string;
+  let events: WeekMenuEvent[];
+  let handlers: ((event: WeekMenuEvent) => Promise<void> | void)[];
 
   beforeEach(() => {
     today = '2026-12-20';
-    server = buildTestServer({ clock: { today: () => today } }).server;
+    events = [];
+    handlers = [(event) => void events.push(event)];
+    server = buildTestServer({ clock: { today: () => today }, eventHandlers: handlers }).server;
   });
 
   afterEach(() => server.close());
@@ -543,5 +548,48 @@ describe('/api/week-menus', () => {
 
     expect(next.slots.filter((slot: { meal: unknown }) => slot.meal !== null)).toEqual([]);
     expect(replaced.json().slots[0]).toMatchObject({ meal: { name: 'Lentejas' }, warnings: ['repeat-gap'] });
+  });
+
+  describe('events', () => {
+    const slotPost = (action: string, body?: object) =>
+      server.inject({
+        method: 'POST',
+        url: `/api/week-menus/2026-12-21/slots/2026-12-21/lunch/${action}`,
+        ...(body && { payload: body }),
+      });
+
+    beforeEach(async () => {
+      for (let index = 0; index < 20; index++) await addMeal(`Plato ${index}`);
+      await generate('2026-12-21');
+    });
+
+    it('A subscriber receives both events', async () => {
+      await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/confirm' });
+      await slotPost('empty');
+
+      expect(events.map(({ type, week }) => [type, week])).toEqual([
+        ['MenuConfirmed', '2026-12-21'],
+        ['ConfirmedMenuChanged', '2026-12-21'],
+      ]);
+      expect(events.every(({ slots }) => slots.length === 14)).toBe(true);
+    });
+
+    it('publishes nothing for a draft', async () => {
+      await slotPost('empty');
+
+      expect(events).toEqual([]);
+    });
+
+    it('Failing subscriber leaves the answer at 200', async () => {
+      handlers.unshift(async () => {
+        throw new Error('shopping is down');
+      });
+
+      const response = await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/confirm' });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json().status).toBe('confirmed');
+      expect(events.map(({ type }) => type)).toEqual(['MenuConfirmed']);
+    });
   });
 });

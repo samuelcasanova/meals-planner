@@ -13,6 +13,7 @@ import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
+import { RecordingWeekMenuEventPublisher } from '../infrastructure/RecordingWeekMenuEventPublisher.ts';
 import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { MoveMeal } from './MoveMeal.ts';
@@ -47,7 +48,7 @@ describe('MoveMeal', () => {
   });
 
   const move = (entries: CatalogEntry[]) =>
-    new MoveMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, new InMemoryServedHistory(menus)));
+    new MoveMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, new InMemoryServedHistory(menus), new RecordingWeekMenuEventPublisher()));
 
   it('swaps two meals and saves the menu', async () => {
     const lentejas = entry('Lentejas');

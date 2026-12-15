@@ -8,6 +8,7 @@ import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
 import type { Assignment } from './MenuGenerator.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
 import { MoveToSameSlotError } from './MoveToSameSlotError.ts';
+import type { EventSlot, WeekMenuEvent } from './WeekMenuEvent.ts';
 import { MenuAlreadyConfirmedError } from './MenuAlreadyConfirmedError.ts';
 import { menuStatusValues, type MenuStatus } from './MenuStatus.ts';
 
@@ -147,6 +148,14 @@ export class WeekMenu {
     return new WeekMenu(this.week, this.status, slots);
   }
 
+  deriveEventSince(previous: WeekMenu): WeekMenuEvent | undefined {
+    if (this.status !== 'confirmed') return undefined;
+    if (previous.status === 'draft') return { type: 'MenuConfirmed', week: this.week.value, slots: this.eventSlots() };
+    return this.holdsDifferentMealsThan(previous)
+      ? { type: 'ConfirmedMenuChanged', week: this.week.value, slots: this.eventSlots() }
+      : undefined;
+  }
+
   slotsToGenerate(): SlotRef[] {
     return this.slots.filter(({ state }) => isRegenerated(state)).map(({ ref }) => ref);
   }
@@ -155,6 +164,19 @@ export class WeekMenu {
     return new Set(
       this.slots.flatMap(({ state }) => (state.kind === 'meal' && state.pinned ? [state.mealId.value] : [])),
     );
+  }
+
+  private eventSlots(): EventSlot[] {
+    return this.slots.map(({ ref, state }) => ({
+      date: ref.date,
+      mealtime: ref.mealtime,
+      mealId: state.kind === 'meal' ? state.mealId.value : null,
+    }));
+  }
+
+  private holdsDifferentMealsThan(other: WeekMenu): boolean {
+    const before = other.eventSlots();
+    return this.eventSlots().some((slot, index) => slot.mealId !== before[index]!.mealId);
   }
 
   private ensureNotConfirmed(): void {
