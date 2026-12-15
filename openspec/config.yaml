@@ -4,6 +4,7 @@ context: |
   Personal experiment, built to learn practices reusable in brownfield work projects.
   The design approach is Domain-Driven Design (DDD); see the DDD section in CLAUDE.md.
   Ubiquitous language: docs/domain/glossary.md. Bounded contexts: docs/domain/context-map.md.
+  Main specs live in docs/specs/; openspec/specs is a symlink to it.
   Input material (earlier specs, mockups) lives in docs/inputs/ and is reference, not truth.
   Architecture decisions that outlive a single change are recorded as ADRs in docs/adr/.
   The reader already knows their own input: never restate it, link to it and write only what is new.

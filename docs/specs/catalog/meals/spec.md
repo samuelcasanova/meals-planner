@@ -13,11 +13,6 @@ The system SHALL add a meal to the catalog given a name, a category (`green`, `b
 ingredients and its placement. A new meal is active. Leading, trailing and repeated spaces in the name are
 removed before it is stored.
 
-#### Scenario: Meal added
-- **GIVEN** a catalog without a meal named "Lentejas"
-- **WHEN** a meal "Lentejas" with category `green` is added
-- **THEN** the catalog contains an active meal "Lentejas" with category `green`
-
 #### Scenario: Spaces tidied
 - **WHEN** a meal "  Pollo   al horno " is added
 - **THEN** the catalog contains a meal named "Pollo al horno"
@@ -62,11 +57,6 @@ placement and active flag, ordered by name alphabetically, ignoring case and acc
 - **GIVEN** the catalog contains "Tortilla", "Ensalada" and "Albóndigas"
 - **WHEN** the catalog is listed
 - **THEN** the meals are listed as "Albóndigas", "Ensalada", "Tortilla"
-
-#### Scenario: Empty catalog
-- **GIVEN** a catalog with no meals
-- **WHEN** the catalog is listed
-- **THEN** the list is empty
 
 #### Scenario: Inactive meals listed
 - **GIVEN** the catalog contains an active "Tortilla" and an inactive "Ensalada"

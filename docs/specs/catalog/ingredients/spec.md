@@ -12,11 +12,11 @@ The system SHALL store an ingredient's name with leading, trailing and repeated 
 name that is then empty, and SHALL reject a name equal to another ingredient's name, comparing ignoring case,
 accents and spaces.
 
-#### Scenario: Spaces tidied
+#### Scenario: Spaces tidied in an ingredient name
 - **WHEN** an ingredient "  Pan   rallado " is added
 - **THEN** the list contains "Pan rallado"
 
-#### Scenario: Same name in another spelling
+#### Scenario: Same ingredient name in another spelling
 - **GIVEN** the list contains "Limón"
 - **WHEN** an ingredient "limon" is added
 - **THEN** the addition is rejected because the name is already in the list

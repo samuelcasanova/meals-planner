@@ -2,7 +2,7 @@
 
 This project combines two tools, each with one job:
 
-- **OpenSpec decides WHAT to build.** It owns proposals, specs, design and tasks under `openspec/`.
+- **OpenSpec decides WHAT to build.** It owns proposals, design and tasks under `openspec/`, and the specs in `docs/specs/`.
 - **Addy Osmani's skills decide HOW to build it.** They live in `.claude/skills/`.
 
 Never create a second spec or task list outside `openspec/changes/`.
@@ -57,6 +57,8 @@ The one exception is OpenSpec's `specs/` files. They restate requirements formal
 
 ## Conventions
 
+- **Specs:** they live in `docs/specs/`. `openspec/specs` is a symlink to it because OpenSpec's folder isn't configurable; never replace it with a real folder.
 - **OpenSpec CLI:** it is installed locally, so always run it as `npx openspec ...`, never as bare `openspec`.
 - **ADRs:** they go in `docs/adr/NNNN-short-title.md`. Write one for every decision that outlives a single change.
 - **Inputs:** `docs/inputs/` holds earlier specs and mockups. Treat them as reference, not as the source of truth.
+- **Practices for work:** when a practice proves itself or fails here, record it in `docs/practices-for-work.md`.
