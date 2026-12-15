@@ -1,0 +1,40 @@
+import { SlotRef } from '../../shared-kernel/SlotRef.ts';
+import { WeekId } from '../../shared-kernel/WeekId.ts';
+import type { Clock } from '../domain/Clock.ts';
+import type { MealCatalog } from '../domain/MealCatalog.ts';
+import { MenuGenerator } from '../domain/MenuGenerator.ts';
+import { OpenWeeks } from '../domain/OpenWeeks.ts';
+import { WeekMenu } from '../domain/WeekMenu.ts';
+import type { WeekMenuRepository } from '../domain/WeekMenuRepository.ts';
+import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
+import { toWeekMenuView, type WeekMenuView } from './WeekMenuView.ts';
+
+export class GenerateWeekMenu {
+  private readonly menus: WeekMenuRepository;
+  private readonly catalog: MealCatalog;
+  private readonly clock: Clock;
+  private readonly random: () => number;
+
+  constructor(menus: WeekMenuRepository, catalog: MealCatalog, clock: Clock, random: () => number) {
+    this.menus = menus;
+    this.catalog = catalog;
+    this.clock = clock;
+    this.random = random;
+  }
+
+  async run(input: { week: string }): Promise<WeekMenuView> {
+    const week = WeekId.from(input.week);
+    if (!week.equals(OpenWeeks.at(this.clock).next)) throw new WeekNotNextError(week.value);
+
+    const entries = await this.catalog.all();
+    const assignment = new MenuGenerator().choose(
+      SlotRef.allOf(week),
+      entries.map(({ meal }) => meal),
+      new Set(),
+      this.random,
+    );
+    const menu = WeekMenu.generate(week, assignment);
+    await this.menus.save(menu);
+    return toWeekMenuView(menu, entries);
+  }
+}

@@ -1,20 +1,34 @@
 import type { Database } from 'node:sqlite';
 import { serializerCompiler, validatorCompiler } from '@fastify/type-provider-zod';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { ListMeals } from '../../contexts/catalog/application/ListMeals.ts';
 import { SqliteIngredientRepository } from '../../contexts/catalog/infrastructure/SqliteIngredientRepository.ts';
 import { SqliteMealRepository } from '../../contexts/catalog/infrastructure/SqliteMealRepository.ts';
+import type { Clock } from '../../contexts/planning/domain/Clock.ts';
+import { CatalogMealCatalog } from '../../contexts/planning/infrastructure/CatalogMealCatalog.ts';
+import { SqliteWeekMenuRepository } from '../../contexts/planning/infrastructure/SqliteWeekMenuRepository.ts';
+import { SystemClock } from '../../contexts/planning/infrastructure/SystemClock.ts';
 import { healthRoutes } from './healthRoutes.ts';
 import { ingredientRoutes } from './ingredientRoutes.ts';
 import { mealRoutes } from './mealRoutes.ts';
 import { serveWeb } from './serveWeb.ts';
+import { weekMenuRoutes } from './weekMenuRoutes.ts';
 
 interface ServerOptions {
   database: Database;
   logger: boolean;
   webRoot?: string;
+  clock?: Clock;
+  random?: () => number;
 }
 
-export function buildServer({ database, logger, webRoot }: ServerOptions): FastifyInstance {
+export function buildServer({
+  database,
+  logger,
+  webRoot,
+  clock = new SystemClock(),
+  random = Math.random,
+}: ServerOptions): FastifyInstance {
   const server = Fastify({ logger });
   server.setValidatorCompiler(validatorCompiler);
   server.setSerializerCompiler(serializerCompiler);
@@ -24,6 +38,8 @@ export function buildServer({ database, logger, webRoot }: ServerOptions): Fasti
   const meals = new SqliteMealRepository(database);
   server.register(mealRoutes, { meals, ingredients });
   server.register(ingredientRoutes, { ingredients, meals });
+  const catalog = new CatalogMealCatalog(new ListMeals(meals, ingredients));
+  server.register(weekMenuRoutes, { menus: new SqliteWeekMenuRepository(database), catalog, clock, random });
   if (webRoot) serveWeb(server, webRoot);
   return server;
 }

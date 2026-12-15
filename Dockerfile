@@ -8,6 +8,7 @@ RUN npm run build
 
 FROM node:26.15-slim
 ENV NODE_ENV=production
+ENV TZ=Europe/Madrid
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force

@@ -27,7 +27,7 @@ flowchart LR
 
 | Upstream → downstream | Pattern | How |
 |---|---|---|
-| Catalog → Planning | Customer/supplier, open host service | Catalog publishes a read-only *meal view* (id, name, category, active, placement, ingredients, announcement setting). Planning shapes it to its needs; Catalog keeps it stable. |
+| Catalog → Planning | Customer/supplier, open host service | Catalog publishes a read-only *meal view* (id, name, category, active, placement, ingredients, announcement setting). Planning shapes it to its needs through its own `MealCatalog` port, adapted over Catalog's `ListMeals` in Planning's infrastructure; Catalog keeps the view stable. |
 | Catalog → Shopping | Same open host service | Shopping reads a meal's ingredients only when a menu is confirmed or changed. Editing a meal never touches the list. |
 | Catalog → Announcements | Same open host service | The worker reads the meal's current announcement setting each minute, so edits apply to the next announcement with nothing to update. |
 | Planning → Shopping | Domain events (published language) | On `MenuConfirmed` / `ConfirmedMenuChanged`, Shopping reconciles that week's needs from the full slot list: an ingredient already pending is not added again; a meal removed before clearing drops its pending needs; cleared needs stay cleared. |
@@ -38,7 +38,7 @@ flowchart LR
 
 Kept deliberately tiny, changed only with all contexts in view:
 
-- `MealId`, `IngredientId` (Shopping keys needs and destinations by it), `WeekId` (the Monday's date), `Mealtime` (`lunch` 13:00, `dinner` 21:00), `SlotRef` (week + date + mealtime).
+- `MealId`, `IngredientId` (Shopping keys needs and destinations by it), `WeekId` (the Monday's date), `Mealtime` (`lunch` 13:00, `dinner` 21:00), `Weekday` (Catalog's placement and Planning's slots compare it), `SlotRef` (week + date + mealtime).
 
 ## Integration rules
 

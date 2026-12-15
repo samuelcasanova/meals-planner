@@ -1,0 +1,30 @@
+import { z } from 'zod';
+import { mealtimeValues } from '../../contexts/shared-kernel/Mealtime.ts';
+
+export const slotSchema = z.object({
+  date: z.string(),
+  mealtime: z.enum(mealtimeValues),
+  state: z.enum(['meal', 'empty', 'unfilled']),
+  pinned: z.boolean(),
+  meal: z.object({ id: z.string(), name: z.string(), category: z.string() }).nullable(),
+});
+
+export const weekMenuSchema = z.object({
+  week: z.string(),
+  status: z.enum(['draft']),
+  slots: z.array(slotSchema),
+});
+
+export const openWeekMenusSchema = z.object({
+  current: z.object({ week: z.string(), menu: weekMenuSchema.nullable() }),
+  next: z.object({ week: z.string(), menu: weekMenuSchema.nullable() }),
+});
+
+export const weekMenuErrorSchema = z.object({
+  code: z.enum(['invalid-week', 'week-not-next']),
+  message: z.string(),
+});
+
+export type WeekMenu = z.infer<typeof weekMenuSchema>;
+export type OpenWeekMenus = z.infer<typeof openWeekMenusSchema>;
+export type WeekMenuSlot = z.infer<typeof slotSchema>;

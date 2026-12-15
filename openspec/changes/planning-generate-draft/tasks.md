@@ -14,13 +14,13 @@ Each group ends with something that works end to end, except group 1, which is t
 
 ## 2. Generate the next week (API)
 
-- [ ] 2.1 Migration `planning/0001` and `SqliteWeekMenuRepository` / `InMemoryWeekMenuRepository`; verify shared contract tests (first save, save again, empty and unfilled slots round-trip, unique `(week, meal_id)` refuses a duplicate)
-- [ ] 2.2 `MealCatalog` port and `CatalogMealCatalog` adapter over `ListMeals`; verify adapter test (placement and active mapped, inactive meals included)
-- [ ] 2.3 `GenerateWeekMenu` with `WeekNotNextError`; verify `GenerateWeekMenu.test.ts` (creates draft, current week rejected, menu saved with its unfilled slots)
-- [ ] 2.4 `GetOpenWeekMenus` joining current meal names and categories; verify `GetOpenWeekMenus.test.ts` (renamed and deactivated meal shown)
-- [ ] 2.5 `GET /api/week-menus/open`, `POST /api/week-menus/:week/generate`; `clock` and `random` options on `buildServer`; planning migration in `main.ts` and `buildTestServer`; verify `weekMenus.routes.test.ts` via `inject` (409 `week-not-next`, 200 with an unfilled slot)
-- [ ] 2.6 `ENV TZ=Europe/Madrid` in the Dockerfile; verify `docker build` and `docker run --rm <image> node -e "console.log(new Date().toString())"` shows CET
-- [ ] 2.7 Context map: shared kernel lists `Weekday`, Catalog → Planning row names the `MealCatalog` port; verify it matches design decisions 2 and 4
+- [x] 2.1 Migration `planning/0001` and `SqliteWeekMenuRepository` / `InMemoryWeekMenuRepository`; verify shared contract tests (first save, save again, empty and unfilled slots round-trip, unique `(week, meal_id)` refuses a duplicate)
+- [x] 2.2 `MealCatalog` port and `CatalogMealCatalog` adapter over `ListMeals`; verify adapter test (placement and active mapped, inactive meals included)
+- [x] 2.3 `GenerateWeekMenu` with `WeekNotNextError`; verify `GenerateWeekMenu.test.ts` (creates draft, current week rejected, menu saved with its unfilled slots)
+- [x] 2.4 `GetOpenWeekMenus` joining current meal names and categories; verify `GetOpenWeekMenus.test.ts` (renamed and deactivated meal shown)
+- [x] 2.5 `GET /api/week-menus/open`, `POST /api/week-menus/:week/generate`; `clock` and `random` options on `buildServer`; planning migration in `main.ts` and `buildTestServer`; verify `weekMenus.routes.test.ts` via `inject` (409 `week-not-next`, 200 with an unfilled slot)
+- [x] 2.6 `ENV TZ=Europe/Madrid` in the Dockerfile; verify `docker build` and `docker run --rm <image> node -e "console.log(new Date().toString())"` shows CET
+- [x] 2.7 Context map: shared kernel lists `Weekday`, Catalog → Planning row names the `MealCatalog` port; verify it matches design decisions 2 and 4
 
 ## 3. Menú semanal screen
 
