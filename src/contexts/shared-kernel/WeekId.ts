@@ -58,6 +58,10 @@ export class WeekId {
     return weekdayValues.map((_, index) => plusDays(this.value, index));
   }
 
+  weeksFrom(earlier: WeekId): number {
+    return Math.round((parse(this.value)!.getTime() - parse(earlier.value)!.getTime()) / (7 * dayInMilliseconds));
+  }
+
   equals(other: WeekId): boolean {
     return this.value === other.value;
   }

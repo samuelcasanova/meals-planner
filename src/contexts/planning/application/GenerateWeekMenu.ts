@@ -5,6 +5,7 @@ import type { MealCatalog } from '../domain/MealCatalog.ts';
 import { MenuGenerator } from '../domain/MenuGenerator.ts';
 import { OpenWeeks } from '../domain/OpenWeeks.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
+import type { ServedHistory } from '../domain/ServedHistory.ts';
 import type { WeekMenuRepository } from '../domain/WeekMenuRepository.ts';
 import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
 import { toWeekMenuView, type WeekMenuView } from './WeekMenuView.ts';
@@ -13,12 +14,20 @@ export class GenerateWeekMenu {
   private readonly menus: WeekMenuRepository;
   private readonly catalog: MealCatalog;
   private readonly clock: Clock;
+  private readonly history: ServedHistory;
   private readonly random: () => number;
 
-  constructor(menus: WeekMenuRepository, catalog: MealCatalog, clock: Clock, random: () => number) {
+  constructor(
+    menus: WeekMenuRepository,
+    catalog: MealCatalog,
+    clock: Clock,
+    history: ServedHistory,
+    random: () => number,
+  ) {
     this.menus = menus;
     this.catalog = catalog;
     this.clock = clock;
+    this.history = history;
     this.random = random;
   }
 
@@ -33,6 +42,7 @@ export class GenerateWeekMenu {
       slots,
       entries.map(({ meal }) => meal),
       existing?.pinnedMealIds() ?? new Set(),
+      await this.history.lastServedBefore(week),
       this.random,
     );
     const menu = existing?.regenerate(assignment) ?? WeekMenu.generate(week, assignment);

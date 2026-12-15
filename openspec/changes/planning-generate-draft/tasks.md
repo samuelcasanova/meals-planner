@@ -45,9 +45,9 @@ Each group ends with something that works end to end, except group 1, which is t
 
 ## 6. Served history: repeat gap and score
 
-- [ ] 6.1 `ServedHistory` port used by `MenuGenerator`; verify `MenuGenerator.test.ts` with a fake history (gap 2 served this week excluded, gap 1 allowed)
-- [ ] 6.2 Weeks since last served in the score, capped at 8; verify `MenuGenerator.test.ts` (6 weeks beats 3 whatever the random part, 8 and 20 weeks score the same, never served counts as 8)
-- [ ] 6.3 Wire `NoServedHistory` into `GenerateWeekMenu` and `FillSlot`; verify both use case tests with a fake history and `weekMenus.routes.test.ts` still passing
+- [x] 6.1 `ServedHistory` port used by `MenuGenerator`; verify `MenuGenerator.test.ts` with a fake history (gap 2 served this week excluded, gap 1 allowed)
+- [x] 6.2 Weeks since last served in the score, capped at 8; verify `MenuGenerator.test.ts` (6 weeks beats 3 whatever the random part, 8 and 20 weeks score the same, never served counts as 8)
+- [x] 6.3 Wire `NoServedHistory` into `GenerateWeekMenu` and `FillSlot`; verify both use case tests with a fake history and `weekMenus.routes.test.ts` still passing
 
 ## 7. Decisions and release
 

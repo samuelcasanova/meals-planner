@@ -45,6 +45,15 @@ describe('WeekId', () => {
     expect(WeekId.from('2026-11-30').days().slice(0, 2)).toEqual(['2026-11-30', '2026-12-01']);
   });
 
+  it('counts the weeks since an earlier week', () => {
+    const week = WeekId.from('2026-12-21');
+
+    expect(week.weeksFrom(WeekId.from('2026-12-14'))).toBe(1);
+    expect(week.weeksFrom(WeekId.from('2026-11-09'))).toBe(6);
+    expect(week.weeksFrom(week)).toBe(0);
+    expect(WeekId.from('2027-01-04').weeksFrom(WeekId.from('2026-03-30'))).toBe(40);
+  });
+
   it('compares by value', () => {
     expect(WeekId.from('2026-12-14').equals(WeekId.containing('2026-12-20'))).toBe(true);
     expect(WeekId.from('2026-12-14').equals(WeekId.from('2026-12-21'))).toBe(false);

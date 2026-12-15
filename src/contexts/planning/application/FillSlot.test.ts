@@ -10,6 +10,7 @@ import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMea
 import { SlotHasMealError } from '../domain/SlotHasMealError.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
+import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { EmptySlot } from './EmptySlot.ts';
 import { FillSlot } from './FillSlot.ts';
@@ -62,7 +63,13 @@ describe('EmptySlot and FillSlot', () => {
     );
     await menus.save(menu);
 
-    const view = await new FillSlot(menus, { all: async () => [lentejas, pasta] }, clock, Math.random).run(thursday);
+    const view = await new FillSlot(
+      menus,
+      { all: async () => [lentejas, pasta] },
+      clock,
+      new NoServedHistory(),
+      Math.random,
+    ).run(thursday);
 
     expect(slotAt(view, thursday)).toMatchObject({ state: 'meal', meal: { name: 'Pasta' } });
     expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(1);
@@ -72,7 +79,13 @@ describe('EmptySlot and FillSlot', () => {
     await menus.save(WeekMenu.generate(nextWeek, new Map()));
     const merluza = entry('Merluza', { mealtimes: ['dinner'], weekdays: ['friday'] });
 
-    const view = await new FillSlot(menus, { all: async () => [merluza] }, clock, Math.random).run(fridayInput);
+    const view = await new FillSlot(
+      menus,
+      { all: async () => [merluza] },
+      clock,
+      new NoServedHistory(),
+      Math.random,
+    ).run(fridayInput);
 
     expect(slotAt(view, fridayInput)).toMatchObject({ meal: { name: 'Merluza' } });
   });
@@ -86,7 +99,7 @@ describe('EmptySlot and FillSlot', () => {
     ).empty(friday);
     await menus.save(taken);
 
-    const fill = new FillSlot(menus, { all: async () => [merluza] }, clock, Math.random);
+    const fill = new FillSlot(menus, { all: async () => [merluza] }, clock, new NoServedHistory(), Math.random);
 
     await expect(fill.run(fridayInput)).rejects.toThrow(NoMealFitsError);
     expect(await menus.findByWeek(nextWeek)).toEqual(taken);
@@ -99,7 +112,7 @@ describe('EmptySlot and FillSlot', () => {
     );
 
     await expect(
-      new FillSlot(menus, { all: async () => [lentejas] }, clock, Math.random).run(fridayInput),
+      new FillSlot(menus, { all: async () => [lentejas] }, clock, new NoServedHistory(), Math.random).run(fridayInput),
     ).rejects.toThrow(SlotHasMealError);
   });
 
@@ -107,17 +120,32 @@ describe('EmptySlot and FillSlot', () => {
     const current = WeekId.from('2026-12-14');
     await menus.save(WeekMenu.generate(current, new Map()));
     const pasta = entry('Pasta');
-    const fill = new FillSlot(menus, { all: async () => [pasta] }, clock, Math.random);
+    const fill = new FillSlot(menus, { all: async () => [pasta] }, clock, new NoServedHistory(), Math.random);
 
     const view = await fill.run({ week: '2026-12-14', date: '2026-12-17', mealtime: 'dinner' });
 
     expect(slotAt(view, { date: '2026-12-17', mealtime: 'dinner' })).toMatchObject({ meal: { name: 'Pasta' } });
     await expect(
-      new FillSlot(menus, { all: async () => [pasta] }, { today: () => '2026-12-21' }, Math.random).run({
+      new FillSlot(
+        menus,
+        { all: async () => [pasta] },
+        { today: () => '2026-12-21' },
+        new NoServedHistory(),
+        Math.random,
+      ).run({
         week: '2026-12-14',
         date: '2026-12-17',
         mealtime: 'dinner',
       }),
     ).rejects.toThrow(WeekNotOpenError);
+  });
+
+  it('does not fill a slot with a meal served within its repeat gap', async () => {
+    const lentejas = entry('Lentejas', { repeatGap: 2 });
+    await menus.save(WeekMenu.generate(nextWeek, new Map()));
+    const history = { lastServedBefore: async () => new Map([[lentejas.meal.id.value, WeekId.from('2026-12-14')]]) };
+    const fill = new FillSlot(menus, { all: async () => [lentejas] }, clock, history, Math.random);
+
+    await expect(fill.run(fridayInput)).rejects.toThrow(NoMealFitsError);
   });
 });

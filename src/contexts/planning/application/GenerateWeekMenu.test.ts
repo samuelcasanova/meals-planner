@@ -8,6 +8,7 @@ import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMea
 import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
+import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { GenerateWeekMenu } from './GenerateWeekMenu.ts';
 
@@ -35,7 +36,8 @@ describe('GenerateWeekMenu', () => {
     menus = new InMemoryWeekMenuRepository();
   });
 
-  const generator = (entries: CatalogEntry[]) => new GenerateWeekMenu(menus, catalogOf(entries), sunday, Math.random);
+  const generator = (entries: CatalogEntry[]) =>
+    new GenerateWeekMenu(menus, catalogOf(entries), sunday, new NoServedHistory(), Math.random);
 
   it('creates a draft for the next week with a meal in every slot', async () => {
     const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
@@ -100,5 +102,23 @@ describe('GenerateWeekMenu', () => {
 
     expect(view.slots.find((slot) => slot.date === '2026-12-26' && slot.mealtime === 'dinner')?.state).toBe('empty');
     expect(view.slots.filter((slot) => slot.state === 'meal')).toHaveLength(13);
+  });
+
+  it('leaves out a meal served within its repeat gap', async () => {
+    const lentejas = entry('Lentejas', { repeatGap: 2 });
+    const tortilla = entry('Tortilla', { repeatGap: 1 });
+    const history = {
+      lastServedBefore: async () =>
+        new Map([
+          [lentejas.meal.id.value, WeekId.from('2026-12-14')],
+          [tortilla.meal.id.value, WeekId.from('2026-12-14')],
+        ]),
+    };
+    const generate = new GenerateWeekMenu(menus, catalogOf([lentejas, tortilla]), sunday, history, Math.random);
+
+    const view = await generate.run({ week: '2026-12-21' });
+
+    expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(0);
+    expect(view.slots.filter((slot) => slot.meal?.name === 'Tortilla')).toHaveLength(1);
   });
 });

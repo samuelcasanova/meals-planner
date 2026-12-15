@@ -4,6 +4,7 @@ import { GenerateWeekMenu } from '../../contexts/planning/application/GenerateWe
 import { GetOpenWeekMenus } from '../../contexts/planning/application/GetOpenWeekMenus.ts';
 import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import type { MealCatalog } from '../../contexts/planning/domain/MealCatalog.ts';
+import type { ServedHistory } from '../../contexts/planning/domain/ServedHistory.ts';
 import type { WeekMenuRepository } from '../../contexts/planning/domain/WeekMenuRepository.ts';
 import { EmptySlot } from '../../contexts/planning/application/EmptySlot.ts';
 import { FillSlot } from '../../contexts/planning/application/FillSlot.ts';
@@ -39,15 +40,16 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
   menus: WeekMenuRepository;
   catalog: MealCatalog;
   clock: Clock;
+  history: ServedHistory;
   random: () => number;
-}> = async (server, { menus, catalog, clock, random }) => {
+}> = async (server, { menus, catalog, clock, history, random }) => {
   const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock);
-  const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, random);
+  const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, history, random);
   const slotChanges = {
     pin: new PinSlot(menus, catalog, clock),
     unpin: new UnpinSlot(menus, catalog, clock),
     empty: new EmptySlot(menus, catalog, clock),
-    fill: new FillSlot(menus, catalog, clock, random),
+    fill: new FillSlot(menus, catalog, clock, history, random),
   };
 
   server.setErrorHandler((error, _request, reply) => {
