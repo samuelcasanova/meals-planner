@@ -15,6 +15,6 @@
 
 ## 4. Rules and documentation
 
-- [ ] 4.1 Add the naming rule to `CLAUDE.md`, and to `openspec/config.yaml` for specs (unique, clear on their own), apply (test named after its scenario) and archive (run `npm test` before committing) (`openspec instructions specs` shows it)
-- [ ] 4.2 Trim the glossary entries whose rules are in a main spec, after checking each rule is there, and correct *Deactivate* (no number or rule left that a main spec also states)
-- [ ] 4.3 Write ADR 0007 on the specs folder and ADR 0008 on linking scenarios to tests by name (both files exist and are linked from `CLAUDE.md`)
+- [x] 4.1 Add the naming rule to `CLAUDE.md`, and to `openspec/config.yaml` for specs (unique, clear on their own), apply (test named after its scenario) and archive (run `npm test` before committing) (`openspec instructions specs` shows it)
+- [x] 4.2 Trim the glossary entries whose rules are in a main spec, after checking each rule is there, and correct *Deactivate* (no number or rule left that a main spec also states)
+- [x] 4.3 Write ADR 0007 on the specs folder and ADR 0008 on linking scenarios to tests by name (both files exist and are linked from `CLAUDE.md`)

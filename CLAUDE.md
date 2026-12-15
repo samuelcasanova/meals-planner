@@ -57,7 +57,8 @@ The one exception is OpenSpec's `specs/` files. They restate requirements formal
 
 ## Conventions
 
-- **Specs:** they live in `docs/specs/`. `openspec/specs` is a symlink to it because OpenSpec's folder isn't configurable; never replace it with a real folder.
+- **Specs:** they live in `docs/specs/`. `openspec/specs` is a symlink to it because OpenSpec's folder isn't configurable; never replace it with a real folder ([ADR 0007](docs/adr/0007-specs-live-in-docs.md)).
+- **Scenarios and tests:** the test that proves a scenario has the scenario's exact name and sits in the domain or application tests of its context. Scenario names are unique within a context. `src/scenarios.test.ts` fails otherwise ([ADR 0008](docs/adr/0008-scenarios-linked-to-tests-by-name.md)).
 - **OpenSpec CLI:** it is installed locally, so always run it as `npx openspec ...`, never as bare `openspec`.
 - **ADRs:** they go in `docs/adr/NNNN-short-title.md`. Write one for every decision that outlives a single change.
 - **Inputs:** `docs/inputs/` holds earlier specs and mockups. Treat them as reference, not as the source of truth.

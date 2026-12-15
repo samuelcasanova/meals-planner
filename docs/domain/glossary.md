@@ -8,37 +8,37 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Term | UI label | Meaning |
 |---|---|---|
 | Catalog | Platos | The closed list of meals the menu is built from. |
-| Meal | Plato | A dish that can fill a slot. Has a name unique in the catalog (compared ignoring case, accents and repeated/edge spaces), a category, ingredients, a placement, an optional announcement setting and an active flag. |
+| Meal | Plato | A dish that can fill a slot. Has a name, a category, ingredients, a placement, an optional announcement setting and an active flag. |
 | Category | Tipo | Colour tag of a meal: `green` (Verde · saludable), `blue` (Azul · equilibrado), `red` (Rojo · poco saludable). Visual only: no rule depends on it. |
-| Ingredient | Ingrediente | Something worth remembering to buy when its meal is in the menu. Not a recipe line: staples kept at home are left out. Entity in the closed ingredient list: its name is unique, compared ignoring case, accents and repeated/edge spaces. A meal never lists the same ingredient twice. |
+| Ingredient | Ingrediente | Something worth remembering to buy when its meal is in the menu. Not a recipe line: staples kept at home are left out. Entity in the closed ingredient list. |
 | Placement | Dónde puede ir | Where the generator may put a meal: allowed mealtimes, allowed weekdays, season and repeat gap. |
-| Season | Temporada | Months in which a meal may be generated. Empty means all year. Checked against the slot's date. |
-| Repeat gap | No repetir hasta pasadas N semanas | N in 1–8 (default 2). A meal served in week W may be generated again from week W+N. Gap 1 allows it every week. |
+| Season | Temporada | Months in which a meal may be generated. |
+| Repeat gap | No repetir hasta pasadas N semanas | How many weeks must pass before a served meal may be generated again. |
 | Announcement setting | Aviso | Optional per meal: kind (`defrost` Descongelar, `soak` Poner en remojo, `other` Otra cosa), lead time in hours before the slot, spoken text (default generated from kind, meal and day). |
-| Active / inactive | Activo | Inactive meals are never generated or suggested but stay in history and in menus that already hold them. |
-| Deactivate | Desactivar | What deleting a meal becomes once it has been served. A meal never served can be deleted. |
-| Reactivate | Activar | Makes an inactive meal active again. Deactivating and reactivating change nothing but the active flag: name, category, ingredients and placement stay. |
-| Initial import | — | One-off, all-or-nothing load of a reviewed list of meals (name, category, ingredient names) into an empty catalog. Meals arrive active with the default placement; equal ingredient names become one ingredient. Entries still marked for review are rejected. |
+| Active / inactive | Activo | Whether a meal may be chosen for a slot, by generation or as a suggestion. |
+| Deactivate | Desactivar | Makes a meal inactive. The meal stays in the catalog. |
+| Reactivate | Activar | Makes an inactive meal active again. |
+| Initial import | — | One-off load of a reviewed list of meals (name, category, ingredient names) into an empty catalog. |
 
 ## Planning
 
 | Term | UI label | Meaning |
 |---|---|---|
 | Week | Semana | Monday to Sunday, identified by its Monday. |
-| Current week / next week | Semana actual / Semana siguiente | The week containing today's date (server's local date) and the one after it. |
-| Open week | — | The current or the next week. A week menu of an earlier week is read-only. |
-| Week menu | Menú semanal | The plan for one week: 14 slots. At most one per week. Aggregate root. |
+| Current week / next week | Semana actual / Semana siguiente | The week containing today's date and the one after it. |
+| Open week | — | The current or the next week. |
+| Week menu | Menú semanal | The plan for one week, made of slots. Aggregate root. |
 | Slot | — | One mealtime on one day of a week menu. Holds a meal, is empty or is unfilled. |
 | Mealtime | Comida / Cena | `lunch` at 13:00 or `dinner` at 21:00. |
-| Empty slot | Comemos fuera | A slot deliberately left without a meal (eating out). Set only by a person, who can empty a slot holding a meal or an unfilled one; generation leaves it as it is. Emptying a pinned slot unpins it. |
-| Fill slot | Poner plato | Choose a meal for one empty or unfilled slot as generation would, leaving every other slot unchanged. Rejected when no meal fits (the slot stays as it was) or when the slot already holds a meal. |
+| Empty slot | Comemos fuera | A slot deliberately left without a meal (eating out). Set only by a person. |
+| Fill slot | Poner plato | Choose a meal for one empty or unfilled slot, as generation would. |
 | Draft | Borrador | Menu state before confirmation. Produces no shopping needs and no announcements. |
 | Confirmed | Confirmado | Menu state after confirmation. Stays editable; every change propagates. There is no way back to draft. |
-| Unfilled slot | Sin opciones | A slot generation found no meal for. Unlike an empty slot, generation tries it again. |
+| Unfilled slot | Sin opciones | A slot generation found no meal for. |
 | Pinned | Fijado | A slot that generation must leave as it is. |
-| Generate | Generar otro menú | Choose a meal for every slot of the next week's menu that is neither pinned nor empty, obeying the generation rules. Never relaxes a rule: a slot no meal fits is left unfilled. Result is a draft. |
-| Generation rules | — | Placement of each meal (mealtimes, weekdays, season, repeat gap), active meals only, no meal twice in a week. Hardcoded. |
-| Score | — | What ranks the meals allowed for a slot: weeks since last served (at most 8; never served counts as 8) plus a random amount from 0 up to but not including 3. The highest wins. |
+| Generate | Generar otro menú | Choose meals for the slots of the next week's menu, by the generation rules. |
+| Generation rules | — | The rules that decide which meals may fill a slot. Hardcoded. |
+| Score | — | What ranks the meals allowed for a slot: the highest wins. |
 | Replace | Cambiar por otro | Put another meal in a slot. |
 | Suggestion | — | One of 5 replacement candidates not already in the week, same category first, then longest since served, each with a reason or warning. |
 | Move | Mover a… | Swap the meals (and pinned flags) of two slots. |

@@ -21,6 +21,7 @@ rules:
     - Use one spec folder per bounded context (or a capability inside one), named in the ubiquitous language
     - Write requirements in glossary terms only; a new term must be added to docs/domain/glossary.md in the same change
     - Every requirement has at least one testable scenario (GIVEN/WHEN/THEN) phrased as domain behaviour, not UI or database steps
+    - Scenario names are unique within a bounded context and read as a test title on their own, because the test that proves a scenario takes its exact name
   design:
     - Do not repeat requirements from specs; reference them and cover only how and why
     - Model the domain explicitly - aggregates and their invariants, entities vs value objects, domain events, repositories per aggregate root
@@ -45,8 +46,10 @@ operations:
       - Commit after each task following the git-workflow-and-versioning skill
       - Use the debugging-and-error-recovery skill when a test or build fails
       - Before reporting the change as done, run the code-review-and-quality and code-simplification skills on the diff, including a check against the DDD rules
+      - Name the test that proves a scenario with the exact scenario name, in the domain or application tests of the same context
       - Report progress as what changed and what is next, without repeating the plan
   archive:
     guidance:
       - Before archiving, confirm the ADRs flagged in design.md exist in docs/adr/ (documentation-and-adrs skill)
       - Confirm docs/domain/glossary.md and docs/domain/context-map.md match the archived specs
+      - Run npm test before committing the archive, since it fails when a scenario in the merged specs has no test
