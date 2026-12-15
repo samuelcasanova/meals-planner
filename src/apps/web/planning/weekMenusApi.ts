@@ -1,9 +1,11 @@
 import { SlotChangeRejectedError } from './SlotChangeRejectedError.ts';
 import {
+  destinationsSchema,
   openWeekMenusSchema,
   suggestionsSchema,
   weekMenuErrorSchema,
   weekMenuSchema,
+  type Destination,
   type OpenWeekMenus,
   type Suggestion,
   type WeekMenu,
@@ -80,6 +82,34 @@ export async function replaceMeal(week: string, slot: SlotAddress, mealId: strin
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ mealId }),
+  });
+  if (!response.ok) {
+    const error = weekMenuErrorSchema.safeParse(await response.json().catch(() => null));
+    throw new SlotChangeRejectedError(error.data?.code);
+  }
+  return weekMenuSchema.parse(await response.json());
+}
+
+export const destinationsQueryKey = (week: string, slot: SlotAddress) => [
+  'week-menus',
+  week,
+  slot.date,
+  slot.mealtime,
+  'destinations',
+];
+
+export async function fetchDestinations(week: string, slot: SlotAddress): Promise<Destination[]> {
+  const url = slotUrl(week, slot, 'destinations');
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`GET ${url} answered ${response.status}`);
+  return destinationsSchema.parse(await response.json());
+}
+
+export async function moveMeal(week: string, slot: SlotAddress, to: SlotAddress): Promise<WeekMenu> {
+  const response = await fetch(slotUrl(week, slot, 'move'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ to: { date: to.date, mealtime: to.mealtime } }),
   });
   if (!response.ok) {
     const error = weekMenuErrorSchema.safeParse(await response.json().catch(() => null));

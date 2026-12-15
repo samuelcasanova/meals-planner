@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import type { Destination, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import styles from './MenuSemanal.module.css';
+import { DestinationPicker } from './DestinationPicker.tsx';
 import { ReplacementPicker } from './ReplacementPicker.tsx';
 import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotChangeRejectedError } from './SlotChangeRejectedError.ts';
@@ -14,6 +15,7 @@ interface SlotPanelProps {
   isChanging: boolean;
   onAction: (action: SlotAction) => Promise<unknown>;
   onReplace: (mealId: string) => Promise<unknown>;
+  onMove: (to: Destination) => Promise<unknown>;
   onClose: () => void;
 }
 
@@ -25,11 +27,11 @@ const rejectionMessages: Record<string, string> = {
   'meal-inactive': 'Ese plato está desactivado.',
 };
 
-export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onClose }: SlotPanelProps) {
+export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onMove, onClose }: SlotPanelProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [failure, setFailure] = useState<string>();
-  const [choosing, setChoosing] = useState(false);
+  const [mode, setMode] = useState<'actions' | 'replace' | 'move'>('actions');
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -67,24 +69,39 @@ export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onClose
       </p>
       <RuleWarnings warnings={slot.warnings} slot={slot} />
       {failure && <p role="alert">{failure}</p>}
-      {choosing ? (
+      {mode === 'replace' && (
         <ReplacementPicker
           week={week}
           slot={slot}
           title={slot.state === 'meal' ? 'Cambiar por otro' : 'Elegir plato'}
           isChanging={isChanging}
           onUse={(mealId) => attempt(() => onReplace(mealId))}
-          onBack={() => setChoosing(false)}
+          onBack={() => setMode('actions')}
         />
-      ) : (
+      )}
+      {mode === 'move' && (
+        <DestinationPicker
+          week={week}
+          slot={slot}
+          isChanging={isChanging}
+          onMoveTo={(destination) => attempt(() => onMove(destination))}
+          onBack={() => setMode('actions')}
+        />
+      )}
+      {mode === 'actions' && (
         <div className={styles.dialogActions}>
           <button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>
             Cerrar
           </button>
           {slot.state === 'meal' && button(slot.pinned ? 'unpin' : 'pin', slot.pinned ? 'Quitar fijado' : 'Fijar')}
-          <button type="button" className={styles.secondary} onClick={() => setChoosing(true)}>
+          <button type="button" className={styles.secondary} onClick={() => setMode('replace')}>
             {slot.state === 'meal' ? 'Cambiar por otro' : 'Elegir plato'}
           </button>
+          {slot.state === 'meal' && (
+            <button type="button" className={styles.secondary} onClick={() => setMode('move')}>
+              Mover a…
+            </button>
+          )}
           {slot.state !== 'empty' && button('empty', 'Comemos fuera')}
           {slot.state !== 'meal' && button('fill', 'Poner plato', true)}
         </div>

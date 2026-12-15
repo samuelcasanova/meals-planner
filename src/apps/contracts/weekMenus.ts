@@ -35,6 +35,21 @@ export const suggestionSchema = z.object({
 
 export const suggestionsSchema = z.array(suggestionSchema);
 
+export const moveMealSchema = z.object({
+  to: z.object({ date: z.string(), mealtime: z.enum(mealtimeValues) }),
+});
+
+export const destinationSchema = z.object({
+  date: z.string(),
+  mealtime: z.enum(mealtimeValues),
+  state: z.enum(slotStateKindValues),
+  meal: z.object({ id: z.string(), name: z.string(), category: z.string() }).nullable(),
+  movedWarnings: z.array(z.enum(ruleWarningValues)),
+  swappedWarnings: z.array(z.enum(ruleWarningValues)),
+});
+
+export const destinationsSchema = z.array(destinationSchema);
+
 export const weekMenuErrorSchema = z.object({
   code: z.enum([
     'invalid-week',
@@ -53,6 +68,7 @@ export const weekMenuErrorSchema = z.object({
   message: z.string(),
 });
 
+export type Destination = z.infer<typeof destinationSchema>;
 export type Suggestion = z.infer<typeof suggestionSchema>;
 export type WeekMenuErrorCode = z.infer<typeof weekMenuErrorSchema>['code'];
 export type WeekMenu = z.infer<typeof weekMenuSchema>;

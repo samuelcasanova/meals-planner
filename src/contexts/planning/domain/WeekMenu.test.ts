@@ -294,3 +294,69 @@ describe('WeekMenu.mealAt', () => {
     expect(() => menu.mealAt(SlotRef.from('2026-12-28', 'lunch'))).toThrow(SlotNotInWeekError);
   });
 });
+
+describe('WeekMenu.move', () => {
+  const mondayLunch = SlotRef.from('2026-12-21', 'lunch');
+  const thursdayDinner = SlotRef.from('2026-12-24', 'dinner');
+  const saturdayDinner = SlotRef.from('2026-12-26', 'dinner');
+  const fridayDinner = SlotRef.from('2026-12-25', 'dinner');
+  const lentejas = MealId.generate();
+  const tortilla = MealId.generate();
+  const menu = WeekMenu.generate(
+    week,
+    new Map([
+      [mondayLunch.key, lentejas],
+      [thursdayDinner.key, tortilla],
+    ]),
+  ).empty(saturdayDinner);
+  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
+
+  it('Two meals swapped with their pins', () => {
+    const moved = menu.pin(mondayLunch).move(mondayLunch, thursdayDinner);
+
+    expect(stateAt(moved, thursdayDinner)).toEqual({ kind: 'meal', mealId: lentejas, pinned: true });
+    expect(stateAt(moved, mondayLunch)).toEqual({ kind: 'meal', mealId: tortilla, pinned: false });
+  });
+
+  it('Eating out moved to another day', () => {
+    const moved = menu.move(thursdayDinner, saturdayDinner);
+
+    expect(stateAt(moved, saturdayDinner)).toEqual({ kind: 'meal', mealId: tortilla, pinned: false });
+    expect(stateAt(moved, thursdayDinner)).toEqual({ kind: 'empty' });
+  });
+
+  it('leaves an unfilled slot where a meal was moved from', () => {
+    const moved = menu.move(mondayLunch, fridayDinner);
+
+    expect(stateAt(moved, fridayDinner)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
+    expect(stateAt(moved, mondayLunch)).toEqual({ kind: 'unfilled' });
+  });
+
+  it('Slot without a meal cannot be moved', () => {
+    expect(() => menu.move(saturdayDinner, thursdayDinner)).toThrow(SlotHasNoMealError);
+    expect(() => menu.move(fridayDinner, thursdayDinner)).toThrow(SlotHasNoMealError);
+  });
+
+  it('keeps every meal in the week once', () => {
+    const moved = menu.move(mondayLunch, thursdayDinner);
+
+    expect(moved.mealIds()).toEqual(new Set([lentejas.value, tortilla.value]));
+  });
+
+  it('leaves the menu as it is when a meal is moved to its own slot', () => {
+    expect(stateAt(menu.move(mondayLunch, mondayLunch), mondayLunch)).toEqual(stateAt(menu, mondayLunch));
+  });
+
+  it('cannot move to or from a slot of another week', () => {
+    const otherWeek = SlotRef.from('2026-12-28', 'lunch');
+
+    expect(() => menu.move(mondayLunch, otherWeek)).toThrow(SlotNotInWeekError);
+    expect(() => menu.move(otherWeek, mondayLunch)).toThrow(SlotNotInWeekError);
+  });
+
+  it('leaves the original menu as it was', () => {
+    menu.move(mondayLunch, thursdayDinner);
+
+    expect(stateAt(menu, mondayLunch)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
+  });
+});

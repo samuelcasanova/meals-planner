@@ -103,6 +103,19 @@ export class WeekMenu {
     }));
   }
 
+  move(from: SlotRef, to: SlotRef): WeekMenu {
+    const source = this.slotAt(from);
+    const target = this.slotAt(to);
+    if (source.state.kind !== 'meal') throw new SlotHasNoMealError(from.key);
+
+    const slots = this.slots.map((slot) => {
+      if (slot === source) return { ref: slot.ref, state: target.state };
+      if (slot === target) return { ref: slot.ref, state: source.state };
+      return slot;
+    });
+    return new WeekMenu(this.week, this.status, slots);
+  }
+
   ensureCanFill(ref: SlotRef): void {
     if (this.slotAt(ref).state.kind === 'meal') throw new SlotHasMealError(ref.key);
   }

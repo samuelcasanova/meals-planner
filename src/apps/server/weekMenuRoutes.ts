@@ -8,6 +8,8 @@ import type { ServedHistory } from '../../contexts/planning/domain/ServedHistory
 import type { WeekMenuRepository } from '../../contexts/planning/domain/WeekMenuRepository.ts';
 import { EmptySlot } from '../../contexts/planning/application/EmptySlot.ts';
 import { FillSlot } from '../../contexts/planning/application/FillSlot.ts';
+import { ListDestinations } from '../../contexts/planning/application/ListDestinations.ts';
+import { MoveMeal } from '../../contexts/planning/application/MoveMeal.ts';
 import { PinSlot } from '../../contexts/planning/application/PinSlot.ts';
 import { ReplaceMeal } from '../../contexts/planning/application/ReplaceMeal.ts';
 import { SearchReplacements } from '../../contexts/planning/application/SearchReplacements.ts';
@@ -27,6 +29,8 @@ import { InvalidDateError } from '../../contexts/shared-kernel/InvalidDateError.
 import { InvalidWeekError } from '../../contexts/shared-kernel/InvalidWeekError.ts';
 import { mealtimeValues } from '../../contexts/shared-kernel/Mealtime.ts';
 import {
+  destinationsSchema,
+  moveMealSchema,
   openWeekMenusSchema,
   replaceMealSchema,
   suggestionsSchema,
@@ -59,6 +63,8 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
 }> = async (server, { menus, catalog, clock, history, random }) => {
   const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock, history);
   const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, history, random);
+  const moveMeal = new MoveMeal(menus, catalog, clock, history);
+  const listDestinations = new ListDestinations(menus, catalog, clock, history);
   const replaceMeal = new ReplaceMeal(menus, catalog, clock, history);
   const searchReplacements = new SearchReplacements(menus, catalog, clock, history);
   const suggestMeals = new SuggestMeals(menus, catalog, clock, history, random);
@@ -116,6 +122,18 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
       },
     },
     (request) => searchReplacements.run({ ...request.params, ...request.query }),
+  );
+
+  server.get(
+    '/api/week-menus/:week/slots/:date/:mealtime/destinations',
+    { schema: { params: slotParams, response: { 200: destinationsSchema, ...slotErrors } } },
+    (request) => listDestinations.run(request.params),
+  );
+
+  server.post(
+    '/api/week-menus/:week/slots/:date/:mealtime/move',
+    { schema: { params: slotParams, body: moveMealSchema, response: { 200: weekMenuSchema, ...slotErrors } } },
+    (request) => moveMeal.run({ ...request.params, ...request.body }),
   );
 
   server.post(

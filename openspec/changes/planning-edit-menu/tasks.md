@@ -28,12 +28,12 @@ Each group ends with something usable on the Menú semanal screen. Tests that pr
 
 ## 4. Move a meal
 
-- [ ] 4.1 `WeekMenu.move`; verify `WeekMenu.test.ts` (pins swapped, empty destination, slot without a meal rejected)
-- [ ] 4.2 `MoveMeal` and `ListDestinations`; verify `MoveMeal.test.ts` and `ListDestinations.test.ts` (13 slots, warnings for both meals, nothing saved)
-- [ ] 4.3 `GET …/destinations` and `POST …/move`; verify `weekMenus.routes.test.ts` (swap saved in SQLite despite the unique index)
-- [ ] 4.4 Mover a… in the panel with the 13 slots and Aquí; verify `MenuSemanal.test.tsx`
-- [ ] 4.5 Glossary: **Move** swaps whole slots, empty and unfilled ones included; verify it matches spec "Move a meal"
-- [ ] 4.6 Remove **Undo** from the glossary and from roadmap row 6; verify neither file mentions it
+- [x] 4.1 `WeekMenu.move`; verify `WeekMenu.test.ts` (pins swapped, empty destination, slot without a meal rejected)
+- [x] 4.2 `MoveMeal` and `ListDestinations`; verify `MoveMeal.test.ts` and `ListDestinations.test.ts` (13 slots, warnings for both meals, nothing saved)
+- [x] 4.3 `GET …/destinations` and `POST …/move`; verify `weekMenus.routes.test.ts` (swap saved in SQLite despite the unique index)
+- [x] 4.4 Mover a… in the panel with the 13 slots and Aquí; verify `MenuSemanal.test.tsx`
+- [x] 4.5 Glossary: **Move** swaps whole slots, empty and unfilled ones included; verify it matches spec "Move a meal"
+- [x] 4.6 Remove **Undo** from the glossary and from roadmap row 6; verify neither file mentions it
 
 ## 5. Decisions and release
 

@@ -12,6 +12,7 @@ import {
   changeSlot,
   fetchOpenWeekMenus,
   generateWeekMenu,
+  moveMeal,
   openWeekMenusQueryKey,
   replaceMeal,
   type SlotAction,
@@ -83,6 +84,18 @@ export function MenuSemanal() {
       changeSlot(week, slot, action),
     onSuccess: refresh,
   });
+  const move = useMutation({
+    mutationFn: ({
+      week,
+      slot,
+      to,
+    }: {
+      week: string;
+      slot: WeekMenuSlot;
+      to: Pick<WeekMenuSlot, 'date' | 'mealtime'>;
+    }) => moveMeal(week, slot, to),
+    onSuccess: refresh,
+  });
   const replace = useMutation({
     mutationFn: ({ week, slot, mealId }: { week: string; slot: WeekMenuSlot; mealId: string }) =>
       replaceMeal(week, slot, mealId),
@@ -139,9 +152,10 @@ export function MenuSemanal() {
         <SlotPanel
           slot={openedSlot}
           week={shown.week}
-          isChanging={slotChange.isPending || replace.isPending}
+          isChanging={slotChange.isPending || replace.isPending || move.isPending}
           onAction={(action) => slotChange.mutateAsync({ week: shown.week, slot: openedSlot, action })}
           onReplace={(mealId) => replace.mutateAsync({ week: shown.week, slot: openedSlot, mealId })}
+          onMove={(to) => move.mutateAsync({ week: shown.week, slot: openedSlot, to })}
           onClose={() => setOpened(undefined)}
         />
       )}

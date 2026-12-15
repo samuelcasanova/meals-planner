@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { OpenWeekMenus, Suggestion, WeekMenu, WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import type { Destination, OpenWeekMenus, Suggestion, WeekMenu, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { MenuSemanal } from './MenuSemanal.tsx';
 
 const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
@@ -39,13 +39,20 @@ function renderMenu(
   rejection?: { status: number; code: string },
   suggestions: Suggestion[] = [],
   replacements: Suggestion[] = [],
+  destinations: Destination[] = [],
 ) {
+  const answerGet = (url: string) => {
+    if (url.endsWith('/suggestions')) return suggestions;
+    if (url.includes('/replacements')) return replacements;
+    if (url.endsWith('/destinations')) return destinations;
+    return open;
+  };
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
     init?.method === 'POST'
       ? rejection
         ? Response.json({ code: rejection.code, message: '' }, { status: rejection.status })
         : Response.json(generated)
-      : Response.json(url.endsWith('/suggestions') ? suggestions : url.includes('/replacements') ? replacements : open),
+      : Response.json(answerGet(url)),
   );
   vi.stubGlobal('fetch', fetchMock);
   render(
@@ -504,6 +511,119 @@ describe('MenuSemanal', () => {
         await waitFor(() => expect(within(panel).queryByRole('button', { name: 'Usar Paella' })).toBeNull());
         expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/replacements?search=p'))).toHaveLength(0);
       });
+    });
+  });
+
+  describe('Mover a…', () => {
+    const baseUrl = '/api/week-menus/2026-12-21/slots/2026-12-21/lunch';
+    const destination = (
+      date: string,
+      mealtime: 'lunch' | 'dinner',
+      name: string | null,
+      overrides: Partial<Destination> = {},
+    ): Destination => ({
+      date,
+      mealtime,
+      state: name === null ? 'empty' : 'meal',
+      meal: name === null ? null : { id: `id-${name}`, name, category: 'green' },
+      movedWarnings: [],
+      swappedWarnings: [],
+      ...overrides,
+    });
+    const menuWith = (override: (slot: WeekMenuSlot) => void = () => {}) => {
+      const menu = menuOf('2026-12-21', (date, mealtime) => `${mealtime} ${date}`);
+      override(menu.slots[0]!);
+      return { ...noMenus, next: { week: '2026-12-21', menu } };
+    };
+    const openFirstRow = async () => {
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+      await userEvent.click(
+        within(screen.getByRole('heading', { name: 'Lunes 21' }).closest('li')!).getAllByRole('button')[0]!,
+      );
+      return screen.getByRole('dialog');
+    };
+
+    it('is offered only on a slot with a meal', async () => {
+      renderMenu(menuWith((slot) => Object.assign(slot, { state: 'empty', meal: null })));
+
+      const panel = await openFirstRow();
+
+      expect(within(panel).queryByRole('button', { name: 'Mover a…' })).toBeNull();
+    });
+
+    it('lists the other slots with the meal each holds', async () => {
+      const fetchMock = renderMenu(
+        menuWith(),
+        undefined,
+        undefined,
+        [],
+        [],
+        [destination('2026-12-24', 'dinner', 'Tortilla'), destination('2026-12-25', 'dinner', null)],
+      );
+      const panel = await openFirstRow();
+
+      await userEvent.click(within(panel).getByRole('button', { name: 'Mover a…' }));
+
+      expect(await within(panel).findByText('Jueves 24 · Cena')).toBeTruthy();
+      expect(within(panel).getByText('Tortilla')).toBeTruthy();
+      expect(within(panel).getByText('Viernes 25 · Cena')).toBeTruthy();
+      expect(within(panel).getByText('Comemos fuera')).toBeTruthy();
+      expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/destinations`);
+    });
+
+    it('names the meal each rule warning of a move is about', async () => {
+      renderMenu(
+        menuWith(),
+        undefined,
+        undefined,
+        [],
+        [],
+        [
+          destination('2026-12-24', 'dinner', 'Tortilla', {
+            movedWarnings: ['mealtime'],
+            swappedWarnings: ['weekday'],
+          }),
+        ],
+      );
+      const panel = await openFirstRow();
+
+      await userEvent.click(within(panel).getByRole('button', { name: 'Mover a…' }));
+
+      expect(await within(panel).findByText('lunch 2026-12-21: No suele ir en cenas')).toBeTruthy();
+      expect(within(panel).getByText('Tortilla: No suele ir los lunes')).toBeTruthy();
+    });
+
+    it('swaps the meals with Aquí and closes the panel', async () => {
+      const fetchMock = renderMenu(
+        menuWith(),
+        menuOf('2026-12-21', () => 'Plato'),
+        undefined,
+        [],
+        [],
+        [destination('2026-12-24', 'dinner', 'Tortilla')],
+      );
+      const panel = await openFirstRow();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Mover a…' }));
+
+      await userEvent.click(await within(panel).findByRole('button', { name: 'Mover a Jueves 24 · Cena' }));
+
+      expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/move`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ to: { date: '2026-12-24', mealtime: 'dinner' } }),
+      });
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+
+    it('goes back to the actions with Volver', async () => {
+      renderMenu(menuWith(), undefined, undefined, [], [], [destination('2026-12-24', 'dinner', 'Tortilla')]);
+      const panel = await openFirstRow();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Mover a…' }));
+      await within(panel).findByText('Jueves 24 · Cena');
+
+      await userEvent.click(within(panel).getByRole('button', { name: 'Volver' }));
+
+      expect(within(panel).getByRole('button', { name: 'Fijar' })).toBeTruthy();
     });
   });
 });

@@ -226,6 +226,100 @@ describe('/api/week-menus', () => {
     });
   });
 
+  describe('moving', () => {
+    const slotUrl = (action: string, date = '2026-12-27', mealtime = 'lunch', week = '2026-12-21') =>
+      `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}`;
+    const move = (to: { date: string; mealtime: string }, date?: string, mealtime?: string, week?: string) =>
+      server.inject({ method: 'POST', url: slotUrl('move', date, mealtime, week), payload: { to } });
+    const slotOf = (menu: { slots: { date: string; mealtime: string }[] }, date: string, mealtime: string) =>
+      menu.slots.find((slot) => slot.date === date && slot.mealtime === mealtime);
+    const paellaOnSundayLunch = { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 };
+    const tortillaOnMondayDinner = { mealtimes: ['dinner'], weekdays: ['monday'], season: [], repeatGap: 2 };
+
+    beforeEach(async () => {
+      await addMeal('Paella', paellaOnSundayLunch);
+      await addMeal('Tortilla', tortillaOnMondayDinner);
+      await generate('2026-12-21');
+    });
+
+    it('swaps two meals, shows their warnings and saves the menu', async () => {
+      const response = await move({ date: '2026-12-21', mealtime: 'dinner' });
+
+      expect(response.statusCode).toBe(200);
+      expect(slotOf(response.json(), '2026-12-21', 'dinner')).toMatchObject({
+        meal: { name: 'Paella' },
+        warnings: ['mealtime', 'weekday'],
+      });
+      expect(slotOf(response.json(), '2026-12-27', 'lunch')).toMatchObject({
+        meal: { name: 'Tortilla' },
+        warnings: ['mealtime', 'weekday'],
+      });
+      expect((await server.inject('/api/week-menus/open')).json().next.menu).toEqual(response.json());
+    });
+
+    it('leaves an unfilled slot where the meal was moved from', async () => {
+      const response = await move({ date: '2026-12-22', mealtime: 'lunch' });
+
+      expect(slotOf(response.json(), '2026-12-22', 'lunch')).toMatchObject({ meal: { name: 'Paella' } });
+      expect(slotOf(response.json(), '2026-12-27', 'lunch')).toMatchObject({ state: 'unfilled', meal: null });
+    });
+
+    it('answers 409 slot-has-no-meal when the slot has no meal', async () => {
+      const response = await move({ date: '2026-12-21', mealtime: 'dinner' }, '2026-12-22', 'lunch');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('slot-has-no-meal');
+    });
+
+    it('answers 404 slot-not-found for a destination outside the week', async () => {
+      const response = await move({ date: '2026-12-28', mealtime: 'lunch' });
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('slot-not-found');
+    });
+
+    it('answers 400 invalid-date for a destination date that does not exist', async () => {
+      const response = await move({ date: '2026-13-01', mealtime: 'lunch' });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe('invalid-date');
+    });
+
+    it('answers 409 week-not-open for a week that is not open', async () => {
+      const response = await move({ date: '2026-12-08', mealtime: 'lunch' }, '2026-12-07', 'lunch', '2026-12-07');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('week-not-open');
+    });
+
+    it('lists the other 13 slots with the warnings each move would cause', async () => {
+      const response = await server.inject({ method: 'GET', url: slotUrl('destinations') });
+
+      expect(response.statusCode).toBe(200);
+      const destinations: { date: string; mealtime: string }[] = response.json();
+      expect(destinations).toHaveLength(13);
+      expect(slotOf({ slots: destinations }, '2026-12-27', 'lunch')).toBeUndefined();
+      expect(slotOf({ slots: destinations }, '2026-12-21', 'dinner')).toMatchObject({
+        state: 'meal',
+        meal: { name: 'Tortilla' },
+        movedWarnings: ['mealtime', 'weekday'],
+        swappedWarnings: ['mealtime', 'weekday'],
+      });
+      expect(slotOf({ slots: destinations }, '2026-12-22', 'lunch')).toMatchObject({
+        state: 'unfilled',
+        meal: null,
+        swappedWarnings: [],
+      });
+    });
+
+    it('answers 409 slot-has-no-meal when listing destinations of a slot without a meal', async () => {
+      const response = await server.inject({ method: 'GET', url: slotUrl('destinations', '2026-12-22', 'lunch') });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('slot-has-no-meal');
+    });
+  });
+
   describe('pinning', () => {
     const pin = (week: string, date: string, mealtime: string, action = 'pin') =>
       server.inject({ method: 'POST', url: `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}` });
