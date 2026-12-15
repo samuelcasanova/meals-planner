@@ -1,6 +1,8 @@
 import { MealId } from '../../shared-kernel/MealId.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
+import { SlotHasNoMealError } from './SlotHasNoMealError.ts';
+import { SlotNotInWeekError } from './SlotNotInWeekError.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
 import type { Assignment } from './MenuGenerator.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
@@ -70,4 +72,47 @@ export class WeekMenu {
     });
     return new WeekMenu(week, 'draft', slots);
   }
+
+  pin(ref: SlotRef): WeekMenu {
+    return this.withSlot(ref, (state) => {
+      if (state.kind !== 'meal') throw new SlotHasNoMealError(ref.key);
+      return { ...state, pinned: true };
+    });
+  }
+
+  unpin(ref: SlotRef): WeekMenu {
+    return this.withSlot(ref, (state) => (state.kind === 'meal' ? { ...state, pinned: false } : state));
+  }
+
+  regenerate(assignment: Assignment): WeekMenu {
+    const slots = this.slots.map((slot): Slot => {
+      if (!isRegenerated(slot.state)) return slot;
+      const mealId = assignment.get(slot.ref.key);
+      return {
+        ref: slot.ref,
+        state: mealId === undefined ? { kind: 'unfilled' } : { kind: 'meal', mealId, pinned: false },
+      };
+    });
+    return new WeekMenu(this.week, this.status, slots);
+  }
+
+  slotsToGenerate(): SlotRef[] {
+    return this.slots.filter(({ state }) => isRegenerated(state)).map(({ ref }) => ref);
+  }
+
+  pinnedMealIds(): Set<string> {
+    return new Set(
+      this.slots.flatMap(({ state }) => (state.kind === 'meal' && state.pinned ? [state.mealId.value] : [])),
+    );
+  }
+
+  private withSlot(ref: SlotRef, change: (state: SlotState) => SlotState): WeekMenu {
+    if (!this.slots.some((slot) => slot.ref.equals(ref))) throw new SlotNotInWeekError(ref.key, this.week.value);
+    const slots = this.slots.map((slot) => (slot.ref.equals(ref) ? { ref, state: change(slot.state) } : slot));
+    return new WeekMenu(this.week, this.status, slots);
+  }
+}
+
+function isRegenerated(state: SlotState): boolean {
+  return state.kind === 'unfilled' || (state.kind === 'meal' && !state.pinned);
 }

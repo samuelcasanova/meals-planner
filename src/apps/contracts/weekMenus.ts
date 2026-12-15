@@ -21,7 +21,15 @@ export const openWeekMenusSchema = z.object({
 });
 
 export const weekMenuErrorSchema = z.object({
-  code: z.enum(['invalid-week', 'week-not-next']),
+  code: z.enum([
+    'invalid-week',
+    'invalid-date',
+    'week-menu-not-found',
+    'slot-not-found',
+    'week-not-open',
+    'week-not-next',
+    'slot-has-no-meal',
+  ]),
   message: z.string(),
 });
 

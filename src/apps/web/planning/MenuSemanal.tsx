@@ -4,9 +4,16 @@ import type { OpenWeekMenus, WeekMenu, WeekMenuSlot } from '../../contracts/week
 import { categoryLabels } from '../shared/categories.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import { GenerateDialog } from './GenerateDialog.tsx';
+import { SlotPanel } from './SlotPanel.tsx';
 import styles from './MenuSemanal.module.css';
 import { formatDayHeading, formatWeekRange } from './weekLabels.ts';
-import { fetchOpenWeekMenus, generateWeekMenu, openWeekMenusQueryKey } from './weekMenusApi.ts';
+import {
+  changeSlot,
+  fetchOpenWeekMenus,
+  generateWeekMenu,
+  openWeekMenusQueryKey,
+  type SlotAction,
+} from './weekMenusApi.ts';
 
 type WhichWeek = keyof OpenWeekMenus;
 
@@ -17,23 +24,28 @@ function missingMealsNotice(unfilled: number): string {
   return `${holes}. Añade platos o amplía dónde pueden ir.`;
 }
 
-function SlotRow({ slot }: { slot: WeekMenuSlot }) {
+function SlotRow({ slot, onOpen }: { slot: WeekMenuSlot; onOpen: () => void }) {
+  if (!slot.meal) {
+    return (
+      <li className={styles.slot}>
+        <span className={styles.mealtime}>{mealtimeLabels[slot.mealtime]}</span>
+        <span className={styles.unfilled}>Sin opciones</span>
+      </li>
+    );
+  }
   return (
     <li className={styles.slot}>
-      <span className={styles.mealtime}>{mealtimeLabels[slot.mealtime]}</span>
-      {slot.meal ? (
-        <>
-          <span className={styles.mealName}>{slot.meal.name}</span>
-          <span className={styles.category}>{categoryLabels[slot.meal.category as keyof typeof categoryLabels]}</span>
-        </>
-      ) : (
-        <span className={styles.unfilled}>Sin opciones</span>
-      )}
+      <button type="button" className={styles.slotButton} onClick={onOpen}>
+        <span className={styles.mealtime}>{mealtimeLabels[slot.mealtime]}</span>
+        <span className={styles.mealName}>{slot.meal.name}</span>
+        {slot.pinned && <span className={styles.pinned}>fijado</span>}
+        <span className={styles.category}>{categoryLabels[slot.meal.category as keyof typeof categoryLabels]}</span>
+      </button>
     </li>
   );
 }
 
-function Days({ menu }: { menu: WeekMenu }) {
+function Days({ menu, onOpen }: { menu: WeekMenu; onOpen: (slot: WeekMenuSlot) => void }) {
   const days = Map.groupBy(menu.slots, (slot) => slot.date);
   return (
     <ul className={styles.days} aria-label="Días de la semana">
@@ -42,7 +54,7 @@ function Days({ menu }: { menu: WeekMenu }) {
           <h2 className={styles.dayHeading}>{formatDayHeading(date)}</h2>
           <ul className={styles.slots}>
             {slots.map((slot) => (
-              <SlotRow key={slot.mealtime} slot={slot} />
+              <SlotRow key={slot.mealtime} slot={slot} onOpen={() => onOpen(slot)} />
             ))}
           </ul>
         </li>
@@ -54,6 +66,7 @@ function Days({ menu }: { menu: WeekMenu }) {
 export function MenuSemanal() {
   const [which, setWhich] = useState<WhichWeek>('current');
   const [confirming, setConfirming] = useState(false);
+  const [opened, setOpened] = useState<Pick<WeekMenuSlot, 'date' | 'mealtime'>>();
   const queryClient = useQueryClient();
   const weeks = useQuery({ queryKey: openWeekMenusQueryKey, queryFn: fetchOpenWeekMenus });
   const generate = useMutation({
@@ -61,7 +74,14 @@ export function MenuSemanal() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: openWeekMenusQueryKey }),
   });
 
+  const slotChange = useMutation({
+    mutationFn: ({ slot, action }: { slot: Pick<WeekMenuSlot, 'date' | 'mealtime'>; action: SlotAction }) =>
+      changeSlot(shown!.week, slot, action),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: openWeekMenusQueryKey }),
+  });
+
   const shown = weeks.data?.[which];
+  const openedSlot = shown?.menu?.slots.find((slot) => slot.date === opened?.date && slot.mealtime === opened.mealtime);
   const unfilled = shown?.menu?.slots.filter((slot) => slot.state === 'unfilled').length ?? 0;
 
   return (
@@ -94,17 +114,25 @@ export function MenuSemanal() {
               {shown.menu ? 'Generar otro menú' : 'Generar menú'}
             </button>
           )}
+          {slotChange.isError && <p role="alert">No se pudo cambiar el plato.</p>}
           {generate.isError && <p role="alert">No se pudo generar el menú.</p>}
           {shown.menu ? (
             <>
               <p className={styles.draft}>Borrador.</p>
               {unfilled > 0 && <p className={styles.notice}>{missingMealsNotice(unfilled)}</p>}
-              <Days menu={shown.menu} />
+              <Days menu={shown.menu} onOpen={setOpened} />
             </>
           ) : (
             <p className={styles.empty}>Todavía no hay menú</p>
           )}
         </>
+      )}
+      {openedSlot && (
+        <SlotPanel
+          slot={openedSlot}
+          onAction={(action) => slotChange.mutate({ slot: openedSlot, action })}
+          onClose={() => setOpened(undefined)}
+        />
       )}
       {confirming && shown && (
         <GenerateDialog onConfirm={() => generate.mutate(shown.week)} onClose={() => setConfirming(false)} />

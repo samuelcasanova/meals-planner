@@ -30,10 +30,10 @@ Each group ends with something that works end to end, except group 1, which is t
 
 ## 4. Pin and regenerate
 
-- [ ] 4.1 `WeekMenu.pin` / `unpin` / `regenerate`; verify `WeekMenu.test.ts` (pin keeps meal, `regenerate` keeps pinned slots, unfilled slot cannot be pinned)
-- [ ] 4.2 `PinSlot` / `UnpinSlot` with `WeekNotOpenError` and `WeekMenuNotFoundError`; `GenerateWeekMenu` regenerates around pinned slots; verify use case tests (pinned meal not reused, unfilled slot tried again, past week rejected, no menu rejected, current week allowed)
-- [ ] 4.3 `POST …/slots/:date/:mealtime/pin|unpin` (404/409); verify `weekMenus.routes.test.ts`
-- [ ] 4.4 Slot panel `<dialog>` with Fijar / Quitar fijado and "fijado" marker on the row; verify `MenuSemanal.test.tsx`
+- [x] 4.1 `WeekMenu.pin` / `unpin` / `regenerate`; verify `WeekMenu.test.ts` (pin keeps meal, `regenerate` keeps pinned slots, unfilled slot cannot be pinned)
+- [x] 4.2 `PinSlot` / `UnpinSlot` with `WeekNotOpenError` and `WeekMenuNotFoundError`; `GenerateWeekMenu` regenerates around pinned slots; verify use case tests (pinned meal not reused, unfilled slot tried again, past week rejected, no menu rejected, current week allowed)
+- [x] 4.3 `POST …/slots/:date/:mealtime/pin|unpin` (404/409); verify `weekMenus.routes.test.ts`
+- [x] 4.4 Slot panel `<dialog>` with Fijar / Quitar fijado and "fijado" marker on the row; verify `MenuSemanal.test.tsx`
 
 ## 5. Comemos fuera and Poner plato
 

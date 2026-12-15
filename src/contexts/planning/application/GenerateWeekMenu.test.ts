@@ -6,6 +6,8 @@ import { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { CatalogEntry, MealCatalog } from '../domain/MealCatalog.ts';
 import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMeal.ts';
 import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
+import { SlotRef } from '../../shared-kernel/SlotRef.ts';
+import { WeekMenu } from '../domain/WeekMenu.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { GenerateWeekMenu } from './GenerateWeekMenu.ts';
 
@@ -61,5 +63,31 @@ describe('GenerateWeekMenu', () => {
 
     expect(view.slots.filter((slot) => slot.state === 'unfilled')).toHaveLength(13);
     expect(saved?.slots.filter(({ state }) => state.kind === 'unfilled')).toHaveLength(13);
+  });
+
+  it('keeps a pinned meal where it is and uses it nowhere else', async () => {
+    const lentejas = entry('Lentejas');
+    const others = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
+    const first = generator([lentejas, ...others]);
+    await menus.save(WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', lentejas.meal.id]])));
+    await menus.save((await menus.findByWeek(WeekId.from('2026-12-21')))!.pin(SlotRef.from('2026-12-21', 'lunch')));
+
+    for (let run = 0; run < 10; run++) {
+      const view = await first.run({ week: '2026-12-21' });
+
+      expect(view.slots[0]).toMatchObject({ pinned: true, meal: { name: 'Lentejas' } });
+      expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(1);
+    }
+  });
+
+  it('tries an unfilled slot again once a meal allows it', async () => {
+    await generator([entry('Paella', { mealtimes: ['lunch'] })]).run({ week: '2026-12-21' });
+    const merluza = entry('Merluza', { mealtimes: ['dinner'], weekdays: ['friday'] });
+
+    const view = await generator([entry('Paella', { mealtimes: ['lunch'] }), merluza]).run({ week: '2026-12-21' });
+
+    expect(view.slots.find((slot) => slot.date === '2026-12-25' && slot.mealtime === 'dinner')?.meal?.name).toBe(
+      'Merluza',
+    );
   });
 });

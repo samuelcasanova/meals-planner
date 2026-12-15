@@ -13,3 +13,16 @@ export async function generateWeekMenu(week: string): Promise<WeekMenu> {
   if (!response.ok) throw new Error(`POST /api/week-menus/${week}/generate answered ${response.status}`);
   return weekMenuSchema.parse(await response.json());
 }
+
+export type SlotAction = 'pin' | 'unpin';
+
+export async function changeSlot(
+  week: string,
+  slot: { date: string; mealtime: string },
+  action: SlotAction,
+): Promise<WeekMenu> {
+  const url = `/api/week-menus/${week}/slots/${slot.date}/${slot.mealtime}/${action}`;
+  const response = await fetch(url, { method: 'POST' });
+  if (!response.ok) throw new Error(`POST ${url} answered ${response.status}`);
+  return weekMenuSchema.parse(await response.json());
+}

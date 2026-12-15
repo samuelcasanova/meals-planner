@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { MealId } from '../../shared-kernel/MealId.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
+import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
+import { SlotHasNoMealError } from './SlotHasNoMealError.ts';
+import { SlotNotInWeekError } from './SlotNotInWeekError.ts';
 import { WeekMenu } from './WeekMenu.ts';
 
 const week = WeekId.from('2026-12-21');
@@ -71,5 +74,98 @@ describe('WeekMenu.from', () => {
     const slots = storedSlots(WeekMenu.generate(week, new Map()));
 
     expect(() => WeekMenu.from({ week: week.value, status: 'confirmed', slots })).toThrow(InvalidWeekMenuError);
+  });
+});
+
+describe('WeekMenu pin and unpin', () => {
+  const monday = SlotRef.from('2026-12-21', 'lunch');
+  const friday = SlotRef.from('2026-12-25', 'dinner');
+  const lentejas = MealId.generate();
+  const menu = WeekMenu.generate(week, new Map([[monday.key, lentejas]]));
+  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
+
+  it('pins a slot and keeps its meal', () => {
+    expect(stateAt(menu.pin(monday), monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: true });
+  });
+
+  it('unpins a pinned slot and keeps its meal', () => {
+    expect(stateAt(menu.pin(monday).unpin(monday), monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
+  });
+
+  it('leaves the original menu as it was', () => {
+    menu.pin(monday);
+
+    expect(stateAt(menu, monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
+  });
+
+  it('cannot pin an unfilled slot', () => {
+    expect(() => menu.pin(friday)).toThrow(SlotHasNoMealError);
+  });
+
+  it('cannot pin a slot of another week', () => {
+    expect(() => menu.pin(SlotRef.from('2026-12-28', 'lunch'))).toThrow(SlotNotInWeekError);
+  });
+
+  it('leaves an unpinned slot without a meal as it is when unpinning', () => {
+    expect(stateAt(menu.unpin(friday), friday)).toEqual({ kind: 'unfilled' });
+  });
+});
+
+describe('WeekMenu.regenerate', () => {
+  const monday = SlotRef.from('2026-12-21', 'lunch');
+  const tuesday = SlotRef.from('2026-12-22', 'lunch');
+  const saturday = SlotRef.from('2026-12-26', 'dinner');
+  const friday = SlotRef.from('2026-12-25', 'dinner');
+  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
+
+  it('keeps pinned slots and chooses again for the others', () => {
+    const lentejas = MealId.generate();
+    const tortilla = MealId.generate();
+    const merluza = MealId.generate();
+    const menu = WeekMenu.generate(
+      week,
+      new Map([
+        [monday.key, lentejas],
+        [tuesday.key, tortilla],
+      ]),
+    ).pin(monday);
+
+    const again = menu.regenerate(new Map([[friday.key, merluza]]));
+
+    expect(stateAt(again, monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: true });
+    expect(stateAt(again, tuesday)).toEqual({ kind: 'unfilled' });
+    expect(stateAt(again, friday)).toEqual({ kind: 'meal', mealId: merluza, pinned: false });
+    expect(again.status).toBe('draft');
+  });
+
+  it('leaves empty slots as they are', () => {
+    const slots = WeekMenu.generate(week, new Map()).slots.map(({ ref }) => ({
+      date: ref.date,
+      mealtime: ref.mealtime,
+      mealId: null,
+      pinned: false,
+      empty: ref.equals(saturday),
+    }));
+    const menu = WeekMenu.from({ week: week.value, status: 'draft', slots });
+
+    const again = menu.regenerate(new Map([[saturday.key, MealId.generate()]]));
+
+    expect(stateAt(again, saturday)).toEqual({ kind: 'empty' });
+  });
+
+  it('rejects a pinned meal chosen for another slot', () => {
+    const lentejas = MealId.generate();
+    const menu = WeekMenu.generate(week, new Map([[monday.key, lentejas]])).pin(monday);
+
+    expect(() => menu.regenerate(new Map([[tuesday.key, lentejas]]))).toThrow(MealTwiceInWeekError);
+  });
+
+  it('lists the slots to choose for and the meals already taken', () => {
+    const lentejas = MealId.generate();
+    const menu = WeekMenu.generate(week, new Map([[monday.key, lentejas]])).pin(monday);
+
+    expect(menu.slotsToGenerate()).toHaveLength(13);
+    expect(menu.slotsToGenerate().some((ref) => ref.equals(monday))).toBe(false);
+    expect([...menu.pinnedMealIds()]).toEqual([lentejas.value]);
   });
 });

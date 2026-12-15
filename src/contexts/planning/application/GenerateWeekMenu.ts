@@ -27,13 +27,15 @@ export class GenerateWeekMenu {
     if (!week.equals(OpenWeeks.at(this.clock).next)) throw new WeekNotNextError(week.value);
 
     const entries = await this.catalog.all();
+    const existing = await this.menus.findByWeek(week);
+    const slots = existing?.slotsToGenerate() ?? SlotRef.allOf(week);
     const assignment = new MenuGenerator().choose(
-      SlotRef.allOf(week),
+      slots,
       entries.map(({ meal }) => meal),
-      new Set(),
+      existing?.pinnedMealIds() ?? new Set(),
       this.random,
     );
-    const menu = WeekMenu.generate(week, assignment);
+    const menu = existing?.regenerate(assignment) ?? WeekMenu.generate(week, assignment);
     await this.menus.save(menu);
     return toWeekMenuView(menu, entries);
   }

@@ -58,4 +58,63 @@ describe('/api/week-menus', () => {
     expect(slots.filter(({ state }) => state === 'unfilled')).toHaveLength(13);
     expect(slots.at(-2)).toMatchObject({ date: '2026-12-27', mealtime: 'lunch', state: 'meal' });
   });
+
+  describe('pinning', () => {
+    const pin = (week: string, date: string, mealtime: string, action = 'pin') =>
+      server.inject({ method: 'POST', url: `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}` });
+
+    beforeEach(async () => {
+      await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+    });
+
+    it('answers 404 week-menu-not-found for a week without a menu', async () => {
+      const response = await pin('2026-12-21', '2026-12-21', 'lunch');
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('week-menu-not-found');
+    });
+
+    it('pins and unpins a slot holding a meal', async () => {
+      await generate('2026-12-21');
+
+      const pinned = await pin('2026-12-21', '2026-12-27', 'lunch');
+      const unpinned = await pin('2026-12-21', '2026-12-27', 'lunch', 'unpin');
+
+      expect(pinned.statusCode).toBe(200);
+      expect(pinned.json().slots.at(-2)).toMatchObject({ state: 'meal', pinned: true, meal: { name: 'Paella' } });
+      expect(unpinned.json().slots.at(-2)).toMatchObject({ pinned: false });
+    });
+
+    it('answers 409 slot-has-no-meal for an unfilled slot', async () => {
+      await generate('2026-12-21');
+
+      const response = await pin('2026-12-21', '2026-12-21', 'lunch');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('slot-has-no-meal');
+    });
+
+    it('answers 409 week-not-open for a week that is not open', async () => {
+      const response = await pin('2026-12-07', '2026-12-07', 'lunch');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('week-not-open');
+    });
+
+    it('answers 404 slot-not-found for a date outside the week', async () => {
+      await generate('2026-12-21');
+
+      const response = await pin('2026-12-21', '2026-12-28', 'lunch');
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('slot-not-found');
+    });
+
+    it('answers 400 invalid-date for a date that does not exist', async () => {
+      const response = await pin('2026-12-21', '2026-13-01', 'lunch');
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe('invalid-date');
+    });
+  });
 });

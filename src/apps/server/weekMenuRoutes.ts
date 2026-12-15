@@ -5,15 +5,28 @@ import { GetOpenWeekMenus } from '../../contexts/planning/application/GetOpenWee
 import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import type { MealCatalog } from '../../contexts/planning/domain/MealCatalog.ts';
 import type { WeekMenuRepository } from '../../contexts/planning/domain/WeekMenuRepository.ts';
+import { PinSlot } from '../../contexts/planning/application/PinSlot.ts';
+import { UnpinSlot } from '../../contexts/planning/application/UnpinSlot.ts';
+import { SlotHasNoMealError } from '../../contexts/planning/domain/SlotHasNoMealError.ts';
+import { SlotNotInWeekError } from '../../contexts/planning/domain/SlotNotInWeekError.ts';
+import { WeekMenuNotFoundError } from '../../contexts/planning/domain/WeekMenuNotFoundError.ts';
+import { WeekNotOpenError } from '../../contexts/planning/domain/WeekNotOpenError.ts';
 import { WeekNotNextError } from '../../contexts/planning/domain/WeekNotNextError.ts';
+import { InvalidDateError } from '../../contexts/shared-kernel/InvalidDateError.ts';
 import { InvalidWeekError } from '../../contexts/shared-kernel/InvalidWeekError.ts';
+import { mealtimeValues } from '../../contexts/shared-kernel/Mealtime.ts';
 import { openWeekMenusSchema, weekMenuErrorSchema, weekMenuSchema } from '../contracts/weekMenus.ts';
 
 type WeekMenuErrorCode = z.infer<typeof weekMenuErrorSchema>['code'];
 
-const domainErrors: [new (...args: never[]) => Error, 400 | 409, WeekMenuErrorCode][] = [
+const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409, WeekMenuErrorCode][] = [
   [InvalidWeekError, 400, 'invalid-week'],
+  [InvalidDateError, 400, 'invalid-date'],
+  [WeekMenuNotFoundError, 404, 'week-menu-not-found'],
+  [SlotNotInWeekError, 404, 'slot-not-found'],
+  [WeekNotOpenError, 409, 'week-not-open'],
   [WeekNotNextError, 409, 'week-not-next'],
+  [SlotHasNoMealError, 409, 'slot-has-no-meal'],
 ];
 
 export const weekMenuRoutes: FastifyPluginAsyncZod<{
@@ -24,6 +37,7 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
 }> = async (server, { menus, catalog, clock, random }) => {
   const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock);
   const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, random);
+  const slotChanges = { pin: new PinSlot(menus, catalog, clock), unpin: new UnpinSlot(menus, catalog, clock) };
 
   server.setErrorHandler((error, _request, reply) => {
     const known = domainErrors.find(([type]) => error instanceof type);
@@ -47,4 +61,21 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
     },
     (request) => generateWeekMenu.run(request.params),
   );
+  for (const [action, change] of Object.entries(slotChanges)) {
+    server.post(
+      `/api/week-menus/:week/slots/:date/:mealtime/${action}`,
+      {
+        schema: {
+          params: z.object({ week: z.string(), date: z.string(), mealtime: z.enum(mealtimeValues) }),
+          response: {
+            200: weekMenuSchema,
+            400: weekMenuErrorSchema,
+            404: weekMenuErrorSchema,
+            409: weekMenuErrorSchema,
+          },
+        },
+      },
+      (request) => change.run(request.params),
+    );
+  }
 };

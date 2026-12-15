@@ -123,4 +123,63 @@ describe('MenuSemanal', () => {
     await screen.findByText('Borrador.');
     expect(screen.queryByText(/huecos? sin opciones/)).toBeNull();
   });
+
+  describe('pinning', () => {
+    const withMenu = (menu: WeekMenu): OpenWeekMenus => ({ ...noMenus, next: { week: '2026-12-21', menu } });
+    const pinnedMenu = (pinned: boolean) => {
+      const menu = menuOf('2026-12-21', (date, mealtime) =>
+        date === '2026-12-21' && mealtime === 'lunch' ? 'Lentejas' : 'Plato',
+      );
+      menu.slots[0]!.pinned = pinned;
+      return menu;
+    };
+
+    it('shows fijado on a pinned row only', async () => {
+      renderMenu(withMenu(pinnedMenu(true)));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      const monday = screen.getByRole('heading', { name: 'Lunes 21' }).closest('li')!;
+      expect(within(monday).getAllByText('fijado')).toHaveLength(1);
+      expect(screen.getAllByText('fijado')).toHaveLength(1);
+    });
+
+    it('opens a panel for a row and pins its slot with Fijar', async () => {
+      const fetchMock = renderMenu(withMenu(pinnedMenu(false)), pinnedMenu(true));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getByRole('button', { name: /Lentejas/ }));
+      const panel = screen.getByRole('dialog', { name: 'Lentejas' });
+      await userEvent.click(within(panel).getByRole('button', { name: 'Fijar' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/slots/2026-12-21/lunch/pin', {
+        method: 'POST',
+      });
+    });
+
+    it('offers Quitar fijado for a pinned slot and unpins it', async () => {
+      const fetchMock = renderMenu(withMenu(pinnedMenu(true)), pinnedMenu(false));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getByRole('button', { name: /Lentejas/ }));
+      const panel = screen.getByRole('dialog', { name: 'Lentejas' });
+      expect(within(panel).queryByRole('button', { name: 'Fijar' })).toBeNull();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Quitar fijado' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/slots/2026-12-21/lunch/unpin', {
+        method: 'POST',
+      });
+    });
+
+    it('lets a person pin on the current week too', async () => {
+      const current = { week: '2026-12-14', menu: pinnedMenu(false) };
+      const fetchMock = renderMenu({ ...noMenus, current }, pinnedMenu(true));
+
+      await userEvent.click(await screen.findByRole('button', { name: /Lentejas/ }));
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fijar' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-14/slots/2026-12-21/lunch/pin', {
+        method: 'POST',
+      });
+    });
+  });
 });
