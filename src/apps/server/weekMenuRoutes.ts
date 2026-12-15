@@ -77,6 +77,7 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
     },
     (request) => generateWeekMenu.run(request.params),
   );
+
   for (const [action, change] of Object.entries(slotChanges)) {
     server.post(
       `/api/week-menus/:week/slots/:date/:mealtime/${action}`,

@@ -71,15 +71,12 @@ export function MenuSemanal() {
   const [opened, setOpened] = useState<Pick<WeekMenuSlot, 'date' | 'mealtime'>>();
   const queryClient = useQueryClient();
   const weeks = useQuery({ queryKey: openWeekMenusQueryKey, queryFn: fetchOpenWeekMenus });
-  const generate = useMutation({
-    mutationFn: generateWeekMenu,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: openWeekMenusQueryKey }),
-  });
-
+  const refresh = () => queryClient.invalidateQueries({ queryKey: openWeekMenusQueryKey });
+  const generate = useMutation({ mutationFn: generateWeekMenu, onSuccess: refresh });
   const slotChange = useMutation({
-    mutationFn: ({ slot, action }: { slot: Pick<WeekMenuSlot, 'date' | 'mealtime'>; action: SlotAction }) =>
-      changeSlot(shown!.week, slot, action),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: openWeekMenusQueryKey }),
+    mutationFn: ({ week, slot, action }: { week: string; slot: WeekMenuSlot; action: SlotAction }) =>
+      changeSlot(week, slot, action),
+    onSuccess: refresh,
   });
 
   const shown = weeks.data?.[which];
@@ -128,11 +125,11 @@ export function MenuSemanal() {
           )}
         </>
       )}
-      {openedSlot && (
+      {shown && openedSlot && (
         <SlotPanel
           slot={openedSlot}
           isChanging={slotChange.isPending}
-          onAction={(action) => slotChange.mutateAsync({ slot: openedSlot, action })}
+          onAction={(action) => slotChange.mutateAsync({ week: shown.week, slot: openedSlot, action })}
           onClose={() => setOpened(undefined)}
         />
       )}

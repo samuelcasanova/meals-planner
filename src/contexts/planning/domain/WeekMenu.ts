@@ -31,6 +31,10 @@ function toSlot(ref: SlotRef, stored: StoredSlot): Slot {
   return { ref, state: { kind: stored.empty ? 'empty' : 'unfilled' } };
 }
 
+function chosenState(mealId: MealId | undefined): SlotState {
+  return mealId === undefined ? { kind: 'unfilled' } : { kind: 'meal', mealId, pinned: false };
+}
+
 function ensureNoMealTwice(week: WeekId, slots: readonly Slot[]): void {
   const seen = new Set<string>();
   for (const { state } of slots) {
@@ -67,10 +71,7 @@ export class WeekMenu {
   }
 
   static generate(week: WeekId, assignment: Assignment): WeekMenu {
-    const slots = SlotRef.allOf(week).map((ref): Slot => {
-      const mealId = assignment.get(ref.key);
-      return { ref, state: mealId === undefined ? { kind: 'unfilled' } : { kind: 'meal', mealId, pinned: false } };
-    });
+    const slots = SlotRef.allOf(week).map((ref) => ({ ref, state: chosenState(assignment.get(ref.key)) }));
     return new WeekMenu(week, 'draft', slots);
   }
 
@@ -91,13 +92,11 @@ export class WeekMenu {
 
   fill(ref: SlotRef, mealId: MealId): WeekMenu {
     this.ensureCanFill(ref);
-    return this.withSlot(ref, () => ({ kind: 'meal', mealId, pinned: false }));
+    return this.withSlot(ref, () => chosenState(mealId));
   }
 
   ensureCanFill(ref: SlotRef): void {
-    const slot = this.slots.find((candidate) => candidate.ref.equals(ref));
-    if (slot === undefined) throw new SlotNotInWeekError(ref.key, this.week.value);
-    if (slot.state.kind === 'meal') throw new SlotHasMealError(ref.key);
+    if (this.slotAt(ref).state.kind === 'meal') throw new SlotHasMealError(ref.key);
   }
 
   mealIds(): Set<string> {
@@ -105,14 +104,10 @@ export class WeekMenu {
   }
 
   regenerate(assignment: Assignment): WeekMenu {
-    const slots = this.slots.map((slot): Slot => {
-      if (!isRegenerated(slot.state)) return slot;
-      const mealId = assignment.get(slot.ref.key);
-      return {
-        ref: slot.ref,
-        state: mealId === undefined ? { kind: 'unfilled' } : { kind: 'meal', mealId, pinned: false },
-      };
-    });
+    const slots = this.slots.map(({ ref, state }) => ({
+      ref,
+      state: isRegenerated(state) ? chosenState(assignment.get(ref.key)) : state,
+    }));
     return new WeekMenu(this.week, this.status, slots);
   }
 
@@ -126,9 +121,15 @@ export class WeekMenu {
     );
   }
 
+  private slotAt(ref: SlotRef): Slot {
+    const slot = this.slots.find((candidate) => candidate.ref.equals(ref));
+    if (slot === undefined) throw new SlotNotInWeekError(ref.key, this.week.value);
+    return slot;
+  }
+
   private withSlot(ref: SlotRef, change: (state: SlotState) => SlotState): WeekMenu {
-    if (!this.slots.some((slot) => slot.ref.equals(ref))) throw new SlotNotInWeekError(ref.key, this.week.value);
-    const slots = this.slots.map((slot) => (slot.ref.equals(ref) ? { ref, state: change(slot.state) } : slot));
+    const target = this.slotAt(ref);
+    const slots = this.slots.map((slot) => (slot === target ? { ref, state: change(slot.state) } : slot));
     return new WeekMenu(this.week, this.status, slots);
   }
 }

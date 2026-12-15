@@ -7,15 +7,15 @@ const weekdayName = inSpanish({ weekday: 'long' });
 
 const atMidnight = (date: string) => new Date(`${date}T00:00:00Z`);
 
-function sixDaysLater(monday: string): string {
+function sundayOf(monday: string): Date {
   const sunday = atMidnight(monday);
   sunday.setUTCDate(sunday.getUTCDate() + 6);
-  return sunday.toISOString().slice(0, 10);
+  return sunday;
 }
 
 export function formatWeekRange(monday: string): string {
   const first = atMidnight(monday);
-  const last = atMidnight(sixDaysLater(monday));
+  const last = sundayOf(monday);
   const sameMonth = monthName.format(first) === monthName.format(last);
   const start = sameMonth ? dayNumber.format(first) : `${dayNumber.format(first)} de ${monthName.format(first)}`;
   return `${start} – ${dayNumber.format(last)} de ${monthName.format(last)}`;

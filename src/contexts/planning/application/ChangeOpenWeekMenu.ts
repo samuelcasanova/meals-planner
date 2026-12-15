@@ -1,6 +1,6 @@
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { Clock } from '../domain/Clock.ts';
-import type { MealCatalog } from '../domain/MealCatalog.ts';
+import type { CatalogEntry, MealCatalog } from '../domain/MealCatalog.ts';
 import { OpenWeeks } from '../domain/OpenWeeks.ts';
 import type { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
@@ -19,14 +19,18 @@ export class ChangeOpenWeekMenu {
     this.clock = clock;
   }
 
-  async run(week: string, change: (menu: WeekMenu) => WeekMenu | Promise<WeekMenu>): Promise<WeekMenuView> {
+  async run(
+    week: string,
+    change: (menu: WeekMenu, entries: readonly CatalogEntry[]) => WeekMenu | Promise<WeekMenu>,
+  ): Promise<WeekMenuView> {
     const weekId = WeekId.from(week);
     if (!OpenWeeks.at(this.clock).isOpen(weekId)) throw new WeekNotOpenError(weekId.value);
     const menu = await this.menus.findByWeek(weekId);
     if (menu === undefined) throw new WeekMenuNotFoundError(weekId.value);
 
-    const changed = await change(menu);
+    const entries = await this.catalog.all();
+    const changed = await change(menu, entries);
     await this.menus.save(changed);
-    return toWeekMenuView(changed, await this.catalog.all());
+    return toWeekMenuView(changed, entries);
   }
 }

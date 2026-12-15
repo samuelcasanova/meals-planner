@@ -10,7 +10,6 @@ import type { WeekMenuView } from './WeekMenuView.ts';
 
 export class FillSlot {
   private readonly change: ChangeOpenWeekMenu;
-  private readonly catalog: MealCatalog;
   private readonly history: ServedHistory;
   private readonly random: () => number;
 
@@ -22,16 +21,14 @@ export class FillSlot {
     random: () => number,
   ) {
     this.change = new ChangeOpenWeekMenu(menus, catalog, clock);
-    this.catalog = catalog;
     this.history = history;
     this.random = random;
   }
 
   run(input: SlotInput): Promise<WeekMenuView> {
     const slot = slotOf(input);
-    return this.change.run(input.week, async (menu) => {
+    return this.change.run(input.week, async (menu, entries) => {
       menu.ensureCanFill(slot);
-      const entries = await this.catalog.all();
       const chosen = new MenuGenerator().choose(
         [slot],
         entries.map(({ meal }) => meal),
