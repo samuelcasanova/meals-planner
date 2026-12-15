@@ -24,9 +24,9 @@ Each group ends with something that works end to end, except group 1, which is t
 
 ## 3. Menú semanal screen
 
-- [ ] 3.1 `weekMenusApi.ts`, `/menu` route as start page, nav Menú · Platos; verify `App` test (unknown path lands on Menú)
-- [ ] 3.2 `MenuSemanal` with week toggle, date range, day cards, Comida/Cena rows (name, category label), "Todavía no hay menú", "Borrador." banner; verify `MenuSemanal.test.tsx`
-- [ ] 3.3 Generar otro menú on the next week with confirmation dialog (skipped on first generation), "Sin opciones" rows and the missing-meals notice; verify `MenuSemanal.test.tsx` (button absent on current week, notice counts the unfilled slots)
+- [x] 3.1 `weekMenusApi.ts`, `/menu` route as start page, nav Menú · Platos; verify `App` test (unknown path lands on Menú)
+- [x] 3.2 `MenuSemanal` with week toggle, date range, day cards, Comida/Cena rows (name, category label), "Todavía no hay menú", "Borrador." banner; verify `MenuSemanal.test.tsx`
+- [x] 3.3 Generar otro menú on the next week with confirmation dialog (skipped on first generation), "Sin opciones" rows and the missing-meals notice; verify `MenuSemanal.test.tsx` (button absent on current week, notice counts the unfilled slots)
 
 ## 4. Pin and regenerate
 

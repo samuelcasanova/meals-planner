@@ -16,3 +16,10 @@ test('Platos shows the catalog', async ({ page }) => {
     page.getByRole('list', { name: 'Lista de platos' }).or(page.getByText('Todavía no hay platos.')),
   ).toBeVisible();
 });
+
+test('Menú is the start page', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Menú semanal' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Semana siguiente' })).toBeVisible();
+});

@@ -10,7 +10,7 @@ import {
 } from '../../contracts/meals.ts';
 import styles from './CatalogForm.module.css';
 import screenStyles from './CatalogScreen.module.css';
-import { categoryDescriptions, categoryLabels } from './categories.ts';
+import { categoryDescriptions, categoryLabels } from '../shared/categories.ts';
 import { MealRejectedError } from './MealRejectedError.ts';
 import { addMeal, editMeal, fetchMeal, mealsQueryKey } from './mealsApi.ts';
 import { ActiveSwitch } from './ActiveSwitch.tsx';

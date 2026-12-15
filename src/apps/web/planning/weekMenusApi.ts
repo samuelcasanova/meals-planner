@@ -1,0 +1,15 @@
+import { openWeekMenusSchema, weekMenuSchema, type OpenWeekMenus, type WeekMenu } from '../../contracts/weekMenus.ts';
+
+export const openWeekMenusQueryKey = ['week-menus', 'open'];
+
+export async function fetchOpenWeekMenus(): Promise<OpenWeekMenus> {
+  const response = await fetch('/api/week-menus/open');
+  if (!response.ok) throw new Error(`GET /api/week-menus/open answered ${response.status}`);
+  return openWeekMenusSchema.parse(await response.json());
+}
+
+export async function generateWeekMenu(week: string): Promise<WeekMenu> {
+  const response = await fetch(`/api/week-menus/${week}/generate`, { method: 'POST' });
+  if (!response.ok) throw new Error(`POST /api/week-menus/${week}/generate answered ${response.status}`);
+  return weekMenuSchema.parse(await response.json());
+}

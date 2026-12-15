@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { mealSchema } from '../../contracts/meals.ts';
 import { describeMealtimes } from '../shared/mealtimes.ts';
 import { useDebouncedValue } from '../shared/useDebouncedValue.ts';
-import { categoryLabels } from './categories.ts';
+import { categoryLabels } from '../shared/categories.ts';
 import { fetchMeals, mealListQueryKey, type MealFilter } from './mealsApi.ts';
 import styles from './CatalogScreen.module.css';
 

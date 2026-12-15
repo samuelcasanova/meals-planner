@@ -1,0 +1,126 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { OpenWeekMenus, WeekMenu, WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import { MenuSemanal } from './MenuSemanal.tsx';
+
+const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
+
+function menuOf(week: string, mealFor: (date: string, mealtime: 'lunch' | 'dinner') => string | null): WeekMenu {
+  const slots = days.flatMap((date) =>
+    (['lunch', 'dinner'] as const).map((mealtime): WeekMenuSlot => {
+      const name = mealFor(date, mealtime);
+      return {
+        date,
+        mealtime,
+        state: name === null ? 'unfilled' : 'meal',
+        pinned: false,
+        meal: name === null ? null : { id: `${date}-${mealtime}`, name, category: 'green' },
+      };
+    }),
+  );
+  return { week, status: 'draft', slots };
+}
+
+const noMenus: OpenWeekMenus = {
+  current: { week: '2026-12-14', menu: null },
+  next: { week: '2026-12-21', menu: null },
+};
+
+function renderMenu(open: OpenWeekMenus, generated?: WeekMenu) {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
+    init?.method === 'POST' ? Response.json(generated) : Response.json(open),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MenuSemanal />
+    </QueryClientProvider>,
+  );
+  return fetchMock;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('MenuSemanal', () => {
+  it('starts on the current week, which has no menu yet', async () => {
+    renderMenu(noMenus);
+
+    expect(await screen.findByText('Todavía no hay menú')).toBeTruthy();
+    expect(screen.getByText('14 – 20 de diciembre')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Semana actual' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('shows the next week as a draft with a card per day and Comida and Cena rows', async () => {
+    renderMenu({ ...noMenus, next: { week: '2026-12-21', menu: menuOf('2026-12-21', (d, t) => `${t} ${d}`) } });
+    await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+    expect(await screen.findByText('Borrador.')).toBeTruthy();
+    expect(screen.getByText('21 – 27 de diciembre')).toBeTruthy();
+    const monday = screen.getByRole('heading', { name: 'Lunes 21' }).closest('li')!;
+    expect(
+      within(monday)
+        .getAllByRole('listitem')
+        .map((row) => row.textContent),
+    ).toEqual(['Comidalunch 2026-12-21Verde', 'Cenadinner 2026-12-21Verde']);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(7);
+  });
+
+  it('offers Generar otro menú on the next week only', async () => {
+    renderMenu(noMenus);
+    await screen.findByText('Todavía no hay menú');
+
+    expect(screen.queryByRole('button', { name: /Generar/ })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Semana siguiente' }));
+
+    expect(screen.getByRole('button', { name: 'Generar menú' })).toBeTruthy();
+  });
+
+  it('generates the first menu without asking for confirmation', async () => {
+    const generated = menuOf('2026-12-21', () => 'Lentejas');
+    const fetchMock = renderMenu(noMenus, generated);
+    await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Generar menú' }));
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/generate', { method: 'POST' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('asks for confirmation before generating another menu', async () => {
+    const existing = menuOf('2026-12-21', () => 'Lentejas');
+    const fetchMock = renderMenu({ ...noMenus, next: { week: '2026-12-21', menu: existing } }, existing);
+    await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Generar otro menú' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/Se cambian todos los platos menos los fijados/)).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.anything(), { method: 'POST' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Generar' }));
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/generate', { method: 'POST' });
+  });
+
+  it('shows Sin opciones for an unfilled slot and counts the missing meals', async () => {
+    const menu = menuOf('2026-12-21', (date, mealtime) =>
+      mealtime === 'dinner' && date >= '2026-12-25' ? null : 'Plato',
+    );
+    renderMenu({ ...noMenus, next: { week: '2026-12-21', menu } });
+    await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+    expect(screen.getByText('3 huecos sin opciones. Añade platos o amplía dónde pueden ir.')).toBeTruthy();
+    expect(screen.getAllByText('Sin opciones')).toHaveLength(3);
+  });
+
+  it('shows no missing-meals notice when every slot has a meal', async () => {
+    renderMenu({ ...noMenus, next: { week: '2026-12-21', menu: menuOf('2026-12-21', () => 'Plato') } });
+    await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+    await screen.findByText('Borrador.');
+    expect(screen.queryByText(/huecos? sin opciones/)).toBeNull();
+  });
+});
