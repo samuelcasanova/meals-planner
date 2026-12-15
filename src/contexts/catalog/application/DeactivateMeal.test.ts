@@ -6,6 +6,7 @@ import { AddIngredient } from './AddIngredient.ts';
 import { AddMeal } from './AddMeal.ts';
 import { DeactivateMeal } from './DeactivateMeal.ts';
 import { GetMeal } from './GetMeal.ts';
+import { ReactivateMeal } from './ReactivateMeal.ts';
 
 describe('DeactivateMeal', () => {
   let meals: InMemoryMealRepository;
@@ -19,13 +20,15 @@ describe('DeactivateMeal', () => {
     mealId = (await new AddMeal(meals, ingredients).run({ name: 'Pizza', category: 'red', ingredientIds: [onion] })).id;
   });
 
-  it('sets the meal inactive and leaves every detail unchanged', async () => {
+  it('Deactivated and reactivated', async () => {
     const before = await new GetMeal(meals, ingredients).run({ id: mealId });
 
     const view = await new DeactivateMeal(meals, ingredients).run({ id: mealId });
 
     expect(view).toEqual({ ...before, active: false });
     expect(await new GetMeal(meals, ingredients).run({ id: mealId })).toEqual(view);
+
+    expect(await new ReactivateMeal(meals, ingredients).run({ id: mealId })).toEqual(before);
   });
 
   it('rejects an unknown meal', async () => {

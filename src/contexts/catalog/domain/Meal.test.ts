@@ -42,7 +42,7 @@ describe('Meal.add', () => {
     expect(add([tomato, onion]).ingredientIds).toEqual([tomato, onion]);
   });
 
-  it('rejects the same ingredient twice', () => {
+  it('Same ingredient twice', () => {
     expect(() => add([onion, tomato, onion])).toThrow(DuplicateIngredientError);
   });
 });

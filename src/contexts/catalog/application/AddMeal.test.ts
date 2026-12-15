@@ -32,7 +32,7 @@ describe('AddMeal', () => {
 
   const storedNames = async () => (await repository.findAll()).map((meal) => meal.name.value);
 
-  it('adds an active meal with the default placement when none is given', async () => {
+  it('Default placement', async () => {
     const added = await addMeal.run({ name: 'Lentejas', category: 'green' });
 
     expect(added).toEqual({
@@ -81,9 +81,9 @@ describe('AddMeal', () => {
   });
 
   it.each([
-    ['Fajitas de pollo', 'fajitas de  POLLO'],
-    ['Salmón al horno', 'Salmon al horno'],
-  ])('rejects adding "%s" again as "%s"', async (name, sameName) => {
+    ['Same name in another spelling', 'Fajitas de pollo', 'fajitas de  POLLO'],
+    ['Accents ignored', 'Salmón al horno', 'Salmon al horno'],
+  ])('%s', async (_, name, sameName) => {
     await addMeal.run({ name, category: 'blue' });
 
     await expect(addMeal.run({ name: sameName, category: 'red' })).rejects.toThrow(MealNameAlreadyInCatalogError);
@@ -91,10 +91,14 @@ describe('AddMeal', () => {
   });
 
   it.each([
-    [{ name: '   ', category: 'green' }, MealNameRequiredError],
-    [{ name: 'Paella', category: 'yellow' }, InvalidCategoryError],
-    [{ name: 'Paella', category: 'red', placement: { ...defaultPlacement, mealtimes: [] } }, MealtimeRequiredError],
-  ])('rejects %o and leaves the catalog unchanged', async (input, error) => {
+    ['Empty name', { name: '   ', category: 'green' }, MealNameRequiredError],
+    ['Unknown category', { name: 'Paella', category: 'yellow' }, InvalidCategoryError],
+    [
+      'No mealtime',
+      { name: 'Paella', category: 'red', placement: { ...defaultPlacement, mealtimes: [] } },
+      MealtimeRequiredError,
+    ],
+  ])('%s', async (_, input, error) => {
     await expect(addMeal.run(input)).rejects.toThrow(error);
     expect(await storedNames()).toEqual([]);
   });

@@ -10,7 +10,7 @@ async function listAfterAdding(...names: string[]) {
 }
 
 describe('ListIngredients', () => {
-  it('orders alphabetically, ignoring case and accents', async () => {
+  it('Case and accents ignored', async () => {
     expect(await listAfterAdding('Zanahoria', 'aceite', 'Ñora')).toEqual(['aceite', 'Ñora', 'Zanahoria']);
   });
 

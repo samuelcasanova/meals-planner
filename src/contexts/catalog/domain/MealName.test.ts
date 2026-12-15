@@ -3,7 +3,7 @@ import { MealName } from './MealName.ts';
 import { MealNameRequiredError } from './MealNameRequiredError.ts';
 
 describe('MealName', () => {
-  it('removes leading, trailing and repeated spaces', () => {
+  it('Spaces tidied', () => {
     expect(MealName.from('  Pollo   al horno ').value).toBe('Pollo al horno');
   });
 

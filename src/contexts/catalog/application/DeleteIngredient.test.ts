@@ -41,7 +41,7 @@ describe('DeleteIngredient', () => {
     expect(await names()).toEqual(['Garbanzos']);
   });
 
-  it('rejects an ingredient an inactive meal lists', async () => {
+  it('Ingredient used by an inactive meal', async () => {
     await meals.save(
       Meal.from({
         id: crypto.randomUUID(),

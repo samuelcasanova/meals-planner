@@ -26,7 +26,7 @@ describe('ImportCatalog', () => {
   const storedMealNames = async () => (await meals.findAll()).map((meal) => meal.name.value);
   const storedIngredientNames = async () => (await ingredients.findAll()).map((ingredient) => ingredient.name.value);
 
-  it('rejects a catalog that already has meals and leaves it as it was', async () => {
+  it('Catalog not empty', async () => {
     await new AddMeal(meals, ingredients).run({ name: 'Pizza', category: 'red' });
 
     await expect(
@@ -45,7 +45,7 @@ describe('ImportCatalog', () => {
     expect(await storedMealNames()).toEqual([]);
   });
 
-  it('rejects entries still marked for review, naming them all, and imports nothing', async () => {
+  it('Entry still marked for review', async () => {
     await expect(
       importCatalog.run([
         { name: 'Fajitas', category: 'blue', ingredients: [], review: 'category guessed' },
@@ -64,7 +64,7 @@ describe('ImportCatalog', () => {
     expect(meal?.placement).toEqual(Placement.default());
   });
 
-  it('creates a shared ingredient once, whatever its case, and lists it in both meals', async () => {
+  it('Shared ingredient created once', async () => {
     const counts = await importCatalog.run([
       { name: 'Lentejas', category: 'green', ingredients: ['Chorizo'] },
       { name: 'Cocido', category: 'red', ingredients: ['chorizo', 'Garbanzos'] },
@@ -76,21 +76,23 @@ describe('ImportCatalog', () => {
     expect(cocido?.ingredientIds[0]?.value).toBe(lentejas?.ingredientIds[0]?.value);
   });
 
-  it.each([
-    ['a repeated meal name', [{ name: 'Sopa' }, { name: 'sopa' }], MealNameAlreadyInCatalogError],
-    ['an invalid category', [{ name: 'Sopa' }, { name: 'Paella', category: 'yellow' }], InvalidCategoryError],
-    ['an empty name', [{ name: 'Sopa' }, { name: '  ' }], MealNameRequiredError],
-    [
-      'an ingredient listed twice',
-      [{ name: 'Sopa' }, { name: 'Paella', ingredients: ['Arroz', 'arroz'] }],
-      DuplicateIngredientError,
-    ],
-  ])('rejects the whole import for %s and saves nothing', async (_label, partial, error) => {
-    const entries = partial.map((entry) => ({ category: 'green', ingredients: ['Sal'], ...entry }));
+  describe('One invalid meal rejects the whole import', () => {
+    it.each([
+      ['a repeated meal name', [{ name: 'Sopa' }, { name: 'sopa' }], MealNameAlreadyInCatalogError],
+      ['an invalid category', [{ name: 'Sopa' }, { name: 'Paella', category: 'yellow' }], InvalidCategoryError],
+      ['an empty name', [{ name: 'Sopa' }, { name: '  ' }], MealNameRequiredError],
+      [
+        'an ingredient listed twice',
+        [{ name: 'Sopa' }, { name: 'Paella', ingredients: ['Arroz', 'arroz'] }],
+        DuplicateIngredientError,
+      ],
+    ])('%s', async (_label, partial, error) => {
+      const entries = partial.map((entry) => ({ category: 'green', ingredients: ['Sal'], ...entry }));
 
-    await expect(importCatalog.run(entries)).rejects.toThrow(error);
-    expect(await storedMealNames()).toEqual([]);
-    expect(await storedIngredientNames()).toEqual([]);
+      await expect(importCatalog.run(entries)).rejects.toThrow(error);
+      expect(await storedMealNames()).toEqual([]);
+      expect(await storedIngredientNames()).toEqual([]);
+    });
   });
 
   it('names the ingredient and the meal when an ingredient is listed twice', async () => {

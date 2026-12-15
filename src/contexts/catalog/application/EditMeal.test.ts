@@ -71,13 +71,13 @@ describe('EditMeal', () => {
   });
 
   it.each([
-    [{ name: 'lentejas' }, MealNameAlreadyInCatalogError],
-    [{ name: '  ' }, MealNameRequiredError],
-    [{ category: 'yellow' }, InvalidCategoryError],
-    [{ ingredientIds: [crypto.randomUUID()] }, IngredientNotFoundError],
-    [{ placement: { ...dinnerOnFridays, weekdays: [] } }, WeekdayRequiredError],
-    [{ placement: { ...dinnerOnFridays, repeatGap: 9 } }, InvalidPlacementError],
-  ])('rejects %o and leaves the meal unchanged', async (changes, error) => {
+    ["Rename to another meal's name", { name: 'lentejas' }, MealNameAlreadyInCatalogError],
+    ['rejects an empty name', { name: '  ' }, MealNameRequiredError],
+    ['rejects an unknown category', { category: 'yellow' }, InvalidCategoryError],
+    ['rejects an unknown ingredient', { ingredientIds: [crypto.randomUUID()] }, IngredientNotFoundError],
+    ['rejects no weekday', { placement: { ...dinnerOnFridays, weekdays: [] } }, WeekdayRequiredError],
+    ['Repeat gap out of range', { placement: { ...dinnerOnFridays, repeatGap: 9 } }, InvalidPlacementError],
+  ])('%s', async (_, changes, error) => {
     const before = await new ListMeals(meals, ingredients).run();
 
     await expect(edit(changes)).rejects.toThrow(error);

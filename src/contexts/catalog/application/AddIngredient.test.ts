@@ -13,7 +13,7 @@ describe('AddIngredient', () => {
     addIngredient = new AddIngredient(ingredients);
   });
 
-  it('adds an ingredient with its name tidied', async () => {
+  it('Spaces tidied in an ingredient name', async () => {
     const view = await addIngredient.run({ name: '  Pan   rallado ' });
 
     expect(view).toEqual({ id: expect.any(String), name: 'Pan rallado' });
@@ -24,7 +24,7 @@ describe('AddIngredient', () => {
     await expect(addIngredient.run({ name: '  ' })).rejects.toThrow(IngredientNameRequiredError);
   });
 
-  it('rejects a name already in the list in another spelling', async () => {
+  it('Same ingredient name in another spelling', async () => {
     await addIngredient.run({ name: 'Limón' });
 
     await expect(addIngredient.run({ name: 'limon' })).rejects.toThrow(IngredientNameAlreadyInListError);
