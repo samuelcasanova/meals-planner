@@ -127,6 +127,103 @@ describe('MenuSemanal', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/generate', { method: 'POST' });
   });
 
+  describe('confirming', () => {
+    const confirmed = (menu: WeekMenu): WeekMenu => ({ ...menu, status: 'confirmed' });
+    const nextWith = (menu: WeekMenu): OpenWeekMenus => ({ ...noMenus, next: { week: '2026-12-21', menu } });
+    const currentWith = (menu: WeekMenu): OpenWeekMenus => ({ ...noMenus, current: { week: '2026-12-14', menu } });
+    const holesFrom = (first: string) => (date: string, mealtime: 'lunch' | 'dinner') =>
+      mealtime === 'dinner' && date >= first ? null : 'Plato';
+
+    it('offers Confirmar menú on a draft only', async () => {
+      renderMenu(noMenus);
+      await screen.findByText('Todavía no hay menú');
+      expect(screen.queryByRole('button', { name: 'Confirmar menú' })).toBeNull();
+      await userEvent.click(screen.getByRole('button', { name: 'Semana siguiente' }));
+      expect(screen.queryByRole('button', { name: 'Confirmar menú' })).toBeNull();
+    });
+
+    it('asks before confirming and says what cannot be undone', async () => {
+      const draft = menuOf('2026-12-21', () => 'Plato');
+      const fetchMock = renderMenu(nextWith(draft), confirmed(draft));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar menú' }));
+
+      const dialog = screen.getByRole('dialog');
+      expect(
+        within(dialog).getByText(
+          'Ya no podrás generar otro menú ni volver al borrador. Los platos se pueden seguir cambiando.',
+        ),
+      ).toBeTruthy();
+      expect(within(dialog).queryByText(/sin opciones/)).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalledWith(expect.anything(), { method: 'POST' });
+
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Confirmar' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/confirm', { method: 'POST' });
+    });
+
+    it('Notice of unfilled slots before confirming', async () => {
+      renderMenu(nextWith(menuOf('2026-12-21', holesFrom('2026-12-25'))));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar menú' }));
+
+      expect(within(screen.getByRole('dialog')).getByText('Quedan 3 huecos sin opciones.')).toBeTruthy();
+    });
+
+    it('says one hole in the singular', async () => {
+      renderMenu(nextWith(menuOf('2026-12-21', holesFrom('2026-12-27'))));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar menú' }));
+
+      expect(within(screen.getByRole('dialog')).getByText('Queda 1 hueco sin opciones.')).toBeTruthy();
+    });
+
+    it('confirms the current week too', async () => {
+      const draft = menuOf('2026-12-14', () => 'Plato');
+      const fetchMock = renderMenu(currentWith(draft), confirmed(draft));
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Confirmar menú' }));
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-14/confirm', { method: 'POST' });
+    });
+
+    it('shows Confirmado and neither Generar nor Confirmar once confirmed', async () => {
+      renderMenu(nextWith(confirmed(menuOf('2026-12-21', () => 'Plato'))));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      expect(await screen.findByText('Confirmado.')).toBeTruthy();
+      expect(screen.queryByText('Borrador.')).toBeNull();
+      expect(screen.queryByRole('button', { name: /Generar/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Confirmar menú' })).toBeNull();
+    });
+
+    it('still offers to change a slot of a confirmed menu', async () => {
+      renderMenu(nextWith(confirmed(menuOf('2026-12-21', () => 'Plato'))));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getAllByRole('button', { name: /Plato/ })[0]!);
+
+      expect(screen.getByRole('button', { name: 'Fijar' })).toBeTruthy();
+    });
+
+    it('says when the menu could not be confirmed', async () => {
+      renderMenu(nextWith(menuOf('2026-12-21', () => 'Plato')), undefined, {
+        status: 409,
+        code: 'menu-already-confirmed',
+      });
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Confirmar menú' }));
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar' }));
+
+      expect((await screen.findByRole('alert')).textContent).toBe('No se pudo confirmar el menú.');
+    });
+  });
+
   it('shows Sin opciones for an unfilled slot and counts the missing meals', async () => {
     const menu = menuOf('2026-12-21', (date, mealtime) =>
       mealtime === 'dinner' && date >= '2026-12-25' ? null : 'Plato',

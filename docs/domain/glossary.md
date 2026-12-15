@@ -34,9 +34,10 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Fill slot | Poner plato | Choose a meal for one empty or unfilled slot, as generation would. |
 | Draft | Borrador | Menu state before confirmation. Produces no shopping needs and no announcements. |
 | Confirmed | Confirmado | Menu state after confirmation. Stays editable; every change propagates. There is no way back to draft. |
+| Confirm | Confirmar menú | Move the draft of an open week, the current or the next, to confirmed, even with unfilled slots. Changes no slot. Not undoable, and rejected on a menu already confirmed. |
 | Unfilled slot | Sin opciones | A slot generation found no meal for. |
 | Pinned | Fijado | A slot that generation must leave as it is. |
-| Generate | Generar otro menú | Choose meals for the slots of the next week's menu, by the generation rules. |
+| Generate | Generar otro menú | Choose meals for the slots of the next week's menu, by the generation rules. Only a draft can be generated; a confirmed menu is rejected. |
 | Generation rules | — | The rules that decide which meals may fill a slot. Hardcoded. |
 | Score | — | What ranks the meals allowed for a slot: the highest wins. |
 | Replace | Cambiar por otro / Elegir plato | Put a replacement in any slot of an open week's menu, whether it holds a meal, is empty or is unfilled. A pinned slot stays pinned. The label is Elegir plato when the slot has no meal. |

@@ -4,13 +4,13 @@ Groups 1, 2 and 4 each end with something usable on screen. Tests that prove a s
 
 ## 1. Confirm a menu
 
-- [ ] 1.1 `confirmed` status, `WeekMenu.confirm` and the refusal in `regenerate`; verify `WeekMenu.test.ts` (confirmed twice, slot changes keep the status)
-- [ ] 1.2 Use cases receive `ChangeOpenWeekMenu` instead of building it, no behaviour change; verify the existing planning tests pass with only their setup changed
-- [ ] 1.3 `ConfirmWeekMenu`; verify `ConfirmWeekMenu.test.ts` (first two scenarios of "Confirm a week menu"), `ReplaceMeal.test.ts` ("Meal replaced after confirming") and `GenerateWeekMenu.test.ts` ("Confirmed menu cannot be generated again")
-- [ ] 1.4 A confirmed menu saved and read again; verify `WeekMenuRepository.test.ts` against both implementations
-- [ ] 1.5 `POST …/confirm` and 409 `menu-already-confirmed`, also from `generate`; verify `weekMenus.routes.test.ts`
-- [ ] 1.6 Confirmar menú with its dialog, the Confirmado banner and no Generar once confirmed; verify `MenuSemanal.test.tsx` (notice with and without unfilled slots, current week too)
-- [ ] 1.7 Glossary: add **Confirm**, and **Generate** applies to drafts only; verify both match the specs
+- [x] 1.1 `confirmed` status, `WeekMenu.confirm` and the refusal in `regenerate`; verify `WeekMenu.test.ts` (confirmed twice, slot changes keep the status)
+- [x] 1.2 Use cases receive `ChangeOpenWeekMenu` instead of building it, no behaviour change; verify the existing planning tests pass with only their setup changed
+- [x] 1.3 `ConfirmWeekMenu`; verify `ConfirmWeekMenu.test.ts` (first two scenarios of "Confirm a week menu"), `ReplaceMeal.test.ts` ("Meal replaced after confirming") and `GenerateWeekMenu.test.ts` ("Confirmed menu cannot be generated again")
+- [x] 1.4 A confirmed menu saved and read again; verify `WeekMenuRepository.test.ts` against both implementations
+- [x] 1.5 `POST …/confirm` and 409 `menu-already-confirmed`, also from `generate`; verify `weekMenus.routes.test.ts`
+- [x] 1.6 Confirmar menú with its dialog, the Confirmado banner and no Generar once confirmed; verify `MenuSemanal.test.tsx` (notice with and without unfilled slots, current week too)
+- [x] 1.7 Glossary: add **Confirm**, and **Generate** applies to drafts only; verify both match the specs
 
 ## 2. Served history
 

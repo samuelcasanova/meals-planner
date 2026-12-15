@@ -1,12 +1,15 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import styles from './MenuSemanal.module.css';
 
-interface GenerateDialogProps {
+interface MenuActionDialogProps {
+  title: string;
+  confirmLabel: string;
+  children: ReactNode;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export function GenerateDialog({ onConfirm, onClose }: GenerateDialogProps) {
+export function MenuActionDialog({ title, confirmLabel, children, onConfirm, onClose }: MenuActionDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -17,9 +20,9 @@ export function GenerateDialog({ onConfirm, onClose }: GenerateDialogProps) {
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
       <h2 id={titleId} className={styles.dialogTitle}>
-        Generar otro menú
+        {title}
       </h2>
-      <p>Se cambian todos los platos menos los fijados y los «Comemos fuera».</p>
+      {children}
       <div className={styles.dialogActions}>
         <button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>
           Cancelar
@@ -32,7 +35,7 @@ export function GenerateDialog({ onConfirm, onClose }: GenerateDialogProps) {
             dialog.current?.close();
           }}
         >
-          Generar
+          {confirmLabel}
         </button>
       </div>
     </dialog>

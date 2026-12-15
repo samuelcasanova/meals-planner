@@ -1,10 +1,6 @@
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import type { Mealtime } from '../../shared-kernel/Mealtime.ts';
-import type { Clock } from '../domain/Clock.ts';
-import type { MealCatalog } from '../domain/MealCatalog.ts';
-import type { ServedHistory } from '../domain/ServedHistory.ts';
-import type { WeekMenuRepository } from '../domain/WeekMenuRepository.ts';
-import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
+import type { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { slotOf, type SlotInput } from './SlotInput.ts';
 import type { WeekMenuView } from './WeekMenuView.ts';
 
@@ -15,8 +11,8 @@ export interface MoveMealInput extends SlotInput {
 export class MoveMeal {
   private readonly change: ChangeOpenWeekMenu;
 
-  constructor(menus: WeekMenuRepository, catalog: MealCatalog, clock: Clock, history: ServedHistory) {
-    this.change = new ChangeOpenWeekMenu(menus, catalog, clock, history);
+  constructor(change: ChangeOpenWeekMenu) {
+    this.change = change;
   }
 
   run(input: MoveMealInput): Promise<WeekMenuView> {

@@ -56,6 +56,12 @@ export async function generateWeekMenu(week: string): Promise<WeekMenu> {
   return weekMenuSchema.parse(await response.json());
 }
 
+export async function confirmWeekMenu(week: string): Promise<WeekMenu> {
+  const response = await fetch(`/api/week-menus/${week}/confirm`, { method: 'POST' });
+  if (!response.ok) throw new Error(`POST /api/week-menus/${week}/confirm answered ${response.status}`);
+  return weekMenuSchema.parse(await response.json());
+}
+
 export const changeSlot = (week: string, slot: SlotAddress, action: SlotAction): Promise<WeekMenu> =>
   postSlot(week, slot, action);
 

@@ -66,6 +66,26 @@ describe.each<[string, () => WeekMenuRepository]>([
     expect(await repository.findByWeek(week)).toEqual(menu);
   });
 
+  it('keeps a menu confirmed', async () => {
+    const monday = SlotRef.from('2026-12-21', 'lunch');
+    const confirmed = WeekMenu.generate(week, new Map([[monday.key, MealId.generate()]]))
+      .pin(monday)
+      .confirm();
+
+    await repository.save(confirmed);
+
+    expect(await repository.findByWeek(week)).toEqual(confirmed);
+  });
+
+  it('confirms a menu saved as a draft before', async () => {
+    const draft = WeekMenu.generate(week, new Map([['2026-12-21 lunch', MealId.generate()]]));
+    await repository.save(draft);
+
+    await repository.save(draft.confirm());
+
+    expect((await repository.findByWeek(week))?.status).toBe('confirmed');
+  });
+
   it('replaces the menu of a week saved again', async () => {
     await repository.save(WeekMenu.generate(week, new Map([['2026-12-21 lunch', MealId.generate()]])));
     const again = WeekMenu.generate(week, new Map([['2026-12-22 dinner', MealId.generate()]]));

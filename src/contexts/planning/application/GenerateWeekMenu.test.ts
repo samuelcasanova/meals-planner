@@ -5,6 +5,7 @@ import { weekdayValues } from '../../shared-kernel/Weekday.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { CatalogEntry } from '../domain/MealCatalog.ts';
 import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMeal.ts';
+import { MenuAlreadyConfirmedError } from '../domain/MenuAlreadyConfirmedError.ts';
 import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
@@ -54,6 +55,16 @@ describe('GenerateWeekMenu', () => {
   it('Current week cannot be generated', async () => {
     await expect(generator([]).run({ week: '2026-12-14' })).rejects.toThrow(WeekNotNextError);
     expect(await menus.findByWeek(WeekId.from('2026-12-14'))).toBeUndefined();
+  });
+
+  it('Confirmed menu cannot be generated again', async () => {
+    const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
+    const confirmed = WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', entries[0]!.meal.id]]))
+      .confirm();
+    await menus.save(confirmed);
+
+    await expect(generator(entries).run({ week: '2026-12-21' })).rejects.toThrow(MenuAlreadyConfirmedError);
+    expect(await menus.findByWeek(WeekId.from('2026-12-21'))).toEqual(confirmed);
   });
 
   it('saves the menu with its unfilled slots', async () => {

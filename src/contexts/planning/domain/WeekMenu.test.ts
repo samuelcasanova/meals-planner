@@ -4,6 +4,7 @@ import { WeekId } from '../../shared-kernel/WeekId.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
+import { MenuAlreadyConfirmedError } from './MenuAlreadyConfirmedError.ts';
 import { MoveToSameSlotError } from './MoveToSameSlotError.ts';
 import { SlotHasMealError } from './SlotHasMealError.ts';
 import { SlotHasNoMealError } from './SlotHasNoMealError.ts';
@@ -77,7 +78,52 @@ describe('WeekMenu.from', () => {
   it('rejects an unknown status', () => {
     const slots = storedSlots(WeekMenu.generate(week, new Map()));
 
-    expect(() => WeekMenu.from({ week: week.value, status: 'confirmed', slots })).toThrow(InvalidWeekMenuError);
+    expect(() => WeekMenu.from({ week: week.value, status: 'archived', slots })).toThrow(InvalidWeekMenuError);
+  });
+
+  it('rebuilds a confirmed menu', () => {
+    const slots = storedSlots(WeekMenu.generate(week, new Map()));
+
+    expect(WeekMenu.from({ week: week.value, status: 'confirmed', slots }).status).toBe('confirmed');
+  });
+});
+
+describe('WeekMenu.confirm', () => {
+  const monday = SlotRef.from('2026-12-21', 'lunch');
+  const thursday = SlotRef.from('2026-12-24', 'dinner');
+  const lentejas = MealId.generate();
+  const draft = WeekMenu.generate(week, new Map([[monday.key, lentejas]]));
+
+  it('confirms a draft and leaves every slot as it was', () => {
+    const confirmed = draft.confirm();
+
+    expect(confirmed.status).toBe('confirmed');
+    expect(confirmed.slots).toEqual(draft.slots);
+  });
+
+  it('leaves the draft as it was', () => {
+    draft.confirm();
+
+    expect(draft.status).toBe('draft');
+  });
+
+  it('Menu confirmed twice', () => {
+    expect(() => draft.confirm().confirm()).toThrow(MenuAlreadyConfirmedError);
+  });
+
+  it('cannot be regenerated once confirmed', () => {
+    expect(() => draft.confirm().regenerate(new Map())).toThrow(MenuAlreadyConfirmedError);
+  });
+
+  it.each([
+    ['pin', (menu: WeekMenu) => menu.pin(monday)],
+    ['unpin', (menu: WeekMenu) => menu.unpin(monday)],
+    ['empty', (menu: WeekMenu) => menu.empty(monday)],
+    ['fill', (menu: WeekMenu) => menu.fill(thursday, MealId.generate())],
+    ['replace', (menu: WeekMenu) => menu.replace(monday, MealId.generate())],
+    ['move', (menu: WeekMenu) => menu.move(monday, thursday)],
+  ])('stays confirmed after a %s', (_, change) => {
+    expect(change(draft.confirm()).status).toBe('confirmed');
   });
 });
 

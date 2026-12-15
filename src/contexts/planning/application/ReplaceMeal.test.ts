@@ -15,6 +15,7 @@ import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { ReplaceMeal } from './ReplaceMeal.ts';
 import { slotViewAt } from './WeekMenuView.ts';
 
@@ -46,7 +47,7 @@ describe('ReplaceMeal', () => {
   });
 
   const replace = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
-    new ReplaceMeal(menus, new InMemoryMealCatalog(entries), clock, history);
+    new ReplaceMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history));
 
   it('Replacement that breaks a rule is accepted', async () => {
     const paella = entry('Paella', { mealtimes: ['lunch'] });
@@ -82,6 +83,23 @@ describe('ReplaceMeal', () => {
       }),
     ).rejects.toThrow(MealTwiceInWeekError);
     expect(await menus.findByWeek(nextWeek)).toEqual(menu);
+  });
+
+  it('Meal replaced after confirming', async () => {
+    const lentejas = entry('Lentejas');
+    const tortilla = entry('Tortilla');
+    await menus.save(WeekMenu.generate(nextWeek, new Map([[mondayLunch.key, lentejas.meal.id]])).confirm());
+
+    const view = await replace([lentejas, tortilla]).run({
+      week: '2026-12-21',
+      date: '2026-12-21',
+      mealtime: 'lunch',
+      mealId: tortilla.meal.id.value,
+    });
+
+    expect(slotViewAt(view.slots, mondayLunch)).toMatchObject({ meal: { name: 'Tortilla' } });
+    expect(view.status).toBe('confirmed');
+    expect((await menus.findByWeek(nextWeek))?.status).toBe('confirmed');
   });
 
   it('Inactive meal cannot be a replacement', async () => {

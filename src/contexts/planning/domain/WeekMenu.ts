@@ -8,6 +8,7 @@ import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
 import type { Assignment } from './MenuGenerator.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
 import { MoveToSameSlotError } from './MoveToSameSlotError.ts';
+import { MenuAlreadyConfirmedError } from './MenuAlreadyConfirmedError.ts';
 import { menuStatusValues, type MenuStatus } from './MenuStatus.ts';
 
 export type SlotState = { kind: 'meal'; mealId: MealId; pinned: boolean } | { kind: 'empty' } | { kind: 'unfilled' };
@@ -132,7 +133,13 @@ export class WeekMenu {
     return new Set(this.slots.flatMap(({ state }) => (state.kind === 'meal' ? [state.mealId.value] : [])));
   }
 
+  confirm(): WeekMenu {
+    this.ensureNotConfirmed();
+    return new WeekMenu(this.week, 'confirmed', this.slots);
+  }
+
   regenerate(assignment: Assignment): WeekMenu {
+    this.ensureNotConfirmed();
     const slots = this.slots.map(({ ref, state }) => ({
       ref,
       state: isRegenerated(state) ? chosenState(assignment.get(ref.key)) : state,
@@ -148,6 +155,10 @@ export class WeekMenu {
     return new Set(
       this.slots.flatMap(({ state }) => (state.kind === 'meal' && state.pinned ? [state.mealId.value] : [])),
     );
+  }
+
+  private ensureNotConfirmed(): void {
+    if (this.status === 'confirmed') throw new MenuAlreadyConfirmedError(this.week.value);
   }
 
   private slotAt(ref: SlotRef): Slot {

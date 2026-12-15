@@ -3,9 +3,11 @@ import { buildTestServer } from './buildTestServer.ts';
 
 describe('/api/week-menus', () => {
   let server: ReturnType<typeof buildTestServer>['server'];
+  let today: string;
 
   beforeEach(() => {
-    server = buildTestServer({ clock: { today: () => '2026-12-20' } }).server;
+    today = '2026-12-20';
+    server = buildTestServer({ clock: { today: () => today } }).server;
   });
 
   afterEach(() => server.close());
@@ -446,6 +448,77 @@ describe('/api/week-menus', () => {
             (slot: { date: string; mealtime: string }) => slot.date === '2026-12-25' && slot.mealtime === 'dinner',
           ).state,
       ).toBe('empty');
+    });
+  });
+
+  describe('confirming', () => {
+    const confirm = (week: string) => server.inject({ method: 'POST', url: `/api/week-menus/${week}/confirm` });
+
+    it('confirms the draft of the next week and shows it among the open weeks', async () => {
+      for (let index = 0; index < 20; index++) await addMeal(`Plato ${index}`);
+      const draft = (await generate('2026-12-21')).json();
+
+      const response = await confirm('2026-12-21');
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({ ...draft, status: 'confirmed' });
+      expect((await server.inject('/api/week-menus/open')).json().next.menu).toEqual(response.json());
+    });
+
+    it('confirms the draft of the current week', async () => {
+      await generate('2026-12-21');
+      today = '2026-12-23';
+
+      const response = await confirm('2026-12-21');
+
+      expect(response.statusCode).toBe(200);
+      expect((await server.inject('/api/week-menus/open')).json().current.menu.status).toBe('confirmed');
+    });
+
+    it('answers 409 menu-already-confirmed when confirming twice', async () => {
+      await generate('2026-12-21');
+      await confirm('2026-12-21');
+
+      const response = await confirm('2026-12-21');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('menu-already-confirmed');
+    });
+
+    it('answers 409 menu-already-confirmed when generating a confirmed menu again', async () => {
+      await generate('2026-12-21');
+      const confirmed = (await confirm('2026-12-21')).json();
+
+      const response = await generate('2026-12-21');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('menu-already-confirmed');
+      expect((await server.inject('/api/week-menus/open')).json().next.menu).toEqual(confirmed);
+    });
+
+    it('answers 404 week-menu-not-found before the first generation', async () => {
+      const response = await confirm('2026-12-21');
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('week-menu-not-found');
+    });
+
+    it('answers 409 week-not-open for a past week', async () => {
+      const response = await confirm('2026-12-07');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('week-not-open');
+    });
+
+    it('keeps accepting slot changes after confirming', async () => {
+      await addMeal('Paella');
+      await generate('2026-12-21');
+      await confirm('2026-12-21');
+
+      const response = await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/slots/2026-12-21/lunch/empty' });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({ status: 'confirmed' });
     });
   });
 });

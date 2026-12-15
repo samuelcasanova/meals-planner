@@ -9,6 +9,7 @@ import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { PinSlot } from './PinSlot.ts';
 import { UnpinSlot } from './UnpinSlot.ts';
 
@@ -39,8 +40,10 @@ describe('PinSlot and UnpinSlot', () => {
     await menus.save(WeekMenu.generate(WeekId.from('2026-12-14'), new Map()));
   });
 
-  const pinOn = (today: string) => new PinSlot(menus, catalog, { today: () => today }, new NoServedHistory());
-  const unpinOn = (today: string) => new UnpinSlot(menus, catalog, { today: () => today }, new NoServedHistory());
+  const changeOn = (today: string) =>
+    new ChangeOpenWeekMenu(menus, catalog, { today: () => today }, new NoServedHistory());
+  const pinOn = (today: string) => new PinSlot(changeOn(today));
+  const unpinOn = (today: string) => new UnpinSlot(changeOn(today));
 
   it('Pin keeps the meal', async () => {
     const view = await pinOn('2026-12-20').run({ week: '2026-12-21', ...monday });

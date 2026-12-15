@@ -6,6 +6,8 @@ import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import type { MealCatalog } from '../../contexts/planning/domain/MealCatalog.ts';
 import type { ServedHistory } from '../../contexts/planning/domain/ServedHistory.ts';
 import type { WeekMenuRepository } from '../../contexts/planning/domain/WeekMenuRepository.ts';
+import { ChangeOpenWeekMenu } from '../../contexts/planning/application/ChangeOpenWeekMenu.ts';
+import { ConfirmWeekMenu } from '../../contexts/planning/application/ConfirmWeekMenu.ts';
 import { EmptySlot } from '../../contexts/planning/application/EmptySlot.ts';
 import { FillSlot } from '../../contexts/planning/application/FillSlot.ts';
 import { ListDestinations } from '../../contexts/planning/application/ListDestinations.ts';
@@ -18,6 +20,7 @@ import { UnpinSlot } from '../../contexts/planning/application/UnpinSlot.ts';
 import { MealInactiveError } from '../../contexts/planning/domain/MealInactiveError.ts';
 import { MealNotFoundError } from '../../contexts/planning/domain/MealNotFoundError.ts';
 import { MealTwiceInWeekError } from '../../contexts/planning/domain/MealTwiceInWeekError.ts';
+import { MenuAlreadyConfirmedError } from '../../contexts/planning/domain/MenuAlreadyConfirmedError.ts';
 import { MoveToSameSlotError } from '../../contexts/planning/domain/MoveToSameSlotError.ts';
 import { NoMealFitsError } from '../../contexts/planning/domain/NoMealFitsError.ts';
 import { SlotHasMealError } from '../../contexts/planning/domain/SlotHasMealError.ts';
@@ -47,6 +50,7 @@ const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409 | 422, Wee
   [SlotNotInWeekError, 404, 'slot-not-found'],
   [WeekNotOpenError, 409, 'week-not-open'],
   [WeekNotNextError, 409, 'week-not-next'],
+  [MenuAlreadyConfirmedError, 409, 'menu-already-confirmed'],
   [SlotHasNoMealError, 409, 'slot-has-no-meal'],
   [SlotHasMealError, 409, 'slot-has-meal'],
   [MealNotFoundError, 404, 'meal-not-found'],
@@ -65,16 +69,18 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
 }> = async (server, { menus, catalog, clock, history, random }) => {
   const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock, history);
   const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, history, random);
-  const moveMeal = new MoveMeal(menus, catalog, clock, history);
+  const change = new ChangeOpenWeekMenu(menus, catalog, clock, history);
+  const confirmWeekMenu = new ConfirmWeekMenu(change);
+  const moveMeal = new MoveMeal(change);
   const listDestinations = new ListDestinations(menus, catalog, clock, history);
-  const replaceMeal = new ReplaceMeal(menus, catalog, clock, history);
+  const replaceMeal = new ReplaceMeal(change);
   const searchReplacements = new SearchReplacements(menus, catalog, clock, history);
   const suggestMeals = new SuggestMeals(menus, catalog, clock, history, random);
   const slotChanges = {
-    pin: new PinSlot(menus, catalog, clock, history),
-    unpin: new UnpinSlot(menus, catalog, clock, history),
-    empty: new EmptySlot(menus, catalog, clock, history),
-    fill: new FillSlot(menus, catalog, clock, history, random),
+    pin: new PinSlot(change),
+    unpin: new UnpinSlot(change),
+    empty: new EmptySlot(change),
+    fill: new FillSlot(change, random),
   };
 
   server.setErrorHandler((error, _request, reply) => {
@@ -98,6 +104,17 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
       },
     },
     (request) => generateWeekMenu.run(request.params),
+  );
+
+  server.post(
+    '/api/week-menus/:week/confirm',
+    {
+      schema: {
+        params: z.object({ week: z.string() }),
+        response: { 200: weekMenuSchema, 400: weekMenuErrorSchema, 404: weekMenuErrorSchema, 409: weekMenuErrorSchema },
+      },
+    },
+    (request) => confirmWeekMenu.run(request.params),
   );
 
   const slotParams = z.object({ week: z.string(), date: z.string(), mealtime: z.enum(mealtimeValues) });

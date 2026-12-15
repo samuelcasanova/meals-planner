@@ -58,6 +58,7 @@ export const weekMenuErrorSchema = z.object({
     'slot-not-found',
     'week-not-open',
     'week-not-next',
+    'menu-already-confirmed',
     'slot-has-no-meal',
     'slot-has-meal',
     'no-meal-fits',

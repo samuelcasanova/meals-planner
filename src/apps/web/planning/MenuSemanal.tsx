@@ -3,13 +3,14 @@ import { useState } from 'react';
 import type { OpenWeekMenus, WeekMenu, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { categoryLabels } from '../shared/categories.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
-import { GenerateDialog } from './GenerateDialog.tsx';
+import { MenuActionDialog } from './MenuActionDialog.tsx';
 import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotPanel } from './SlotPanel.tsx';
 import styles from './MenuSemanal.module.css';
 import { formatDayHeading, formatWeekRange, meallessSlotLabel } from './weekLabels.ts';
 import {
   changeSlot,
+  confirmWeekMenu,
   fetchOpenWeekMenus,
   generateWeekMenu,
   moveMeal,
@@ -25,6 +26,10 @@ const weekNames: Record<WhichWeek, string> = { current: 'Semana actual', next: '
 function missingMealsNotice(unfilled: number): string {
   const holes = unfilled === 1 ? '1 hueco sin opciones' : `${unfilled} huecos sin opciones`;
   return `${holes}. Añade platos o amplía dónde pueden ir.`;
+}
+
+function unfilledBeforeConfirmingNotice(unfilled: number): string {
+  return unfilled === 1 ? 'Queda 1 hueco sin opciones.' : `Quedan ${unfilled} huecos sin opciones.`;
 }
 
 function SlotRow({ slot, onOpen }: { slot: WeekMenuSlot; onOpen: () => void }) {
@@ -73,12 +78,13 @@ function Days({ menu, onOpen }: { menu: WeekMenu; onOpen: (slot: WeekMenuSlot) =
 
 export function MenuSemanal() {
   const [which, setWhich] = useState<WhichWeek>('current');
-  const [confirming, setConfirming] = useState(false);
+  const [asking, setAsking] = useState<'generate' | 'confirm'>();
   const [opened, setOpened] = useState<Pick<WeekMenuSlot, 'date' | 'mealtime'>>();
   const queryClient = useQueryClient();
   const weeks = useQuery({ queryKey: openWeekMenusQueryKey, queryFn: fetchOpenWeekMenus });
   const refresh = () => queryClient.invalidateQueries({ queryKey: openWeekMenusQueryKey });
   const generate = useMutation({ mutationFn: generateWeekMenu, onSuccess: refresh });
+  const confirm = useMutation({ mutationFn: confirmWeekMenu, onSuccess: refresh });
   const slotChange = useMutation({
     mutationFn: ({ week, slot, action }: { week: string; slot: WeekMenuSlot; action: SlotAction }) =>
       changeSlot(week, slot, action),
@@ -126,20 +132,31 @@ export function MenuSemanal() {
       {shown && (
         <>
           <p className={styles.range}>{formatWeekRange(shown.week)}</p>
-          {which === 'next' && (
+          {which === 'next' && shown.menu?.status !== 'confirmed' && (
             <button
               type="button"
               className={styles.primary}
               disabled={generate.isPending}
-              onClick={() => (shown.menu ? setConfirming(true) : generate.mutate(shown.week))}
+              onClick={() => (shown.menu ? setAsking('generate') : generate.mutate(shown.week))}
             >
               {shown.menu ? 'Generar otro menú' : 'Generar menú'}
             </button>
           )}
+          {shown.menu?.status === 'draft' && (
+            <button
+              type="button"
+              className={styles.secondary}
+              disabled={confirm.isPending}
+              onClick={() => setAsking('confirm')}
+            >
+              Confirmar menú
+            </button>
+          )}
           {generate.isError && <p role="alert">No se pudo generar el menú.</p>}
+          {confirm.isError && <p role="alert">No se pudo confirmar el menú.</p>}
           {shown.menu ? (
             <>
-              <p className={styles.draft}>Borrador.</p>
+              <p className={styles.draft}>{shown.menu.status === 'confirmed' ? 'Confirmado.' : 'Borrador.'}</p>
               {unfilled > 0 && <p className={styles.notice}>{missingMealsNotice(unfilled)}</p>}
               <Days menu={shown.menu} onOpen={setOpened} />
             </>
@@ -159,8 +176,26 @@ export function MenuSemanal() {
           onClose={() => setOpened(undefined)}
         />
       )}
-      {confirming && shown && (
-        <GenerateDialog onConfirm={() => generate.mutate(shown.week)} onClose={() => setConfirming(false)} />
+      {asking === 'generate' && shown && (
+        <MenuActionDialog
+          title="Generar otro menú"
+          confirmLabel="Generar"
+          onConfirm={() => generate.mutate(shown.week)}
+          onClose={() => setAsking(undefined)}
+        >
+          <p>Se cambian todos los platos menos los fijados y los «Comemos fuera».</p>
+        </MenuActionDialog>
+      )}
+      {asking === 'confirm' && shown && (
+        <MenuActionDialog
+          title="Confirmar menú"
+          confirmLabel="Confirmar"
+          onConfirm={() => confirm.mutate(shown.week)}
+          onClose={() => setAsking(undefined)}
+        >
+          {unfilled > 0 && <p>{unfilledBeforeConfirmingNotice(unfilled)}</p>}
+          <p>Ya no podrás generar otro menú ni volver al borrador. Los platos se pueden seguir cambiando.</p>
+        </MenuActionDialog>
       )}
     </>
   );

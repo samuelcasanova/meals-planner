@@ -5,6 +5,7 @@ import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { weekdayValues } from '../../shared-kernel/Weekday.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { CatalogEntry } from '../domain/MealCatalog.ts';
+import type { ServedHistory } from '../domain/ServedHistory.ts';
 import { NoMealFitsError } from '../domain/NoMealFitsError.ts';
 import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMeal.ts';
 import { SlotHasMealError } from '../domain/SlotHasMealError.ts';
@@ -13,6 +14,7 @@ import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
+import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { EmptySlot } from './EmptySlot.ts';
 import { FillSlot } from './FillSlot.ts';
 import { slotViewAt } from './WeekMenuView.ts';
@@ -43,14 +45,15 @@ describe('EmptySlot and FillSlot', () => {
     menus = new InMemoryWeekMenuRepository();
   });
 
+  const changeFor = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
+    new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history);
+
   it('Eating out', async () => {
     const lentejas = entry('Lentejas');
     const slot = SlotRef.from(thursday.date, thursday.mealtime);
     await menus.save(WeekMenu.generate(nextWeek, new Map([[slot.key, lentejas.meal.id]])).pin(slot));
 
-    const view = await new EmptySlot(menus, new InMemoryMealCatalog([lentejas]), clock, new NoServedHistory()).run(
-      thursday,
-    );
+    const view = await new EmptySlot(changeFor([lentejas])).run(thursday);
 
     expect(slotViewAt(view.slots, thursday)).toMatchObject({ state: 'empty', pinned: false, meal: null });
     expect(view.slots.some(({ meal }) => meal?.name === 'Lentejas')).toBe(false);
@@ -65,13 +68,7 @@ describe('EmptySlot and FillSlot', () => {
     );
     await menus.save(menu);
 
-    const view = await new FillSlot(
-      menus,
-      new InMemoryMealCatalog([lentejas, pasta]),
-      clock,
-      new NoServedHistory(),
-      Math.random,
-    ).run(thursday);
+    const view = await new FillSlot(changeFor([lentejas, pasta]), Math.random).run(thursday);
 
     expect(slotViewAt(view.slots, thursday)).toMatchObject({ state: 'meal', meal: { name: 'Pasta' } });
     expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(1);
@@ -81,13 +78,7 @@ describe('EmptySlot and FillSlot', () => {
     await menus.save(WeekMenu.generate(nextWeek, new Map()));
     const merluza = entry('Merluza', { mealtimes: ['dinner'], weekdays: ['friday'] });
 
-    const view = await new FillSlot(
-      menus,
-      new InMemoryMealCatalog([merluza]),
-      clock,
-      new NoServedHistory(),
-      Math.random,
-    ).run(fridayInput);
+    const view = await new FillSlot(changeFor([merluza]), Math.random).run(fridayInput);
 
     expect(slotViewAt(view.slots, fridayInput)).toMatchObject({ meal: { name: 'Merluza' } });
   });
@@ -101,7 +92,7 @@ describe('EmptySlot and FillSlot', () => {
     ).empty(friday);
     await menus.save(taken);
 
-    const fill = new FillSlot(menus, new InMemoryMealCatalog([merluza]), clock, new NoServedHistory(), Math.random);
+    const fill = new FillSlot(changeFor([merluza]), Math.random);
 
     await expect(fill.run(fridayInput)).rejects.toThrow(NoMealFitsError);
     expect(await menus.findByWeek(nextWeek)).toEqual(taken);
@@ -114,9 +105,7 @@ describe('EmptySlot and FillSlot', () => {
     );
 
     await expect(
-      new FillSlot(menus, new InMemoryMealCatalog([lentejas]), clock, new NoServedHistory(), Math.random).run(
-        fridayInput,
-      ),
+      new FillSlot(changeFor([lentejas]), Math.random).run(fridayInput),
     ).rejects.toThrow(SlotHasMealError);
   });
 
@@ -124,7 +113,7 @@ describe('EmptySlot and FillSlot', () => {
     const current = WeekId.from('2026-12-14');
     await menus.save(WeekMenu.generate(current, new Map()));
     const pasta = entry('Pasta');
-    const fill = new FillSlot(menus, new InMemoryMealCatalog([pasta]), clock, new NoServedHistory(), Math.random);
+    const fill = new FillSlot(changeFor([pasta]), Math.random);
 
     const view = await fill.run({ week: '2026-12-14', date: '2026-12-17', mealtime: 'dinner' });
 
@@ -133,10 +122,12 @@ describe('EmptySlot and FillSlot', () => {
     });
     await expect(
       new FillSlot(
-        menus,
-        new InMemoryMealCatalog([pasta]),
-        { today: () => '2026-12-21' },
-        new NoServedHistory(),
+        new ChangeOpenWeekMenu(
+          menus,
+          new InMemoryMealCatalog([pasta]),
+          { today: () => '2026-12-21' },
+          new NoServedHistory(),
+        ),
         Math.random,
       ).run({
         week: '2026-12-14',
@@ -150,7 +141,7 @@ describe('EmptySlot and FillSlot', () => {
     const lentejas = entry('Lentejas', { repeatGap: 2 });
     await menus.save(WeekMenu.generate(nextWeek, new Map()));
     const history = { lastServedBefore: async () => new Map([[lentejas.meal.id.value, WeekId.from('2026-12-14')]]) };
-    const fill = new FillSlot(menus, new InMemoryMealCatalog([lentejas]), clock, history, Math.random);
+    const fill = new FillSlot(changeFor([lentejas], history), Math.random);
 
     await expect(fill.run(fridayInput)).rejects.toThrow(NoMealFitsError);
   });
