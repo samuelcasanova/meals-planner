@@ -29,10 +29,13 @@ export const weekMenuErrorSchema = z.object({
     'week-not-open',
     'week-not-next',
     'slot-has-no-meal',
+    'slot-has-meal',
+    'no-meal-fits',
   ]),
   message: z.string(),
 });
 
+export type WeekMenuErrorCode = z.infer<typeof weekMenuErrorSchema>['code'];
 export type WeekMenu = z.infer<typeof weekMenuSchema>;
 export type OpenWeekMenus = z.infer<typeof openWeekMenusSchema>;
 export type WeekMenuSlot = z.infer<typeof slotSchema>;

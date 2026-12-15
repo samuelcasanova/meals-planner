@@ -5,8 +5,12 @@ import { GetOpenWeekMenus } from '../../contexts/planning/application/GetOpenWee
 import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import type { MealCatalog } from '../../contexts/planning/domain/MealCatalog.ts';
 import type { WeekMenuRepository } from '../../contexts/planning/domain/WeekMenuRepository.ts';
+import { EmptySlot } from '../../contexts/planning/application/EmptySlot.ts';
+import { FillSlot } from '../../contexts/planning/application/FillSlot.ts';
 import { PinSlot } from '../../contexts/planning/application/PinSlot.ts';
 import { UnpinSlot } from '../../contexts/planning/application/UnpinSlot.ts';
+import { NoMealFitsError } from '../../contexts/planning/domain/NoMealFitsError.ts';
+import { SlotHasMealError } from '../../contexts/planning/domain/SlotHasMealError.ts';
 import { SlotHasNoMealError } from '../../contexts/planning/domain/SlotHasNoMealError.ts';
 import { SlotNotInWeekError } from '../../contexts/planning/domain/SlotNotInWeekError.ts';
 import { WeekMenuNotFoundError } from '../../contexts/planning/domain/WeekMenuNotFoundError.ts';
@@ -19,7 +23,7 @@ import { openWeekMenusSchema, weekMenuErrorSchema, weekMenuSchema } from '../con
 
 type WeekMenuErrorCode = z.infer<typeof weekMenuErrorSchema>['code'];
 
-const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409, WeekMenuErrorCode][] = [
+const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409 | 422, WeekMenuErrorCode][] = [
   [InvalidWeekError, 400, 'invalid-week'],
   [InvalidDateError, 400, 'invalid-date'],
   [WeekMenuNotFoundError, 404, 'week-menu-not-found'],
@@ -27,6 +31,8 @@ const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409, WeekMenuE
   [WeekNotOpenError, 409, 'week-not-open'],
   [WeekNotNextError, 409, 'week-not-next'],
   [SlotHasNoMealError, 409, 'slot-has-no-meal'],
+  [SlotHasMealError, 409, 'slot-has-meal'],
+  [NoMealFitsError, 422, 'no-meal-fits'],
 ];
 
 export const weekMenuRoutes: FastifyPluginAsyncZod<{
@@ -37,7 +43,12 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
 }> = async (server, { menus, catalog, clock, random }) => {
   const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock);
   const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, random);
-  const slotChanges = { pin: new PinSlot(menus, catalog, clock), unpin: new UnpinSlot(menus, catalog, clock) };
+  const slotChanges = {
+    pin: new PinSlot(menus, catalog, clock),
+    unpin: new UnpinSlot(menus, catalog, clock),
+    empty: new EmptySlot(menus, catalog, clock),
+    fill: new FillSlot(menus, catalog, clock, random),
+  };
 
   server.setErrorHandler((error, _request, reply) => {
     const known = domainErrors.find(([type]) => error instanceof type);

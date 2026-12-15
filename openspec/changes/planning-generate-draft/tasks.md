@@ -37,11 +37,11 @@ Each group ends with something that works end to end, except group 1, which is t
 
 ## 5. Comemos fuera and Poner plato
 
-- [ ] 5.1 `WeekMenu.empty` / `fill`, pin rejected on an empty slot; verify `WeekMenu.test.ts` (emptying unpins, emptying an unfilled slot, filling a slot with a meal rejected)
-- [ ] 5.2 `EmptySlot` / `FillSlot` (one-slot generation); regeneration leaves empty slots; verify use case tests (fill obeys rules and skips meals in the week, an unfilled slot can be filled, `NoMealFitsError` leaves the slot as it was)
-- [ ] 5.3 `POST …/empty|fill` (409 `slot-has-meal`, 422 `no-meal-fits`); verify `weekMenus.routes.test.ts`
-- [ ] 5.4 Comemos fuera / Poner plato in the panel, "Comemos fuera" on the row, message when nothing fits; verify `MenuSemanal.test.tsx`
-- [ ] 5.5 Glossary: add **Fill slot** (Poner plato), **Empty slot** label becomes "Comemos fuera"; verify they match specs "Fill a slot" and "Empty a slot"
+- [x] 5.1 `WeekMenu.empty` / `fill`, pin rejected on an empty slot; verify `WeekMenu.test.ts` (emptying unpins, emptying an unfilled slot, filling a slot with a meal rejected)
+- [x] 5.2 `EmptySlot` / `FillSlot` (one-slot generation); regeneration leaves empty slots; verify use case tests (fill obeys rules and skips meals in the week, an unfilled slot can be filled, `NoMealFitsError` leaves the slot as it was)
+- [x] 5.3 `POST …/empty|fill` (409 `slot-has-meal`, 422 `no-meal-fits`); verify `weekMenus.routes.test.ts`
+- [x] 5.4 Comemos fuera / Poner plato in the panel, "Comemos fuera" on the row, message when nothing fits; verify `MenuSemanal.test.tsx`
+- [x] 5.5 Glossary: add **Fill slot** (Poner plato), **Empty slot** label becomes "Comemos fuera"; verify they match specs "Fill a slot" and "Empty a slot"
 
 ## 6. Served history: repeat gap and score
 

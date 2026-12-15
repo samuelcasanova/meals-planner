@@ -30,7 +30,8 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Week menu | Menú semanal | The plan for one week: 14 slots. At most one per week. Aggregate root. |
 | Slot | — | One mealtime on one day of a week menu. Holds a meal, is empty or is unfilled. |
 | Mealtime | Comida / Cena | `lunch` at 13:00 or `dinner` at 21:00. |
-| Empty slot | Sin plato | A slot deliberately left without a meal (eating out). Set only by a person; generation leaves it as it is. |
+| Empty slot | Comemos fuera | A slot deliberately left without a meal (eating out). Set only by a person, who can empty a slot holding a meal or an unfilled one; generation leaves it as it is. Emptying a pinned slot unpins it. |
+| Fill slot | Poner plato | Choose a meal for one empty or unfilled slot as generation would, leaving every other slot unchanged. Rejected when no meal fits (the slot stays as it was) or when the slot already holds a meal. |
 | Draft | Borrador | Menu state before confirmation. Produces no shopping needs and no announcements. |
 | Confirmed | Confirmado | Menu state after confirmation. Stays editable; every change propagates. There is no way back to draft. |
 | Unfilled slot | Sin opciones | A slot generation found no meal for. Unlike an empty slot, generation tries it again. |

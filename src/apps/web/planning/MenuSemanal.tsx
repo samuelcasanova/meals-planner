@@ -25,21 +25,19 @@ function missingMealsNotice(unfilled: number): string {
 }
 
 function SlotRow({ slot, onOpen }: { slot: WeekMenuSlot; onOpen: () => void }) {
-  if (!slot.meal) {
-    return (
-      <li className={styles.slot}>
-        <span className={styles.mealtime}>{mealtimeLabels[slot.mealtime]}</span>
-        <span className={styles.unfilled}>Sin opciones</span>
-      </li>
-    );
-  }
   return (
     <li className={styles.slot}>
       <button type="button" className={styles.slotButton} onClick={onOpen}>
         <span className={styles.mealtime}>{mealtimeLabels[slot.mealtime]}</span>
-        <span className={styles.mealName}>{slot.meal.name}</span>
-        {slot.pinned && <span className={styles.pinned}>fijado</span>}
-        <span className={styles.category}>{categoryLabels[slot.meal.category as keyof typeof categoryLabels]}</span>
+        {slot.meal ? (
+          <>
+            <span className={styles.mealName}>{slot.meal.name}</span>
+            {slot.pinned && <span className={styles.pinned}>fijado</span>}
+            <span className={styles.category}>{categoryLabels[slot.meal.category as keyof typeof categoryLabels]}</span>
+          </>
+        ) : (
+          <span className={styles.unfilled}>{slot.state === 'empty' ? 'Comemos fuera' : 'Sin opciones'}</span>
+        )}
       </button>
     </li>
   );
@@ -114,7 +112,6 @@ export function MenuSemanal() {
               {shown.menu ? 'Generar otro menú' : 'Generar menú'}
             </button>
           )}
-          {slotChange.isError && <p role="alert">No se pudo cambiar el plato.</p>}
           {generate.isError && <p role="alert">No se pudo generar el menú.</p>}
           {shown.menu ? (
             <>
@@ -130,7 +127,7 @@ export function MenuSemanal() {
       {openedSlot && (
         <SlotPanel
           slot={openedSlot}
-          onAction={(action) => slotChange.mutate({ slot: openedSlot, action })}
+          onAction={(action) => slotChange.mutateAsync({ slot: openedSlot, action })}
           onClose={() => setOpened(undefined)}
         />
       )}

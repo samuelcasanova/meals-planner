@@ -1,6 +1,7 @@
 import { MealId } from '../../shared-kernel/MealId.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
+import { SlotHasMealError } from './SlotHasMealError.ts';
 import { SlotHasNoMealError } from './SlotHasNoMealError.ts';
 import { SlotNotInWeekError } from './SlotNotInWeekError.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
@@ -82,6 +83,25 @@ export class WeekMenu {
 
   unpin(ref: SlotRef): WeekMenu {
     return this.withSlot(ref, (state) => (state.kind === 'meal' ? { ...state, pinned: false } : state));
+  }
+
+  empty(ref: SlotRef): WeekMenu {
+    return this.withSlot(ref, () => ({ kind: 'empty' }));
+  }
+
+  fill(ref: SlotRef, mealId: MealId): WeekMenu {
+    this.ensureCanFill(ref);
+    return this.withSlot(ref, () => ({ kind: 'meal', mealId, pinned: false }));
+  }
+
+  ensureCanFill(ref: SlotRef): void {
+    const slot = this.slots.find((candidate) => candidate.ref.equals(ref));
+    if (slot === undefined) throw new SlotNotInWeekError(ref.key, this.week.value);
+    if (slot.state.kind === 'meal') throw new SlotHasMealError(ref.key);
+  }
+
+  mealIds(): Set<string> {
+    return new Set(this.slots.flatMap(({ state }) => (state.kind === 'meal' ? [state.mealId.value] : [])));
   }
 
   regenerate(assignment: Assignment): WeekMenu {

@@ -4,6 +4,7 @@ import { WeekId } from '../../shared-kernel/WeekId.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
+import { SlotHasMealError } from './SlotHasMealError.ts';
 import { SlotHasNoMealError } from './SlotHasNoMealError.ts';
 import { SlotNotInWeekError } from './SlotNotInWeekError.ts';
 import { WeekMenu } from './WeekMenu.ts';
@@ -167,5 +168,49 @@ describe('WeekMenu.regenerate', () => {
     expect(menu.slotsToGenerate()).toHaveLength(13);
     expect(menu.slotsToGenerate().some((ref) => ref.equals(monday))).toBe(false);
     expect([...menu.pinnedMealIds()]).toEqual([lentejas.value]);
+  });
+});
+
+describe('WeekMenu empty and fill', () => {
+  const monday = SlotRef.from('2026-12-21', 'lunch');
+  const friday = SlotRef.from('2026-12-25', 'dinner');
+  const lentejas = MealId.generate();
+  const menu = WeekMenu.generate(week, new Map([[monday.key, lentejas]]));
+  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
+
+  it('empties a slot and frees its meal', () => {
+    const emptied = menu.empty(monday);
+
+    expect(stateAt(emptied, monday)).toEqual({ kind: 'empty' });
+    expect(emptied.mealIds().size).toBe(0);
+  });
+
+  it('unpins a pinned slot when emptying it', () => {
+    expect(stateAt(menu.pin(monday).empty(monday), monday)).toEqual({ kind: 'empty' });
+  });
+
+  it('empties an unfilled slot', () => {
+    expect(stateAt(menu.empty(friday), friday)).toEqual({ kind: 'empty' });
+  });
+
+  it('cannot pin an empty slot', () => {
+    expect(() => menu.empty(monday).pin(monday)).toThrow(SlotHasNoMealError);
+  });
+
+  it.each([
+    ['empty', menu.empty(friday)],
+    ['unfilled', menu],
+  ])('fills an %s slot with an unpinned meal', (_, source) => {
+    const tortilla = MealId.generate();
+
+    expect(stateAt(source.fill(friday, tortilla), friday)).toEqual({ kind: 'meal', mealId: tortilla, pinned: false });
+  });
+
+  it('rejects filling a slot that holds a meal', () => {
+    expect(() => menu.fill(monday, MealId.generate())).toThrow(SlotHasMealError);
+  });
+
+  it('rejects filling with a meal already in the week', () => {
+    expect(() => menu.fill(friday, lentejas)).toThrow(MealTwiceInWeekError);
   });
 });

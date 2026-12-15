@@ -1,4 +1,11 @@
-import { openWeekMenusSchema, weekMenuSchema, type OpenWeekMenus, type WeekMenu } from '../../contracts/weekMenus.ts';
+import { SlotChangeRejectedError } from './SlotChangeRejectedError.ts';
+import {
+  openWeekMenusSchema,
+  weekMenuErrorSchema,
+  weekMenuSchema,
+  type OpenWeekMenus,
+  type WeekMenu,
+} from '../../contracts/weekMenus.ts';
 
 export const openWeekMenusQueryKey = ['week-menus', 'open'];
 
@@ -14,7 +21,7 @@ export async function generateWeekMenu(week: string): Promise<WeekMenu> {
   return weekMenuSchema.parse(await response.json());
 }
 
-export type SlotAction = 'pin' | 'unpin';
+export type SlotAction = 'pin' | 'unpin' | 'empty' | 'fill';
 
 export async function changeSlot(
   week: string,
@@ -23,6 +30,9 @@ export async function changeSlot(
 ): Promise<WeekMenu> {
   const url = `/api/week-menus/${week}/slots/${slot.date}/${slot.mealtime}/${action}`;
   const response = await fetch(url, { method: 'POST' });
-  if (!response.ok) throw new Error(`POST ${url} answered ${response.status}`);
+  if (!response.ok) {
+    const error = weekMenuErrorSchema.safeParse(await response.json().catch(() => null));
+    throw new SlotChangeRejectedError(error.data?.code);
+  }
   return weekMenuSchema.parse(await response.json());
 }

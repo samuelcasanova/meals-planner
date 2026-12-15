@@ -1,0 +1,19 @@
+import type { Clock } from '../domain/Clock.ts';
+import type { MealCatalog } from '../domain/MealCatalog.ts';
+import type { WeekMenuRepository } from '../domain/WeekMenuRepository.ts';
+import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
+import { slotOf, type SlotInput } from './SlotInput.ts';
+import type { WeekMenuView } from './WeekMenuView.ts';
+
+export class EmptySlot {
+  private readonly change: ChangeOpenWeekMenu;
+
+  constructor(menus: WeekMenuRepository, catalog: MealCatalog, clock: Clock) {
+    this.change = new ChangeOpenWeekMenu(menus, catalog, clock);
+  }
+
+  run(input: SlotInput): Promise<WeekMenuView> {
+    const slot = slotOf(input);
+    return this.change.run(input.week, (menu) => menu.empty(slot));
+  }
+}

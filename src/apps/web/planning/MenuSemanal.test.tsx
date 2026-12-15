@@ -28,9 +28,13 @@ const noMenus: OpenWeekMenus = {
   next: { week: '2026-12-21', menu: null },
 };
 
-function renderMenu(open: OpenWeekMenus, generated?: WeekMenu) {
+function renderMenu(open: OpenWeekMenus, generated?: WeekMenu, rejection?: { status: number; code: string }) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
-    init?.method === 'POST' ? Response.json(generated) : Response.json(open),
+    init?.method === 'POST'
+      ? rejection
+        ? Response.json({ code: rejection.code, message: '' }, { status: rejection.status })
+        : Response.json(generated)
+      : Response.json(open),
   );
   vi.stubGlobal('fetch', fetchMock);
   render(
@@ -180,6 +184,91 @@ describe('MenuSemanal', () => {
       expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-14/slots/2026-12-21/lunch/pin', {
         method: 'POST',
       });
+    });
+  });
+
+  describe('Comemos fuera and Poner plato', () => {
+    const slotsOf = (override: (slot: WeekMenuSlot) => void) => {
+      const menu = menuOf('2026-12-21', () => 'Plato');
+      override(menu.slots[0]!);
+      return { ...noMenus, next: { week: '2026-12-21', menu } };
+    };
+    const asEmpty = (slot: WeekMenuSlot) => Object.assign(slot, { state: 'empty', meal: null });
+    const asUnfilled = (slot: WeekMenuSlot) => Object.assign(slot, { state: 'unfilled', meal: null });
+    const openFirstRow = async () => {
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+      await userEvent.click(
+        within(screen.getByRole('heading', { name: 'Lunes 21' }).closest('li')!).getAllByRole('button')[0]!,
+      );
+      return screen.getByRole('dialog');
+    };
+
+    it('says Comemos fuera on an empty row', async () => {
+      renderMenu(slotsOf(asEmpty));
+      await userEvent.click(await screen.findByRole('button', { name: 'Semana siguiente' }));
+
+      expect(screen.getByText('Comemos fuera')).toBeTruthy();
+      expect(screen.queryByText('Sin opciones')).toBeNull();
+    });
+
+    it('offers Comemos fuera but not Poner plato for a slot with a meal', async () => {
+      renderMenu(slotsOf(() => {}));
+
+      const panel = await openFirstRow();
+
+      expect(within(panel).getByRole('button', { name: 'Comemos fuera' })).toBeTruthy();
+      expect(within(panel).queryByRole('button', { name: 'Poner plato' })).toBeNull();
+    });
+
+    it('offers only Poner plato for an empty slot', async () => {
+      renderMenu(slotsOf(asEmpty));
+
+      const panel = await openFirstRow();
+
+      expect(within(panel).getByRole('button', { name: 'Poner plato' })).toBeTruthy();
+      expect(within(panel).queryByRole('button', { name: 'Comemos fuera' })).toBeNull();
+    });
+
+    it('offers both for an unfilled slot and empties it', async () => {
+      const fetchMock = renderMenu(
+        slotsOf(asUnfilled),
+        menuOf('2026-12-21', () => 'Plato'),
+      );
+
+      const panel = await openFirstRow();
+      expect(within(panel).getByRole('button', { name: 'Poner plato' })).toBeTruthy();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Comemos fuera' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/slots/2026-12-21/lunch/empty', {
+        method: 'POST',
+      });
+    });
+
+    it('fills a slot with Poner plato', async () => {
+      const fetchMock = renderMenu(
+        slotsOf(asEmpty),
+        menuOf('2026-12-21', () => 'Plato'),
+      );
+
+      const panel = await openFirstRow();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Poner plato' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/week-menus/2026-12-21/slots/2026-12-21/lunch/fill', {
+        method: 'POST',
+      });
+    });
+
+    it('says when nothing fits and keeps the panel open', async () => {
+      renderMenu(slotsOf(asEmpty), undefined, { status: 422, code: 'no-meal-fits' });
+
+      const panel = await openFirstRow();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Poner plato' }));
+
+      expect(await within(panel).findByRole('alert')).toHaveProperty(
+        'textContent',
+        'No hay ningún plato que quepa en este hueco.',
+      );
+      expect(screen.getByRole('dialog')).toBeTruthy();
     });
   });
 });

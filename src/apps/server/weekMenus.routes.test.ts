@@ -117,4 +117,56 @@ describe('/api/week-menus', () => {
       expect(response.json().code).toBe('invalid-date');
     });
   });
+
+  describe('emptying and filling', () => {
+    const change = (action: string, date: string, mealtime: string, week = '2026-12-21') =>
+      server.inject({ method: 'POST', url: `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}` });
+
+    beforeEach(async () => {
+      await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      await generate('2026-12-21');
+    });
+
+    it('empties a slot holding a meal and fills it again', async () => {
+      const emptied = await change('empty', '2026-12-27', 'lunch');
+      const filled = await change('fill', '2026-12-27', 'lunch');
+
+      expect(emptied.statusCode).toBe(200);
+      expect(emptied.json().slots.at(-2)).toMatchObject({ state: 'empty', pinned: false, meal: null });
+      expect(filled.statusCode).toBe(200);
+      expect(filled.json().slots.at(-2)).toMatchObject({ state: 'meal', meal: { name: 'Paella' } });
+    });
+
+    it('answers 409 slot-has-meal when filling a slot that holds a meal', async () => {
+      const response = await change('fill', '2026-12-27', 'lunch');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('slot-has-meal');
+    });
+
+    it('answers 422 no-meal-fits when no meal allows the slot', async () => {
+      const response = await change('fill', '2026-12-25', 'dinner');
+
+      expect(response.statusCode).toBe(422);
+      expect(response.json().code).toBe('no-meal-fits');
+      const { next } = (await server.inject('/api/week-menus/open')).json();
+      expect(
+        next.menu.slots.find(
+          (slot: { date: string; mealtime: string }) => slot.date === '2026-12-25' && slot.mealtime === 'dinner',
+        ).state,
+      ).toBe('unfilled');
+    });
+
+    it('empties an unfilled slot on purpose', async () => {
+      const response = await change('empty', '2026-12-25', 'dinner');
+
+      expect(
+        response
+          .json()
+          .slots.find(
+            (slot: { date: string; mealtime: string }) => slot.date === '2026-12-25' && slot.mealtime === 'dinner',
+          ).state,
+      ).toBe('empty');
+    });
+  });
 });
