@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from 'node:fs';
+import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { repeatedScenarios, scenariosWithoutTest } from './scenarios.ts';
 
@@ -41,7 +41,11 @@ describe('repeatedScenarios', () => {
   });
 });
 
-describe.each(['catalog', 'planning'])('the %s scenarios', (context) => {
+const contextsWithSpecs = readdirSync('docs/specs', { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+describe.each(contextsWithSpecs)('the %s scenarios', (context) => {
   const read = (pattern: string) => globSync(pattern).map((file) => readFileSync(file, 'utf8'));
   const specs = read(`docs/specs/${context}/**/spec.md`);
 
@@ -54,6 +58,6 @@ describe.each(['catalog', 'planning'])('the %s scenarios', (context) => {
   });
 
   it('each have a test with their exact name', () => {
-    expect(scenariosWithoutTest(specs, read(`src/contexts/${context}/**/*.test.ts`))).toEqual([]);
+    expect(scenariosWithoutTest(specs, read(`src/contexts/${context}/{domain,application}/**/*.test.ts`))).toEqual([]);
   });
 });

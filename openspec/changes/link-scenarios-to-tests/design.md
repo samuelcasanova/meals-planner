@@ -32,7 +32,7 @@ Several scenarios are proved by a row of an `it.each` table, not by a test of th
 - **`vitest list --json`:** exact titles, but starts Vitest a second time from inside a test.
 - **Reading the source (chosen):** same approach as `src/architecture.ts`. It also covers `it.each`, whose rows carry
   the scenario name as their label.
-- `docs/specs/<context>/**` is matched with `src/contexts/<context>/**/*.test.ts` only. A web or API test doesn't
+- `docs/specs/<context>/**` is matched with `src/contexts/<context>/{domain,application}/**/*.test.ts` only. A web or API test doesn't
   count: scenarios are domain behaviour, so the proof belongs in the domain or application layer.
 
 ### Names are unique per context
