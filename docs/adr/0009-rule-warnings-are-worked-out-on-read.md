@@ -17,6 +17,6 @@ A person may put a meal in a slot that breaks a generation rule, and the menu sh
 ## Consequences
 
 - Every use case that returns a week menu needs `ServedHistory`, which they receive as a port.
-- Reading a menu costs one catalog read and one history query. Acceptable for 14 slots and one planner.
+- Reading a menu costs a catalog read and a history query for each week shown, and a search reads the catalog a second time. Acceptable for 14 slots and one planner.
 - Editing a meal in Catalog changes the warnings of every open menu holding it, with nothing to update.
 - Row 7 (`planning-confirm`) replaces `NoServedHistory` with real data and the repeat-gap warning starts to appear, with no change here.

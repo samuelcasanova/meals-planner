@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Destination, OpenWeekMenus, Suggestion, WeekMenu, WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import type { Destination, OpenWeekMenus, Replacement, WeekMenu, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { MenuSemanal } from './MenuSemanal.tsx';
 
 const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'];
@@ -37,8 +37,8 @@ function renderMenu(
   open: OpenWeekMenus,
   generated?: WeekMenu,
   rejection?: { status: number; code: string },
-  suggestions: Suggestion[] = [],
-  replacements: Suggestion[] = [],
+  suggestions: Replacement[] = [],
+  replacements: Replacement[] = [],
   destinations: Destination[] = [],
 ) {
   const answerGet = (url: string) => {
@@ -332,7 +332,7 @@ describe('MenuSemanal', () => {
   });
 
   describe('Cambiar por otro and Elegir plato', () => {
-    const suggestion = (name: string, overrides: Partial<Suggestion> = {}): Suggestion => ({
+    const suggestion = (name: string, overrides: Partial<Replacement> = {}): Replacement => ({
       meal: { id: `id-${name}`, name, category: 'green' },
       sameCategory: true,
       weeksSinceServed: null,
@@ -438,6 +438,44 @@ describe('MenuSemanal', () => {
       expect(within(panel).queryByRole('button', { name: 'Usar Garbanzos' })).toBeNull();
     });
 
+    it('puts the focus on the picker and gives it back to the opening button with Volver', async () => {
+      renderMenu(withMenu(), undefined, undefined, [suggestion('Garbanzos')]);
+      const panel = await openFirstRow();
+
+      await userEvent.click(within(panel).getByRole('button', { name: 'Cambiar por otro' }));
+
+      expect(document.activeElement).toBe(within(panel).getByRole('heading', { name: 'Cambiar por otro' }));
+      await userEvent.click(within(panel).getByRole('button', { name: 'Volver' }));
+      expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Cambiar por otro' }));
+    });
+
+    it.each([
+      ['meal-already-in-week', 'Ese plato ya está en la semana.'],
+      ['meal-inactive', 'Ese plato está desactivado.'],
+      ['meal-not-found', 'No se pudo cambiar el hueco.'],
+    ])('says why a meal cannot be used: %s', async (code, message) => {
+      renderMenu(withMenu(), undefined, { status: 409, code }, [suggestion('Garbanzos')]);
+      const panel = await openFirstRow();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Cambiar por otro' }));
+
+      await userEvent.click(await within(panel).findByRole('button', { name: 'Usar Garbanzos' }));
+
+      expect((await within(panel).findByRole('alert')).textContent).toBe(message);
+      expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('forgets the failure when going back to the actions', async () => {
+      renderMenu(withMenu(), undefined, { status: 409, code: 'meal-inactive' }, [suggestion('Garbanzos')]);
+      const panel = await openFirstRow();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Cambiar por otro' }));
+      await userEvent.click(await within(panel).findByRole('button', { name: 'Usar Garbanzos' }));
+      await within(panel).findByRole('alert');
+
+      await userEvent.click(within(panel).getByRole('button', { name: 'Volver' }));
+
+      expect(within(panel).queryByRole('alert')).toBeNull();
+    });
+
     it('asks again for suggestions each time the panel is opened', async () => {
       const fetchMock = renderMenu(withMenu(), undefined, undefined, [suggestion('Garbanzos')]);
       const panel = await openFirstRow();
@@ -455,7 +493,10 @@ describe('MenuSemanal', () => {
 
     describe('searching', () => {
       const baseUrl = '/api/week-menus/2026-12-21/slots/2026-12-21/lunch';
-      const openPicker = async (replacements: Suggestion[], suggestions: Suggestion[] = [suggestion('Garbanzos')]) => {
+      const openPicker = async (
+        replacements: Replacement[],
+        suggestions: Replacement[] = [suggestion('Garbanzos')],
+      ) => {
         const fetchMock = renderMenu(
           withMenu(),
           menuOf('2026-12-21', () => 'Plato'),
@@ -469,14 +510,14 @@ describe('MenuSemanal', () => {
         return { fetchMock, panel };
       };
 
-      it('searches under the suggestions and shows what it finds with its warnings', async () => {
+      it('replaces the suggestions with what it finds, each with its warnings', async () => {
         const { fetchMock, panel } = await openPicker([suggestion('Paella', { warnings: ['season'] })]);
 
         await userEvent.type(within(panel).getByRole('searchbox', { name: 'Buscar plato' }), 'paella');
 
         expect(await within(panel).findByRole('button', { name: 'Usar Paella' })).toBeTruthy();
         expect(within(panel).getByText('Fuera de temporada')).toBeTruthy();
-        expect(within(panel).getByRole('button', { name: 'Usar Garbanzos' })).toBeTruthy();
+        expect(within(panel).queryByRole('button', { name: 'Usar Garbanzos' })).toBeNull();
         expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/replacements?search=paella`);
       });
 
@@ -605,7 +646,7 @@ describe('MenuSemanal', () => {
       const panel = await openFirstRow();
       await userEvent.click(within(panel).getByRole('button', { name: 'Mover a…' }));
 
-      await userEvent.click(await within(panel).findByRole('button', { name: 'Mover a Jueves 24 · Cena' }));
+      await userEvent.click(await within(panel).findByRole('button', { name: 'Aquí: jueves 24, cena' }));
 
       expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/move`, {
         method: 'POST',
@@ -613,6 +654,35 @@ describe('MenuSemanal', () => {
         body: JSON.stringify({ to: { date: '2026-12-24', mealtime: 'dinner' } }),
       });
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    });
+
+    it('puts the focus on the picker and gives it back to the opening button with Volver', async () => {
+      renderMenu(menuWith(), undefined, undefined, [], [], [destination('2026-12-24', 'dinner', 'Tortilla')]);
+      const panel = await openFirstRow();
+
+      await userEvent.click(within(panel).getByRole('button', { name: 'Mover a…' }));
+
+      expect(document.activeElement).toBe(within(panel).getByRole('heading', { name: 'Mover a…' }));
+      await userEvent.click(within(panel).getByRole('button', { name: 'Volver' }));
+      expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Mover a…' }));
+    });
+
+    it('says the move failed and keeps the panel open', async () => {
+      renderMenu(
+        menuWith(),
+        undefined,
+        { status: 409, code: 'slot-has-no-meal' },
+        [],
+        [],
+        [destination('2026-12-24', 'dinner', 'Tortilla')],
+      );
+      const panel = await openFirstRow();
+      await userEvent.click(within(panel).getByRole('button', { name: 'Mover a…' }));
+
+      await userEvent.click(await within(panel).findByRole('button', { name: 'Aquí: jueves 24, cena' }));
+
+      expect((await within(panel).findByRole('alert')).textContent).toBe('No se pudo cambiar el hueco.');
+      expect(screen.getByRole('dialog')).toBeTruthy();
     });
 
     it('goes back to the actions with Volver', async () => {

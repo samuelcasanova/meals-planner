@@ -1,14 +1,19 @@
-import type { Suggestion } from '../domain/MealSuggester.ts';
+import type { Replacement } from '../domain/MealSuggester.ts';
 import type { RuleWarning } from '../domain/RuleWarning.ts';
 
-export interface SuggestionView {
+export interface ReplacementView {
   meal: { id: string; name: string; category: string };
   sameCategory: boolean;
   weeksSinceServed: number | null;
   warnings: RuleWarning[];
 }
 
-export const toSuggestionView = ({ entry, sameCategory, weeksSinceServed, warnings }: Suggestion): SuggestionView => ({
+export const toReplacementView = ({
+  entry,
+  sameCategory,
+  weeksSinceServed,
+  warnings,
+}: Replacement): ReplacementView => ({
   meal: { id: entry.meal.id.value, name: entry.name, category: entry.category },
   sameCategory,
   weeksSinceServed,

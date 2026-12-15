@@ -7,6 +7,7 @@ import { SlotNotInWeekError } from './SlotNotInWeekError.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
 import type { Assignment } from './MenuGenerator.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
+import { MoveToSameSlotError } from './MoveToSameSlotError.ts';
 import { menuStatusValues, type MenuStatus } from './MenuStatus.ts';
 
 export type SlotState = { kind: 'meal'; mealId: MealId; pinned: boolean } | { kind: 'empty' } | { kind: 'unfilled' };
@@ -96,6 +97,7 @@ export class WeekMenu {
   }
 
   replace(ref: SlotRef, mealId: MealId): WeekMenu {
+    if (this.mealAt(ref)?.value === mealId.value) throw new MealTwiceInWeekError(mealId.value, this.week.value);
     return this.withSlot(ref, (state) => ({
       kind: 'meal',
       mealId,
@@ -107,6 +109,7 @@ export class WeekMenu {
     const source = this.slotAt(from);
     const target = this.slotAt(to);
     if (source.state.kind !== 'meal') throw new SlotHasNoMealError(from.key);
+    if (source === target) throw new MoveToSameSlotError(from.key);
 
     const slots = this.slots.map((slot) => {
       if (slot === source) return { ref: slot.ref, state: target.state };

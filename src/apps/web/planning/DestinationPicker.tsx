@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import type { Destination, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import styles from './MenuSemanal.module.css';
@@ -27,7 +28,8 @@ function DestinationRow({
   disabled: boolean;
   onMoveTo: () => void;
 }) {
-  const when = `${formatDayHeading(destination.date)} · ${mealtimeLabels[destination.mealtime]}`;
+  const day = formatDayHeading(destination.date);
+  const when = `${day} · ${mealtimeLabels[destination.mealtime]}`;
   return (
     <li className={styles.choice}>
       <span className={styles.choiceText}>
@@ -41,7 +43,7 @@ function DestinationRow({
       <button
         type="button"
         className={styles.secondary}
-        aria-label={`Mover a ${when}`}
+        aria-label={`Aquí: ${day.toLowerCase()}, ${mealtimeLabels[destination.mealtime].toLowerCase()}`}
         disabled={disabled}
         onClick={onMoveTo}
       >
@@ -52,6 +54,8 @@ function DestinationRow({
 }
 
 export function DestinationPicker({ week, slot, isChanging, onMoveTo, onBack }: DestinationPickerProps) {
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => title.current?.focus(), []);
   const destinations = useQuery({
     queryKey: destinationsQueryKey(week, slot),
     queryFn: () => fetchDestinations(week, slot),
@@ -61,7 +65,9 @@ export function DestinationPicker({ week, slot, isChanging, onMoveTo, onBack }: 
 
   return (
     <section aria-label="Mover a…">
-      <h3 className={styles.pickerTitle}>Mover a…</h3>
+      <h3 ref={title} tabIndex={-1} className={styles.pickerTitle}>
+        Mover a…
+      </h3>
       {destinations.isPending && <p>Cargando huecos…</p>}
       {destinations.isError && <p role="alert">No se pudieron cargar los huecos.</p>}
       <ul className={styles.choices}>

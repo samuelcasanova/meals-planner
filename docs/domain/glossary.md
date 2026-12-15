@@ -15,7 +15,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Season | Temporada | Months in which a meal may be generated. |
 | Repeat gap | No repetir hasta pasadas N semanas | How many weeks after being served a meal may be generated again. |
 | Announcement setting | Aviso | Optional per meal: kind (`defrost` Descongelar, `soak` Poner en remojo, `other` Otra cosa), lead time in hours before the slot, spoken text (default generated from kind, meal and day). |
-| Active / inactive | Activo | Whether a meal may be chosen for a slot, by generation or as a suggestion. |
+| Active / inactive | Activo | Whether a meal may be chosen for a slot, by generation or as a replacement. |
 | Deactivate | Desactivar | Makes a meal inactive. The meal stays in the catalog. |
 | Reactivate | Activar | Makes an inactive meal active again. |
 | Initial import | — | One-off load of a reviewed list of meals (name, category, ingredient names) into an empty catalog. |
@@ -43,6 +43,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Replacement | — | An active meal that is not already in the week's menu. It may break a generation rule, and the slot then shows a rule warning. |
 | Suggestion | — | One of up to 5 replacements offered for a slot: those that break no rule first, then those of the category of the meal in the slot, then those served longest ago (never served counts longest); ties in random order. Each shows a reason or its rule warnings. |
 | Move | Mover a… | Swap what two slots of an open week's menu hold, pins included, where one of them holds a meal. The other may hold a meal, be empty or be unfilled. |
+| Destination | — | A slot another slot's meal can be moved to, listed with the meal it holds and the rule warnings the move would cause for both meals. |
 | Rule warning | — | A generation rule (mealtime, weekday, season or repeat gap) that the meal in a slot breaks, however it got there. Follows the meal's current placement, so a later edit in Catalog can add or clear it. Shown, never blocking; an inactive meal has none. The only blocking rule is a meal twice in the same week. |
 | Served | Hace N semanas | A meal is served in a week when it is in that week's confirmed menu. Eating it is not tracked. |
 

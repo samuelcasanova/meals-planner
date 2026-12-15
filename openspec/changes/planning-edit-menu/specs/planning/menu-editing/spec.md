@@ -33,6 +33,11 @@ rule SHALL NOT prevent it. The slot SHALL stay pinned if it was pinned, and unpi
 - **WHEN** its Monday lunch is replaced with "Pizza casera"
 - **THEN** the change is rejected because the meal is already in that week's menu
 
+#### Scenario: Meal cannot replace itself
+- **GIVEN** the next week's Monday lunch holds "Lentejas"
+- **WHEN** it is replaced with "Lentejas"
+- **THEN** the change is rejected because the meal is already in that week's menu
+
 #### Scenario: Inactive meal cannot be a replacement
 - **GIVEN** "Fabada" is inactive
 - **WHEN** the next week's Monday lunch is replaced with "Fabada"
@@ -104,6 +109,11 @@ the destination was. Breaking a generation rule SHALL NOT prevent it.
 - **GIVEN** the next week's Saturday dinner is empty
 - **WHEN** it is moved to Thursday dinner
 - **THEN** the change is rejected because the slot has no meal
+
+#### Scenario: Meal cannot be moved to its own slot
+- **GIVEN** the next week's Monday lunch holds "Lentejas"
+- **WHEN** it is moved to Monday lunch
+- **THEN** the change is rejected because the destination is the slot itself
 
 ### Requirement: Rule warnings
 A slot holding a meal SHALL show one rule warning for each of these generation rules the meal breaks there: mealtime,

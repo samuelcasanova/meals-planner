@@ -2,12 +2,12 @@ import { SlotChangeRejectedError } from './SlotChangeRejectedError.ts';
 import {
   destinationsSchema,
   openWeekMenusSchema,
-  suggestionsSchema,
+  replacementsSchema,
   weekMenuErrorSchema,
   weekMenuSchema,
   type Destination,
   type OpenWeekMenus,
-  type Suggestion,
+  type Replacement,
   type WeekMenu,
 } from '../../contracts/weekMenus.ts';
 
@@ -54,11 +54,11 @@ export const suggestionsQueryKey = (week: string, slot: SlotAddress) => [
   'suggestions',
 ];
 
-export async function fetchSuggestions(week: string, slot: SlotAddress): Promise<Suggestion[]> {
+export async function fetchSuggestions(week: string, slot: SlotAddress): Promise<Replacement[]> {
   const url = slotUrl(week, slot, 'suggestions');
   const response = await fetch(url);
   if (!response.ok) throw new Error(`GET ${url} answered ${response.status}`);
-  return suggestionsSchema.parse(await response.json());
+  return replacementsSchema.parse(await response.json());
 }
 
 export const replacementsQueryKey = (week: string, slot: SlotAddress, search: string) => [
@@ -70,11 +70,11 @@ export const replacementsQueryKey = (week: string, slot: SlotAddress, search: st
   search,
 ];
 
-export async function fetchReplacements(week: string, slot: SlotAddress, search: string): Promise<Suggestion[]> {
+export async function fetchReplacements(week: string, slot: SlotAddress, search: string): Promise<Replacement[]> {
   const url = `${slotUrl(week, slot, 'replacements')}?${new URLSearchParams({ search })}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`GET ${url} answered ${response.status}`);
-  return suggestionsSchema.parse(await response.json());
+  return replacementsSchema.parse(await response.json());
 }
 
 export async function replaceMeal(week: string, slot: SlotAddress, mealId: string): Promise<WeekMenu> {

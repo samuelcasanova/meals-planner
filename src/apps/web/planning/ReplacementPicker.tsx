@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import type { Suggestion, WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import { useEffect, useRef, useState } from 'react';
+import type { Replacement, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import styles from './MenuSemanal.module.css';
 import { useDebouncedValue } from '../shared/useDebouncedValue.ts';
 import { RuleWarnings } from './RuleWarnings.tsx';
@@ -24,7 +24,7 @@ function Choice({
   disabled,
   onUse,
 }: {
-  suggestion: Suggestion;
+  suggestion: Replacement;
   slot: WeekMenuSlot;
   disabled: boolean;
   onUse: () => void;
@@ -58,7 +58,7 @@ function Choices({
   disabled,
   onUse,
 }: {
-  suggestions: Suggestion[];
+  suggestions: Replacement[];
   slot: WeekMenuSlot;
   disabled: boolean;
   onUse: (mealId: string) => void;
@@ -79,6 +79,8 @@ function Choices({
 }
 
 export function ReplacementPicker({ week, slot, title, isChanging, onUse, onBack }: ReplacementPickerProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
   const [text, setText] = useState('');
   const search = useDebouncedValue(text.trim(), searchDelayInMilliseconds);
   const suggestions = useQuery({
@@ -95,14 +97,13 @@ export function ReplacementPicker({ week, slot, title, isChanging, onUse, onBack
     staleTime: Infinity,
     gcTime: 0,
   });
+  const listed = search === '' ? suggestions : found;
 
   return (
     <section aria-label={title}>
-      <h3 className={styles.pickerTitle}>{title}</h3>
-      {suggestions.isPending && <p>Buscando platos…</p>}
-      {suggestions.isError && <p role="alert">No se pudieron cargar las sugerencias.</p>}
-      {suggestions.data?.length === 0 && <p>No hay platos que sugerir.</p>}
-      {suggestions.data && <Choices suggestions={suggestions.data} slot={slot} disabled={isChanging} onUse={onUse} />}
+      <h3 ref={heading} tabIndex={-1} className={styles.pickerTitle}>
+        {title}
+      </h3>
       <input
         type="search"
         className={styles.search}
@@ -112,11 +113,12 @@ export function ReplacementPicker({ week, slot, title, isChanging, onUse, onBack
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      {search !== '' && found.isError && <p role="alert">No se pudo buscar.</p>}
-      {search !== '' && found.data?.length === 0 && <p>Ningún plato coincide con «{search}».</p>}
-      {search !== '' && found.data && (
-        <Choices suggestions={found.data} slot={slot} disabled={isChanging} onUse={onUse} />
+      {listed.isPending && <p>Buscando platos…</p>}
+      {listed.isError && <p role="alert">No se pudieron cargar los platos.</p>}
+      {listed.data?.length === 0 && (
+        <p>{search === '' ? 'No hay platos que sugerir.' : `Ningún plato coincide con «${search}».`}</p>
       )}
+      {listed.data && <Choices suggestions={listed.data} slot={slot} disabled={isChanging} onUse={onUse} />}
       <div className={styles.dialogActions}>
         <button type="button" className={styles.secondary} onClick={onBack}>
           Volver

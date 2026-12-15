@@ -1,4 +1,4 @@
-import type { Suggestion, WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import type { Replacement, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { categoryLabels } from '../shared/categories.ts';
 
 type RuleWarning = WeekMenuSlot['warnings'][number];
@@ -49,7 +49,7 @@ export function formatRuleWarning(warning: RuleWarning, slot: Pick<WeekMenuSlot,
   }
 }
 
-export function formatSuggestionReason({ meal, sameCategory, weeksSinceServed }: Suggestion): string {
+export function formatSuggestionReason({ meal, sameCategory, weeksSinceServed }: Replacement): string {
   const colour = sameCategory ? 'Mismo color' : categoryLabels[meal.category as keyof typeof categoryLabels];
   const served =
     weeksSinceServed === null

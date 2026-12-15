@@ -32,10 +32,29 @@ export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onMove,
   const titleId = useId();
   const [failure, setFailure] = useState<string>();
   const [mode, setMode] = useState<'actions' | 'replace' | 'move'>('actions');
+  const openedFrom = useRef<'replace' | 'move' | undefined>(undefined);
+  const replaceButton = useRef<HTMLButtonElement>(null);
+  const moveButton = useRef<HTMLButtonElement>(null);
+  const openers = { replace: replaceButton, move: moveButton };
 
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+
+  useEffect(() => {
+    if (mode === 'actions' && openedFrom.current) openers[openedFrom.current].current?.focus();
+  }, [mode]);
+
+  const open = (next: 'replace' | 'move') => {
+    setFailure(undefined);
+    openedFrom.current = next;
+    setMode(next);
+  };
+
+  const goBack = () => {
+    setFailure(undefined);
+    setMode('actions');
+  };
 
   const attempt = async (change: () => Promise<unknown>) => {
     setFailure(undefined);
@@ -76,7 +95,7 @@ export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onMove,
           title={slot.state === 'meal' ? 'Cambiar por otro' : 'Elegir plato'}
           isChanging={isChanging}
           onUse={(mealId) => attempt(() => onReplace(mealId))}
-          onBack={() => setMode('actions')}
+          onBack={goBack}
         />
       )}
       {mode === 'move' && (
@@ -85,7 +104,7 @@ export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onMove,
           slot={slot}
           isChanging={isChanging}
           onMoveTo={(destination) => attempt(() => onMove(destination))}
-          onBack={() => setMode('actions')}
+          onBack={goBack}
         />
       )}
       {mode === 'actions' && (
@@ -94,11 +113,11 @@ export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onMove,
             Cerrar
           </button>
           {slot.state === 'meal' && button(slot.pinned ? 'unpin' : 'pin', slot.pinned ? 'Quitar fijado' : 'Fijar')}
-          <button type="button" className={styles.secondary} onClick={() => setMode('replace')}>
+          <button ref={replaceButton} type="button" className={styles.secondary} onClick={() => open('replace')}>
             {slot.state === 'meal' ? 'Cambiar por otro' : 'Elegir plato'}
           </button>
           {slot.state === 'meal' && (
-            <button type="button" className={styles.secondary} onClick={() => setMode('move')}>
+            <button ref={moveButton} type="button" className={styles.secondary} onClick={() => open('move')}>
               Mover a…
             </button>
           )}

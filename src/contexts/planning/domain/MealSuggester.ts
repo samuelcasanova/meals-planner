@@ -3,7 +3,7 @@ import type { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { CatalogEntry } from './MealCatalog.ts';
 import type { RuleWarning } from './RuleWarning.ts';
 
-export interface Suggestion {
+export interface Replacement {
   entry: CatalogEntry;
   sameCategory: boolean;
   weeksSinceServed: number | null;
@@ -13,13 +13,13 @@ export interface Suggestion {
 const suggestionCount = 5;
 
 export class MealSuggester {
-  replacements(
+  findReplacements(
     entries: readonly CatalogEntry[],
     slot: SlotRef,
     slotCategory: string | undefined,
     taken: ReadonlySet<string>,
     served: ReadonlyMap<string, WeekId>,
-  ): Suggestion[] {
+  ): Replacement[] {
     return entries
       .filter(({ meal }) => meal.active && !taken.has(meal.id.value))
       .map((entry) => {
@@ -40,8 +40,8 @@ export class MealSuggester {
     taken: ReadonlySet<string>,
     served: ReadonlyMap<string, WeekId>,
     random: () => number,
-  ): Suggestion[] {
-    return this.replacements(entries, slot, slotCategory, taken, served)
+  ): Replacement[] {
+    return this.findReplacements(entries, slot, slotCategory, taken, served)
       .map((suggestion) => ({ suggestion, tiebreaker: random() }))
       .sort((a, b) => compare(a.suggestion, b.suggestion) || a.tiebreaker - b.tiebreaker)
       .slice(0, suggestionCount)
@@ -49,7 +49,7 @@ export class MealSuggester {
   }
 }
 
-function compare(a: Suggestion, b: Suggestion): number {
+function compare(a: Replacement, b: Replacement): number {
   return (
     Number(a.warnings.length > 0) - Number(b.warnings.length > 0) ||
     Number(b.sameCategory) - Number(a.sameCategory) ||
@@ -59,4 +59,4 @@ function compare(a: Suggestion, b: Suggestion): number {
 
 const neverServedWeeks = Number.MAX_SAFE_INTEGER;
 
-const weeksAgo = ({ weeksSinceServed }: Suggestion): number => weeksSinceServed ?? neverServedWeeks;
+const weeksAgo = ({ weeksSinceServed }: Replacement): number => weeksSinceServed ?? neverServedWeeks;

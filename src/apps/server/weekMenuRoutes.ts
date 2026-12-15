@@ -18,6 +18,7 @@ import { UnpinSlot } from '../../contexts/planning/application/UnpinSlot.ts';
 import { MealInactiveError } from '../../contexts/planning/domain/MealInactiveError.ts';
 import { MealNotFoundError } from '../../contexts/planning/domain/MealNotFoundError.ts';
 import { MealTwiceInWeekError } from '../../contexts/planning/domain/MealTwiceInWeekError.ts';
+import { MoveToSameSlotError } from '../../contexts/planning/domain/MoveToSameSlotError.ts';
 import { NoMealFitsError } from '../../contexts/planning/domain/NoMealFitsError.ts';
 import { SlotHasMealError } from '../../contexts/planning/domain/SlotHasMealError.ts';
 import { SlotHasNoMealError } from '../../contexts/planning/domain/SlotHasNoMealError.ts';
@@ -33,7 +34,7 @@ import {
   moveMealSchema,
   openWeekMenusSchema,
   replaceMealSchema,
-  suggestionsSchema,
+  replacementsSchema,
   weekMenuErrorSchema,
   weekMenuSchema,
   type WeekMenuErrorCode,
@@ -51,6 +52,7 @@ const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409 | 422, Wee
   [MealNotFoundError, 404, 'meal-not-found'],
   [MealTwiceInWeekError, 409, 'meal-already-in-week'],
   [MealInactiveError, 409, 'meal-inactive'],
+  [MoveToSameSlotError, 409, 'move-to-same-slot'],
   [NoMealFitsError, 422, 'no-meal-fits'],
 ];
 
@@ -108,7 +110,7 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
 
   server.get(
     '/api/week-menus/:week/slots/:date/:mealtime/suggestions',
-    { schema: { params: slotParams, response: { 200: suggestionsSchema, ...slotErrors } } },
+    { schema: { params: slotParams, response: { 200: replacementsSchema, ...slotErrors } } },
     (request) => suggestMeals.run(request.params),
   );
 
@@ -118,7 +120,7 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
       schema: {
         params: slotParams,
         querystring: z.object({ search: z.string().default('') }),
-        response: { 200: suggestionsSchema, ...slotErrors },
+        response: { 200: replacementsSchema, ...slotErrors },
       },
     },
     (request) => searchReplacements.run({ ...request.params, ...request.query }),

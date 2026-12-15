@@ -4,6 +4,7 @@ import { WeekId } from '../../shared-kernel/WeekId.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
+import { MoveToSameSlotError } from './MoveToSameSlotError.ts';
 import { SlotHasMealError } from './SlotHasMealError.ts';
 import { SlotHasNoMealError } from './SlotHasNoMealError.ts';
 import { SlotNotInWeekError } from './SlotNotInWeekError.ts';
@@ -265,8 +266,8 @@ describe('WeekMenu.replace', () => {
     expect(() => menu.replace(monday, pizza)).toThrow(MealTwiceInWeekError);
   });
 
-  it('accepts the meal the slot already holds', () => {
-    expect(stateAt(menu.replace(monday, lentejas), monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
+  it('Meal cannot replace itself', () => {
+    expect(() => menu.replace(monday, lentejas)).toThrow(MealTwiceInWeekError);
   });
 
   it('cannot replace a slot of another week', () => {
@@ -343,8 +344,8 @@ describe('WeekMenu.move', () => {
     expect(moved.mealIds()).toEqual(new Set([lentejas.value, tortilla.value]));
   });
 
-  it('leaves the menu as it is when a meal is moved to its own slot', () => {
-    expect(stateAt(menu.move(mondayLunch, mondayLunch), mondayLunch)).toEqual(stateAt(menu, mondayLunch));
+  it('Meal cannot be moved to its own slot', () => {
+    expect(() => menu.move(mondayLunch, mondayLunch)).toThrow(MoveToSameSlotError);
   });
 
   it('cannot move to or from a slot of another week', () => {

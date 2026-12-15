@@ -127,6 +127,17 @@ describe('/api/week-menus', () => {
       expect(response.json().code).toBe('meal-already-in-week');
     });
 
+    it('answers 409 meal-already-in-week for the meal the slot already holds', async () => {
+      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      const menu = (await generate('2026-12-21')).json();
+      const paella = slotOf(menu, '2026-12-27', 'lunch') as unknown as { meal: { id: string } };
+
+      const response = await replace(paella.meal.id, '2026-12-27', 'lunch');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('meal-already-in-week');
+    });
+
     it('answers 409 meal-inactive for a deactivated meal', async () => {
       const fabada = await mealNamed('Fabada');
       await server.inject({ method: 'POST', url: `/api/meals/${fabada.id}/deactivate` });
@@ -269,6 +280,13 @@ describe('/api/week-menus', () => {
 
       expect(response.statusCode).toBe(409);
       expect(response.json().code).toBe('slot-has-no-meal');
+    });
+
+    it('answers 409 move-to-same-slot when the destination is the slot itself', async () => {
+      const response = await move({ date: '2026-12-27', mealtime: 'lunch' });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('move-to-same-slot');
     });
 
     it('answers 404 slot-not-found for a destination outside the week', async () => {
