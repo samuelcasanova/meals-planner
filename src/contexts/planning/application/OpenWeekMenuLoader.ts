@@ -1,3 +1,4 @@
+import type { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { Clock } from '../domain/Clock.ts';
 import type { CatalogEntry, MealCatalog } from '../domain/MealCatalog.ts';
@@ -12,6 +13,11 @@ export interface LoadedWeekMenu {
   menu: WeekMenu;
   entries: CatalogEntry[];
   served: ReadonlyMap<string, WeekId>;
+}
+
+export function categoryAt({ menu, entries }: LoadedWeekMenu, slot: SlotRef): string | undefined {
+  const mealId = menu.mealAt(slot);
+  return entries.find(({ meal }) => meal.id.value === mealId?.value)?.category;
 }
 
 export class OpenWeekMenuLoader {

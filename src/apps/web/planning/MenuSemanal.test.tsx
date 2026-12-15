@@ -38,13 +38,14 @@ function renderMenu(
   generated?: WeekMenu,
   rejection?: { status: number; code: string },
   suggestions: Suggestion[] = [],
+  replacements: Suggestion[] = [],
 ) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
     init?.method === 'POST'
       ? rejection
         ? Response.json({ code: rejection.code, message: '' }, { status: rejection.status })
         : Response.json(generated)
-      : Response.json(url.endsWith('/suggestions') ? suggestions : open),
+      : Response.json(url.endsWith('/suggestions') ? suggestions : url.includes('/replacements') ? replacements : open),
   );
   vi.stubGlobal('fetch', fetchMock);
   render(
@@ -443,6 +444,66 @@ describe('MenuSemanal', () => {
       await within(reopened).findByRole('button', { name: 'Usar Garbanzos' });
 
       expect(fetchMock.mock.calls.filter(([url]) => url === suggestionsUrl)).toHaveLength(2);
+    });
+
+    describe('searching', () => {
+      const baseUrl = '/api/week-menus/2026-12-21/slots/2026-12-21/lunch';
+      const openPicker = async (replacements: Suggestion[], suggestions: Suggestion[] = [suggestion('Garbanzos')]) => {
+        const fetchMock = renderMenu(
+          withMenu(),
+          menuOf('2026-12-21', () => 'Plato'),
+          undefined,
+          suggestions,
+          replacements,
+        );
+        const panel = await openFirstRow();
+        await userEvent.click(within(panel).getByRole('button', { name: 'Cambiar por otro' }));
+        await within(panel).findByRole('button', { name: 'Usar Garbanzos' });
+        return { fetchMock, panel };
+      };
+
+      it('searches under the suggestions and shows what it finds with its warnings', async () => {
+        const { fetchMock, panel } = await openPicker([suggestion('Paella', { warnings: ['season'] })]);
+
+        await userEvent.type(within(panel).getByRole('searchbox', { name: 'Buscar plato' }), 'paella');
+
+        expect(await within(panel).findByRole('button', { name: 'Usar Paella' })).toBeTruthy();
+        expect(within(panel).getByText('Fuera de temporada')).toBeTruthy();
+        expect(within(panel).getByRole('button', { name: 'Usar Garbanzos' })).toBeTruthy();
+        expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/replacements?search=paella`);
+      });
+
+      it('replaces the meal with one found by the search', async () => {
+        const { fetchMock, panel } = await openPicker([suggestion('Paella')]);
+        await userEvent.type(within(panel).getByRole('searchbox', { name: 'Buscar plato' }), 'paella');
+
+        await userEvent.click(await within(panel).findByRole('button', { name: 'Usar Paella' }));
+
+        expect(fetchMock).toHaveBeenCalledWith(`${baseUrl}/replace`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ mealId: 'id-Paella' }),
+        });
+      });
+
+      it('says when no meal matches the search', async () => {
+        const { panel } = await openPicker([]);
+
+        await userEvent.type(within(panel).getByRole('searchbox', { name: 'Buscar plato' }), 'zzz');
+
+        expect(await within(panel).findByText('Ningún plato coincide con «zzz».')).toBeTruthy();
+      });
+
+      it('does not search while the box is empty', async () => {
+        const { fetchMock, panel } = await openPicker([suggestion('Paella')]);
+        const box = within(panel).getByRole('searchbox', { name: 'Buscar plato' });
+
+        await userEvent.type(box, 'p');
+        await userEvent.clear(box);
+
+        await waitFor(() => expect(within(panel).queryByRole('button', { name: 'Usar Paella' })).toBeNull());
+        expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/replacements?search=p'))).toHaveLength(0);
+      });
     });
   });
 });

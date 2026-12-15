@@ -10,6 +10,7 @@ import { SlotNotInWeekError } from '../domain/SlotNotInWeekError.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
+import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { SuggestMeals } from './SuggestMeals.ts';
@@ -41,7 +42,7 @@ describe('SuggestMeals', () => {
   });
 
   const suggest = (entries: CatalogEntry[]) =>
-    new SuggestMeals(menus, { all: async () => entries }, clock, new NoServedHistory(), firstInOrder);
+    new SuggestMeals(menus, new InMemoryMealCatalog(entries), clock, new NoServedHistory(), firstInOrder);
 
   it('suggests meals not in the week, the category of the slot first', async () => {
     const lentejas = entry('Lentejas', 'green');

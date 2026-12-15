@@ -46,4 +46,21 @@ describe('CatalogMealCatalog', () => {
     expect(entry!.meal.active).toBe(false);
     expect(entry!.meal.fits(SlotRef.from('2026-12-21', 'lunch'), undefined)).toBe(false);
   });
+
+  it('searches by name ignoring accents, in alphabetical order', async () => {
+    const { add, catalog } = setup();
+    for (const name of ['Tortilla', 'Judías', 'Garbanzos con judías']) await add.run({ name, category: 'green' });
+
+    const found = await catalog.search('JUDIAS');
+
+    expect(found.map(({ name }) => name)).toEqual(['Garbanzos con judías', 'Judías']);
+    expect(found[0]!.meal.active).toBe(true);
+  });
+
+  it('finds nothing when no meal matches', async () => {
+    const { add, catalog } = setup();
+    await add.run({ name: 'Tortilla', category: 'green' });
+
+    expect(await catalog.search('paella')).toEqual([]);
+  });
 });

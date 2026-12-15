@@ -5,6 +5,7 @@ import type { CatalogEntry } from '../domain/MealCatalog.ts';
 import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMeal.ts';
 import type { ServedHistory } from '../domain/ServedHistory.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
+import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { GetOpenWeekMenus } from './GetOpenWeekMenus.ts';
@@ -16,7 +17,7 @@ describe('GetOpenWeekMenus', () => {
   it('gives the current and next week, with no menu where none was generated', async () => {
     const result = await new GetOpenWeekMenus(
       new InMemoryWeekMenuRepository(),
-      { all: async () => [] },
+      new InMemoryMealCatalog([]),
       sunday,
       new NoServedHistory(),
     ).run();
@@ -47,7 +48,7 @@ describe('GetOpenWeekMenus', () => {
     const menus = new InMemoryWeekMenuRepository();
     await menus.save(WeekMenu.generate(nextWeek, new Map([['2026-12-21 lunch', entry.meal.id]])));
 
-    const { next } = await new GetOpenWeekMenus(menus, { all: async () => [entry] }, sunday, history).run();
+    const { next } = await new GetOpenWeekMenus(menus, new InMemoryMealCatalog([entry]), sunday, history).run();
 
     return next.menu!.slots[0];
   };
@@ -77,8 +78,14 @@ describe('GetOpenWeekMenus', () => {
     const menus = new InMemoryWeekMenuRepository();
     await menus.save(WeekMenu.generate(nextWeek, new Map([['2026-12-21 lunch', lentejas.id]])));
     const show = async (details: PlannableMealDetails) =>
-      (await new GetOpenWeekMenus(menus, { all: async () => [entryOf(details)] }, sunday, new NoServedHistory()).run())
-        .next.menu!.slots[0];
+      (
+        await new GetOpenWeekMenus(
+          menus,
+          new InMemoryMealCatalog([entryOf(details)]),
+          sunday,
+          new NoServedHistory(),
+        ).run()
+      ).next.menu!.slots[0];
 
     expect(await show(lentejas)).toMatchObject({ warnings: [] });
     expect(await show({ ...lentejas, active: false, weekdays: ['tuesday'] })).toMatchObject({ warnings: [] });
@@ -89,8 +96,14 @@ describe('GetOpenWeekMenus', () => {
     const menus = new InMemoryWeekMenuRepository();
     await menus.save(WeekMenu.generate(nextWeek, new Map([['2026-12-21 lunch', paella.id]])));
     const show = async (details: PlannableMealDetails) =>
-      (await new GetOpenWeekMenus(menus, { all: async () => [entryOf(details)] }, sunday, new NoServedHistory()).run())
-        .next.menu!.slots[0];
+      (
+        await new GetOpenWeekMenus(
+          menus,
+          new InMemoryMealCatalog([entryOf(details)]),
+          sunday,
+          new NoServedHistory(),
+        ).run()
+      ).next.menu!.slots[0];
 
     expect(await show(paella)).toMatchObject({ warnings: ['mealtime'] });
     expect(await show({ ...paella, mealtimes: ['lunch', 'dinner'] })).toMatchObject({ warnings: [] });
@@ -110,7 +123,12 @@ describe('GetOpenWeekMenus', () => {
     const menus = new InMemoryWeekMenuRepository();
     await menus.save(WeekMenu.generate(nextWeek, new Map()));
 
-    const { next } = await new GetOpenWeekMenus(menus, { all: async () => [] }, sunday, new NoServedHistory()).run();
+    const { next } = await new GetOpenWeekMenus(
+      menus,
+      new InMemoryMealCatalog([]),
+      sunday,
+      new NoServedHistory(),
+    ).run();
 
     expect(next.menu!.slots.every(({ warnings }) => warnings.length === 0)).toBe(true);
   });

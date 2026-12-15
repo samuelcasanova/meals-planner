@@ -9,6 +9,7 @@ import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { GenerateWeekMenu } from './GenerateWeekMenu.ts';
 
@@ -26,7 +27,7 @@ const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): Cat
   }),
 });
 
-const catalogOf = (entries: CatalogEntry[]): MealCatalog => ({ all: async () => entries });
+const catalogOf = (entries: CatalogEntry[]): MealCatalog => new InMemoryMealCatalog(entries);
 const sunday = { today: () => '2026-12-20' };
 
 describe('GenerateWeekMenu', () => {

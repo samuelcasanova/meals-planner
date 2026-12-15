@@ -59,6 +59,22 @@ export async function fetchSuggestions(week: string, slot: SlotAddress): Promise
   return suggestionsSchema.parse(await response.json());
 }
 
+export const replacementsQueryKey = (week: string, slot: SlotAddress, search: string) => [
+  'week-menus',
+  week,
+  slot.date,
+  slot.mealtime,
+  'replacements',
+  search,
+];
+
+export async function fetchReplacements(week: string, slot: SlotAddress, search: string): Promise<Suggestion[]> {
+  const url = `${slotUrl(week, slot, 'replacements')}?${new URLSearchParams({ search })}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`GET ${url} answered ${response.status}`);
+  return suggestionsSchema.parse(await response.json());
+}
+
 export async function replaceMeal(week: string, slot: SlotAddress, mealId: string): Promise<WeekMenu> {
   const response = await fetch(slotUrl(week, slot, 'replace'), {
     method: 'POST',

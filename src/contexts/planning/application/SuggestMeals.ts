@@ -3,7 +3,7 @@ import type { MealCatalog } from '../domain/MealCatalog.ts';
 import { MealSuggester } from '../domain/MealSuggester.ts';
 import type { ServedHistory } from '../domain/ServedHistory.ts';
 import type { WeekMenuRepository } from '../domain/WeekMenuRepository.ts';
-import { OpenWeekMenuLoader } from './OpenWeekMenuLoader.ts';
+import { categoryAt, OpenWeekMenuLoader } from './OpenWeekMenuLoader.ts';
 import { slotOf, type SlotInput } from './SlotInput.ts';
 import { toSuggestionView, type SuggestionView } from './SuggestionView.ts';
 
@@ -24,12 +24,11 @@ export class SuggestMeals {
 
   async run(input: SlotInput): Promise<SuggestionView[]> {
     const slot = slotOf(input);
-    const { menu, entries, served } = await this.loader.load(input.week);
-    const current = menu.mealAt(slot);
-    const slotCategory = entries.find(({ meal }) => meal.id.value === current?.value)?.category;
+    const loaded = await this.loader.load(input.week);
+    const { menu, entries, served } = loaded;
 
     return new MealSuggester()
-      .suggest(entries, slot, slotCategory, menu.mealIds(), served, this.random)
+      .suggest(entries, slot, categoryAt(loaded, slot), menu.mealIds(), served, this.random)
       .map(toSuggestionView);
   }
 }

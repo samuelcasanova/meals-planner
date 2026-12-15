@@ -10,6 +10,7 @@ import { EmptySlot } from '../../contexts/planning/application/EmptySlot.ts';
 import { FillSlot } from '../../contexts/planning/application/FillSlot.ts';
 import { PinSlot } from '../../contexts/planning/application/PinSlot.ts';
 import { ReplaceMeal } from '../../contexts/planning/application/ReplaceMeal.ts';
+import { SearchReplacements } from '../../contexts/planning/application/SearchReplacements.ts';
 import { SuggestMeals } from '../../contexts/planning/application/SuggestMeals.ts';
 import { UnpinSlot } from '../../contexts/planning/application/UnpinSlot.ts';
 import { MealInactiveError } from '../../contexts/planning/domain/MealInactiveError.ts';
@@ -59,6 +60,7 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
   const getOpenWeekMenus = new GetOpenWeekMenus(menus, catalog, clock, history);
   const generateWeekMenu = new GenerateWeekMenu(menus, catalog, clock, history, random);
   const replaceMeal = new ReplaceMeal(menus, catalog, clock, history);
+  const searchReplacements = new SearchReplacements(menus, catalog, clock, history);
   const suggestMeals = new SuggestMeals(menus, catalog, clock, history, random);
   const slotChanges = {
     pin: new PinSlot(menus, catalog, clock, history),
@@ -102,6 +104,18 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
     '/api/week-menus/:week/slots/:date/:mealtime/suggestions',
     { schema: { params: slotParams, response: { 200: suggestionsSchema, ...slotErrors } } },
     (request) => suggestMeals.run(request.params),
+  );
+
+  server.get(
+    '/api/week-menus/:week/slots/:date/:mealtime/replacements',
+    {
+      schema: {
+        params: slotParams,
+        querystring: z.object({ search: z.string().default('') }),
+        response: { 200: suggestionsSchema, ...slotErrors },
+      },
+    },
+    (request) => searchReplacements.run({ ...request.params, ...request.query }),
   );
 
   server.post(

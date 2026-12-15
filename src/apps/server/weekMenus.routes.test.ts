@@ -170,6 +170,52 @@ describe('/api/week-menus', () => {
       ]);
     });
 
+    it('searches the replacements by name, each with its warnings', async () => {
+      await generate('2026-12-21');
+      const paella = await mealNamed('Paella', {
+        mealtimes: ['lunch'],
+        weekdays: ['sunday'],
+        season: [],
+        repeatGap: 2,
+      });
+      await mealNamed('Tortilla');
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `${slotUrl('replacements', '2026-12-21', 'dinner')}?search=PAELLA`,
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual([
+        {
+          meal: { id: paella.id, name: 'Paella', category: 'green' },
+          sameCategory: false,
+          weeksSinceServed: null,
+          warnings: ['mealtime', 'weekday'],
+        },
+      ]);
+    });
+
+    it('lists every replacement alphabetically when the search is left out', async () => {
+      await generate('2026-12-21');
+      await mealNamed('Tortilla');
+      await mealNamed('Judías');
+
+      const response = await server.inject({ method: 'GET', url: slotUrl('replacements') });
+
+      expect(response.json().map((found: { meal: { name: string } }) => found.meal.name)).toEqual([
+        'Judías',
+        'Tortilla',
+      ]);
+    });
+
+    it('answers 404 week-menu-not-found when searching in a week without a menu', async () => {
+      const response = await server.inject({ method: 'GET', url: `${slotUrl('replacements')}?search=a` });
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('week-menu-not-found');
+    });
+
     it('answers 404 slot-not-found when suggesting for a date outside the week', async () => {
       await generate('2026-12-21');
 

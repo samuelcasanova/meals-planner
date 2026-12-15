@@ -22,9 +22,9 @@ Each group ends with something usable on the Menú semanal screen. Tests that pr
 
 ## 3. Search replacements
 
-- [ ] 3.1 `MealCatalog.search` in `CatalogMealCatalog`; verify `CatalogMealCatalog.test.ts` (ignores accents, alphabetical)
-- [ ] 3.2 `SearchReplacements` and `GET …/replacements?search=`; verify `SearchReplacements.test.ts` and `weekMenus.routes.test.ts`
-- [ ] 3.3 Search box under the suggestions, debounced like Platos, with a message when nothing is found; verify `MenuSemanal.test.tsx`
+- [x] 3.1 `MealCatalog.search` in `CatalogMealCatalog`; verify `CatalogMealCatalog.test.ts` (ignores accents, alphabetical)
+- [x] 3.2 `SearchReplacements` and `GET …/replacements?search=`; verify `SearchReplacements.test.ts` and `weekMenus.routes.test.ts`
+- [x] 3.3 Search box under the suggestions, debounced like Platos, with a message when nothing is found; verify `MenuSemanal.test.tsx`
 
 ## 4. Move a meal
 

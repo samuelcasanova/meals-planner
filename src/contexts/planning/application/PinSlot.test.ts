@@ -6,28 +6,27 @@ import { SlotHasNoMealError } from '../domain/SlotHasNoMealError.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
+import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { PinSlot } from './PinSlot.ts';
 import { UnpinSlot } from './UnpinSlot.ts';
 
 const lentejas = MealId.generate();
-const catalog = {
-  all: async () => [
-    {
-      name: 'Lentejas',
-      category: 'green',
-      meal: PlannableMeal.from({
-        id: lentejas,
-        active: true,
-        mealtimes: [],
-        weekdays: [],
-        season: [],
-        repeatGap: 2,
-      }),
-    },
-  ],
-};
+const catalog = new InMemoryMealCatalog([
+  {
+    name: 'Lentejas',
+    category: 'green',
+    meal: PlannableMeal.from({
+      id: lentejas,
+      active: true,
+      mealtimes: [],
+      weekdays: [],
+      season: [],
+      repeatGap: 2,
+    }),
+  },
+]);
 
 describe('PinSlot and UnpinSlot', () => {
   let menus: InMemoryWeekMenuRepository;

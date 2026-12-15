@@ -8,4 +8,5 @@ export interface CatalogEntry {
 
 export interface MealCatalog {
   all(): Promise<CatalogEntry[]>;
+  search(text: string): Promise<CatalogEntry[]>;
 }

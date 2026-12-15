@@ -13,6 +13,26 @@ export interface Suggestion {
 const suggestionCount = 5;
 
 export class MealSuggester {
+  replacements(
+    entries: readonly CatalogEntry[],
+    slot: SlotRef,
+    slotCategory: string | undefined,
+    taken: ReadonlySet<string>,
+    served: ReadonlyMap<string, WeekId>,
+  ): Suggestion[] {
+    return entries
+      .filter(({ meal }) => meal.active && !taken.has(meal.id.value))
+      .map((entry) => {
+        const lastServed = served.get(entry.meal.id.value);
+        return {
+          entry,
+          sameCategory: slotCategory !== undefined && entry.category === slotCategory,
+          weeksSinceServed: lastServed === undefined ? null : slot.week.weeksFrom(lastServed),
+          warnings: entry.meal.findWarnings(slot, lastServed),
+        };
+      });
+  }
+
   suggest(
     entries: readonly CatalogEntry[],
     slot: SlotRef,
@@ -21,18 +41,8 @@ export class MealSuggester {
     served: ReadonlyMap<string, WeekId>,
     random: () => number,
   ): Suggestion[] {
-    return entries
-      .filter(({ meal }) => meal.active && !taken.has(meal.id.value))
-      .map((entry) => {
-        const lastServed = served.get(entry.meal.id.value);
-        const suggestion: Suggestion = {
-          entry,
-          sameCategory: slotCategory !== undefined && entry.category === slotCategory,
-          weeksSinceServed: lastServed === undefined ? null : slot.week.weeksFrom(lastServed),
-          warnings: entry.meal.findWarnings(slot, lastServed),
-        };
-        return { suggestion, tiebreaker: random() };
-      })
+    return this.replacements(entries, slot, slotCategory, taken, served)
+      .map((suggestion) => ({ suggestion, tiebreaker: random() }))
       .sort((a, b) => compare(a.suggestion, b.suggestion) || a.tiebreaker - b.tiebreaker)
       .slice(0, suggestionCount)
       .map(({ suggestion }) => suggestion);

@@ -12,6 +12,7 @@ import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMea
 import type { ServedHistory } from '../domain/ServedHistory.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
+import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { ReplaceMeal } from './ReplaceMeal.ts';
@@ -44,7 +45,7 @@ describe('ReplaceMeal', () => {
   });
 
   const replace = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
-    new ReplaceMeal(menus, { all: async () => entries }, clock, history);
+    new ReplaceMeal(menus, new InMemoryMealCatalog(entries), clock, history);
   const slotAt = (view: { slots: { date: string; mealtime: string }[] }, input: { date: string; mealtime: string }) =>
     view.slots.find((slot) => slot.date === input.date && slot.mealtime === input.mealtime);
 
