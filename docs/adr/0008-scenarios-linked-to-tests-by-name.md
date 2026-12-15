@@ -5,7 +5,7 @@
 
 ## Context
 
-Scenarios and tests matched only by similar wording, so a scenario could lose its test, or never get one, unnoticed. Design: [link-scenarios-to-tests](../../openspec/changes/link-scenarios-to-tests/design.md).
+Scenarios and tests matched only by similar wording, so a scenario could lose its test, or never get one, unnoticed. Design: [link-scenarios-to-tests](../../openspec/changes/archive/2026-12-15-link-scenarios-to-tests/design.md).
 
 ## Decision
 
