@@ -3,7 +3,7 @@ import { MealId } from '../../shared-kernel/MealId.ts';
 import { mealtimeValues } from '../../shared-kernel/Mealtime.ts';
 import { weekdayValues } from '../../shared-kernel/Weekday.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
-import type { CatalogEntry, MealCatalog } from '../domain/MealCatalog.ts';
+import type { CatalogEntry } from '../domain/MealCatalog.ts';
 import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMeal.ts';
 import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
@@ -27,7 +27,6 @@ const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): Cat
   }),
 });
 
-const catalogOf = (entries: CatalogEntry[]): MealCatalog => new InMemoryMealCatalog(entries);
 const sunday = { today: () => '2026-12-20' };
 
 describe('GenerateWeekMenu', () => {
@@ -38,7 +37,7 @@ describe('GenerateWeekMenu', () => {
   });
 
   const generator = (entries: CatalogEntry[]) =>
-    new GenerateWeekMenu(menus, catalogOf(entries), sunday, new NoServedHistory(), Math.random);
+    new GenerateWeekMenu(menus, new InMemoryMealCatalog(entries), sunday, new NoServedHistory(), Math.random);
 
   it('Generated menu has every slot', async () => {
     const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
@@ -108,7 +107,13 @@ describe('GenerateWeekMenu', () => {
           [tortilla.meal.id.value, WeekId.from('2026-12-14')],
         ]),
     };
-    const generate = new GenerateWeekMenu(menus, catalogOf([lentejas, tortilla]), sunday, history, Math.random);
+    const generate = new GenerateWeekMenu(
+      menus,
+      new InMemoryMealCatalog([lentejas, tortilla]),
+      sunday,
+      history,
+      Math.random,
+    );
 
     const view = await generate.run({ week: '2026-12-21' });
 

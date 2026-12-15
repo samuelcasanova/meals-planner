@@ -15,6 +15,7 @@ import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { ListDestinations } from './ListDestinations.ts';
+import { slotViewAt } from './WeekMenuView.ts';
 
 const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): CatalogEntry => ({
   name,
@@ -46,8 +47,6 @@ describe('ListDestinations', () => {
 
   const list = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
     new ListDestinations(menus, new InMemoryMealCatalog(entries), clock, history);
-  const at = (destinations: { date: string; mealtime: string }[], ref: SlotRef) =>
-    destinations.find((destination) => destination.date === ref.date && destination.mealtime === ref.mealtime);
 
   it('Both meals checked before a move', async () => {
     const paella = entry('Paella', { mealtimes: ['lunch'] });
@@ -64,7 +63,7 @@ describe('ListDestinations', () => {
 
     const destinations = await list([paella, sopa]).run(fromMondayLunch);
 
-    expect(at(destinations, thursdayDinner)).toMatchObject({
+    expect(slotViewAt(destinations, thursdayDinner)).toMatchObject({
       state: 'meal',
       meal: { name: 'Sopa' },
       movedWarnings: ['mealtime'],
@@ -79,9 +78,9 @@ describe('ListDestinations', () => {
     const destinations = await list([lentejas]).run(fromMondayLunch);
 
     expect(destinations).toHaveLength(13);
-    expect(at(destinations, mondayLunch)).toBeUndefined();
+    expect(slotViewAt(destinations, mondayLunch)).toBeUndefined();
     expect(destinations[0]).toMatchObject({ date: '2026-12-21', mealtime: 'dinner', state: 'unfilled', meal: null });
-    expect(at(destinations, saturdayDinner)).toMatchObject({ state: 'empty', meal: null, swappedWarnings: [] });
+    expect(slotViewAt(destinations, saturdayDinner)).toMatchObject({ state: 'empty', meal: null, swappedWarnings: [] });
   });
 
   it('warns about the repeat gap with the served history', async () => {
@@ -93,7 +92,7 @@ describe('ListDestinations', () => {
 
     const destinations = await list([lentejas], servedThisWeek).run(fromMondayLunch);
 
-    expect(at(destinations, thursdayDinner)).toMatchObject({ movedWarnings: ['repeat-gap'] });
+    expect(slotViewAt(destinations, thursdayDinner)).toMatchObject({ movedWarnings: ['repeat-gap'] });
   });
 
   it('saves nothing', async () => {

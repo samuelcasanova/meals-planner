@@ -15,6 +15,7 @@ import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { EmptySlot } from './EmptySlot.ts';
 import { FillSlot } from './FillSlot.ts';
+import { slotViewAt } from './WeekMenuView.ts';
 
 const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): CatalogEntry => ({
   name,
@@ -42,9 +43,6 @@ describe('EmptySlot and FillSlot', () => {
     menus = new InMemoryWeekMenuRepository();
   });
 
-  const slotAt = (view: { slots: { date: string; mealtime: string }[] }, input: { date: string; mealtime: string }) =>
-    view.slots.find((slot) => slot.date === input.date && slot.mealtime === input.mealtime);
-
   it('Eating out', async () => {
     const lentejas = entry('Lentejas');
     const slot = SlotRef.from(thursday.date, thursday.mealtime);
@@ -54,7 +52,7 @@ describe('EmptySlot and FillSlot', () => {
       thursday,
     );
 
-    expect(slotAt(view, thursday)).toMatchObject({ state: 'empty', pinned: false, meal: null });
+    expect(slotViewAt(view.slots, thursday)).toMatchObject({ state: 'empty', pinned: false, meal: null });
     expect(view.slots.some(({ meal }) => meal?.name === 'Lentejas')).toBe(false);
   });
 
@@ -75,7 +73,7 @@ describe('EmptySlot and FillSlot', () => {
       Math.random,
     ).run(thursday);
 
-    expect(slotAt(view, thursday)).toMatchObject({ state: 'meal', meal: { name: 'Pasta' } });
+    expect(slotViewAt(view.slots, thursday)).toMatchObject({ state: 'meal', meal: { name: 'Pasta' } });
     expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(1);
   });
 
@@ -91,7 +89,7 @@ describe('EmptySlot and FillSlot', () => {
       Math.random,
     ).run(fridayInput);
 
-    expect(slotAt(view, fridayInput)).toMatchObject({ meal: { name: 'Merluza' } });
+    expect(slotViewAt(view.slots, fridayInput)).toMatchObject({ meal: { name: 'Merluza' } });
   });
 
   it('Nothing fits', async () => {
@@ -130,7 +128,9 @@ describe('EmptySlot and FillSlot', () => {
 
     const view = await fill.run({ week: '2026-12-14', date: '2026-12-17', mealtime: 'dinner' });
 
-    expect(slotAt(view, { date: '2026-12-17', mealtime: 'dinner' })).toMatchObject({ meal: { name: 'Pasta' } });
+    expect(slotViewAt(view.slots, { date: '2026-12-17', mealtime: 'dinner' })).toMatchObject({
+      meal: { name: 'Pasta' },
+    });
     await expect(
       new FillSlot(
         menus,

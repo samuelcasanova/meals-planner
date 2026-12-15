@@ -15,6 +15,7 @@ import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { MoveMeal } from './MoveMeal.ts';
+import { slotViewAt } from './WeekMenuView.ts';
 
 const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): CatalogEntry => ({
   name,
@@ -46,8 +47,6 @@ describe('MoveMeal', () => {
 
   const move = (entries: CatalogEntry[]) =>
     new MoveMeal(menus, new InMemoryMealCatalog(entries), clock, new NoServedHistory());
-  const slotAt = (view: { slots: { date: string; mealtime: string }[] }, ref: SlotRef) =>
-    view.slots.find((slot) => slot.date === ref.date && slot.mealtime === ref.mealtime);
 
   it('swaps two meals and saves the menu', async () => {
     const lentejas = entry('Lentejas');
@@ -64,8 +63,8 @@ describe('MoveMeal', () => {
 
     const view = await move([lentejas, tortilla]).run({ ...fromMondayLunch, to: toThursdayDinner });
 
-    expect(slotAt(view, thursdayDinner)).toMatchObject({ meal: { name: 'Lentejas' }, pinned: true });
-    expect(slotAt(view, mondayLunch)).toMatchObject({ meal: { name: 'Tortilla' }, pinned: false });
+    expect(slotViewAt(view.slots, thursdayDinner)).toMatchObject({ meal: { name: 'Lentejas' }, pinned: true });
+    expect(slotViewAt(view.slots, mondayLunch)).toMatchObject({ meal: { name: 'Tortilla' }, pinned: false });
     expect((await menus.findByWeek(nextWeek))?.mealAt(thursdayDinner)).toBe(lentejas.meal.id);
   });
 
@@ -84,8 +83,8 @@ describe('MoveMeal', () => {
 
     const view = await move([paella, sopa]).run({ ...fromMondayLunch, to: toThursdayDinner });
 
-    expect(slotAt(view, thursdayDinner)).toMatchObject({ meal: { name: 'Paella' }, warnings: ['mealtime'] });
-    expect(slotAt(view, mondayLunch)).toMatchObject({ meal: { name: 'Sopa' }, warnings: ['mealtime'] });
+    expect(slotViewAt(view.slots, thursdayDinner)).toMatchObject({ meal: { name: 'Paella' }, warnings: ['mealtime'] });
+    expect(slotViewAt(view.slots, mondayLunch)).toMatchObject({ meal: { name: 'Sopa' }, warnings: ['mealtime'] });
   });
 
   it('rejects a slot without a meal and saves nothing', async () => {

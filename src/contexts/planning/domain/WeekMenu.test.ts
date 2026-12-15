@@ -12,6 +12,8 @@ import { WeekMenu } from './WeekMenu.ts';
 
 const week = WeekId.from('2026-12-21');
 
+const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
+
 describe('WeekMenu.generate', () => {
   it('Draft after generation', () => {
     const menu = WeekMenu.generate(week, new Map());
@@ -84,7 +86,6 @@ describe('WeekMenu pin and unpin', () => {
   const friday = SlotRef.from('2026-12-25', 'dinner');
   const lentejas = MealId.generate();
   const menu = WeekMenu.generate(week, new Map([[monday.key, lentejas]]));
-  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
 
   it('pins a slot and keeps its meal', () => {
     expect(stateAt(menu.pin(monday), monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: true });
@@ -118,7 +119,6 @@ describe('WeekMenu.regenerate', () => {
   const tuesday = SlotRef.from('2026-12-22', 'lunch');
   const saturday = SlotRef.from('2026-12-26', 'dinner');
   const friday = SlotRef.from('2026-12-25', 'dinner');
-  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
 
   it('keeps pinned slots and chooses again for the others', () => {
     const lentejas = MealId.generate();
@@ -177,7 +177,6 @@ describe('WeekMenu empty and fill', () => {
   const friday = SlotRef.from('2026-12-25', 'dinner');
   const lentejas = MealId.generate();
   const menu = WeekMenu.generate(week, new Map([[monday.key, lentejas]]));
-  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
 
   it('empties a slot and frees its meal', () => {
     const emptied = menu.empty(monday);
@@ -229,7 +228,6 @@ describe('WeekMenu.replace', () => {
       [thursday.key, pizza],
     ]),
   );
-  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
 
   it('Replaced slot stays pinned', () => {
     const tortilla = MealId.generate();
@@ -310,7 +308,6 @@ describe('WeekMenu.move', () => {
       [thursdayDinner.key, tortilla],
     ]),
   ).empty(saturdayDinner);
-  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
 
   it('Two meals swapped with their pins', () => {
     const moved = menu.pin(mondayLunch).move(mondayLunch, thursdayDinner);

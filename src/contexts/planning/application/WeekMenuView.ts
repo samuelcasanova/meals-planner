@@ -36,6 +36,11 @@ export function toWeekMenuView(
   };
 }
 
+export const slotViewAt = <T extends { date: string; mealtime: string }>(
+  slots: readonly T[],
+  at: { date: string; mealtime: string },
+): T | undefined => slots.find((slot) => slot.date === at.date && slot.mealtime === at.mealtime);
+
 export function warningsAt(
   menu: WeekMenu,
   ref: SlotRef,

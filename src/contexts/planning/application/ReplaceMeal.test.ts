@@ -16,6 +16,7 @@ import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
 import { ReplaceMeal } from './ReplaceMeal.ts';
+import { slotViewAt } from './WeekMenuView.ts';
 
 const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): CatalogEntry => ({
   name,
@@ -46,8 +47,6 @@ describe('ReplaceMeal', () => {
 
   const replace = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
     new ReplaceMeal(menus, new InMemoryMealCatalog(entries), clock, history);
-  const slotAt = (view: { slots: { date: string; mealtime: string }[] }, input: { date: string; mealtime: string }) =>
-    view.slots.find((slot) => slot.date === input.date && slot.mealtime === input.mealtime);
 
   it('Replacement that breaks a rule is accepted', async () => {
     const paella = entry('Paella', { mealtimes: ['lunch'] });
@@ -55,7 +54,7 @@ describe('ReplaceMeal', () => {
 
     const view = await replace([paella]).run({ ...mondayDinner, mealId: paella.meal.id.value });
 
-    expect(slotAt(view, mondayDinner)).toMatchObject({
+    expect(slotViewAt(view.slots, mondayDinner)).toMatchObject({
       state: 'meal',
       meal: { name: 'Paella' },
       warnings: ['mealtime'],
@@ -109,7 +108,7 @@ describe('ReplaceMeal', () => {
 
     const view = await replace([cocido]).run({ ...mondayDinnerOfCurrentWeek, mealId: cocido.meal.id.value });
 
-    expect(slotAt(view, mondayDinnerOfCurrentWeek)).toMatchObject({ warnings: ['mealtime', 'season'] });
+    expect(slotViewAt(view.slots, mondayDinnerOfCurrentWeek)).toMatchObject({ warnings: ['mealtime', 'season'] });
   });
 
   it('Warning for a meal served too recently', async () => {
@@ -126,7 +125,7 @@ describe('ReplaceMeal', () => {
       mealId: lentejas.meal.id.value,
     });
 
-    expect(slotAt(view, mondayLunch)).toMatchObject({ warnings: ['repeat-gap'] });
+    expect(slotViewAt(view.slots, mondayLunch)).toMatchObject({ warnings: ['repeat-gap'] });
   });
 
   it('rejects a week that is not open', async () => {
