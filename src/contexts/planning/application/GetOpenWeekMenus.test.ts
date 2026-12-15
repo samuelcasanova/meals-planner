@@ -19,7 +19,7 @@ describe('GetOpenWeekMenus', () => {
     });
   });
 
-  it("shows a meal's current name and category, even if it was deactivated", async () => {
+  it('Renamed meal', async () => {
     const id = MealId.generate();
     const renamed: CatalogEntry = {
       name: 'Lentejas con chorizo',
@@ -38,5 +38,20 @@ describe('GetOpenWeekMenus', () => {
       pinned: false,
       meal: { id: id.value, name: 'Lentejas con chorizo', category: 'red' },
     });
+  });
+
+  it('Deactivated meal stays', async () => {
+    const id = MealId.generate();
+    const deactivated: CatalogEntry = {
+      name: 'Lentejas',
+      category: 'green',
+      meal: PlannableMeal.from({ id, active: false, mealtimes: [], weekdays: [], season: [], repeatGap: 2 }),
+    };
+    const menus = new InMemoryWeekMenuRepository();
+    await menus.save(WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', id]])));
+
+    const { next } = await new GetOpenWeekMenus(menus, { all: async () => [deactivated] }, sunday).run();
+
+    expect(next.menu!.slots[0]).toMatchObject({ state: 'meal', meal: { name: 'Lentejas' } });
   });
 });

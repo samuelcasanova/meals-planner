@@ -44,17 +44,22 @@ describe('EmptySlot and FillSlot', () => {
   const slotAt = (view: { slots: { date: string; mealtime: string }[] }, input: { date: string; mealtime: string }) =>
     view.slots.find((slot) => slot.date === input.date && slot.mealtime === input.mealtime);
 
-  it('empties a slot, freeing its meal', async () => {
+  it('Eating out', async () => {
     const lentejas = entry('Lentejas');
     const key = SlotRef.from(thursday.date, thursday.mealtime).key;
-    await menus.save(WeekMenu.generate(nextWeek, new Map([[key, lentejas.meal.id]])));
+    await menus.save(
+      WeekMenu.generate(nextWeek, new Map([[key, lentejas.meal.id]])).pin(
+        SlotRef.from(thursday.date, thursday.mealtime),
+      ),
+    );
 
     const view = await new EmptySlot(menus, { all: async () => [lentejas] }, clock).run(thursday);
 
     expect(slotAt(view, thursday)).toMatchObject({ state: 'empty', pinned: false, meal: null });
+    expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(0);
   });
 
-  it('fills an empty slot with an allowed meal not yet in the week', async () => {
+  it('Back home for dinner', async () => {
     const lentejas = entry('Lentejas');
     const pasta = entry('Pasta', { mealtimes: ['dinner'], weekdays: ['thursday'] });
     const lentejasKey = SlotRef.from('2026-12-21', 'lunch').key;
@@ -90,7 +95,7 @@ describe('EmptySlot and FillSlot', () => {
     expect(slotAt(view, fridayInput)).toMatchObject({ meal: { name: 'Merluza' } });
   });
 
-  it('rejects when every meal that fits is already in the week and leaves the slot as it was', async () => {
+  it('Nothing fits', async () => {
     const merluza = entry('Merluza', { mealtimes: ['dinner'], weekdays: ['friday'] });
     const friday = SlotRef.from(fridayInput.date, fridayInput.mealtime);
     const taken = WeekMenu.generate(
@@ -105,7 +110,7 @@ describe('EmptySlot and FillSlot', () => {
     expect(await menus.findByWeek(nextWeek)).toEqual(taken);
   });
 
-  it('rejects filling a slot that holds a meal, even when nothing else fits', async () => {
+  it('Slot already holds a meal', async () => {
     const lentejas = entry('Lentejas');
     await menus.save(
       WeekMenu.generate(nextWeek, new Map([[SlotRef.from(fridayInput.date, 'dinner').key, lentejas.meal.id]])),

@@ -39,7 +39,7 @@ describe('GenerateWeekMenu', () => {
   const generator = (entries: CatalogEntry[]) =>
     new GenerateWeekMenu(menus, catalogOf(entries), sunday, new NoServedHistory(), Math.random);
 
-  it('creates a draft for the next week with a meal in every slot', async () => {
+  it('Generated menu has every slot', async () => {
     const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
 
     const view = await generator(entries).run({ week: '2026-12-21' });
@@ -51,7 +51,7 @@ describe('GenerateWeekMenu', () => {
     expect(view.slots[0]).toMatchObject({ date: '2026-12-21', mealtime: 'lunch', state: 'meal', pinned: false });
   });
 
-  it('rejects the current week', async () => {
+  it('Current week cannot be generated', async () => {
     await expect(generator([]).run({ week: '2026-12-14' })).rejects.toThrow(WeekNotNextError);
     expect(await menus.findByWeek(WeekId.from('2026-12-14'))).toBeUndefined();
   });
@@ -67,22 +67,27 @@ describe('GenerateWeekMenu', () => {
     expect(saved?.slots.filter(({ state }) => state.kind === 'unfilled')).toHaveLength(13);
   });
 
-  it('keeps a pinned meal where it is and uses it nowhere else', async () => {
+  it('Regenerate around pinned and empty slots', async () => {
     const lentejas = entry('Lentejas');
     const others = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
     const first = generator([lentejas, ...others]);
     await menus.save(WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', lentejas.meal.id]])));
-    await menus.save((await menus.findByWeek(WeekId.from('2026-12-21')))!.pin(SlotRef.from('2026-12-21', 'lunch')));
+    await menus.save(
+      (await menus.findByWeek(WeekId.from('2026-12-21')))!
+        .pin(SlotRef.from('2026-12-21', 'lunch'))
+        .empty(SlotRef.from('2026-12-26', 'dinner')),
+    );
 
     for (let run = 0; run < 10; run++) {
       const view = await first.run({ week: '2026-12-21' });
 
       expect(view.slots[0]).toMatchObject({ pinned: true, meal: { name: 'Lentejas' } });
       expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(1);
+      expect(view.slots.find((slot) => slot.date === '2026-12-26' && slot.mealtime === 'dinner')?.state).toBe('empty');
     }
   });
 
-  it('tries an unfilled slot again once a meal allows it', async () => {
+  it('Unfilled slot tried again', async () => {
     await generator([entry('Paella', { mealtimes: ['lunch'] })]).run({ week: '2026-12-21' });
     const merluza = entry('Merluza', { mealtimes: ['dinner'], weekdays: ['friday'] });
 

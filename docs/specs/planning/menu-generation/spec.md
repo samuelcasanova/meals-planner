@@ -10,7 +10,7 @@ Generation never relaxes a rule. A slot that no meal fits stays unfilled, a sign
 ### Requirement: Only the next week can be generated
 The system SHALL generate a menu only for the next week, and SHALL reject generating any other week.
 
-#### Scenario: Current week
+#### Scenario: Current week cannot be generated
 - **WHEN** the current week's menu is generated
 - **THEN** generation is rejected because only the next week can be generated
 

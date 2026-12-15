@@ -41,7 +41,7 @@ describe('repeatedScenarios', () => {
   });
 });
 
-describe.each(['catalog'])('the %s scenarios', (context) => {
+describe.each(['catalog', 'planning'])('the %s scenarios', (context) => {
   const read = (pattern: string) => globSync(pattern).map((file) => readFileSync(file, 'utf8'));
   const specs = read(`docs/specs/${context}/**/spec.md`);
 

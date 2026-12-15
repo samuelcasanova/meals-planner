@@ -42,7 +42,7 @@ describe('PinSlot and UnpinSlot', () => {
   const pinOn = (today: string) => new PinSlot(menus, catalog, { today: () => today });
   const unpinOn = (today: string) => new UnpinSlot(menus, catalog, { today: () => today });
 
-  it('pins a slot of the next week and keeps its meal', async () => {
+  it('Pin keeps the meal', async () => {
     const view = await pinOn('2026-12-20').run({ week: '2026-12-21', ...monday });
 
     expect(view.slots[0]).toMatchObject({ state: 'meal', pinned: true, meal: { name: 'Lentejas' } });
@@ -57,19 +57,19 @@ describe('PinSlot and UnpinSlot', () => {
     expect(view.slots[0]).toMatchObject({ pinned: false });
   });
 
-  it('allows a slot of the current week', async () => {
+  it('Current week slot pinned', async () => {
     const view = await pinOn('2026-12-21').run({ week: '2026-12-21', ...monday });
 
     expect(view.slots[0]).toMatchObject({ pinned: true });
   });
 
-  it('rejects a past week', async () => {
+  it('Past week is read-only', async () => {
     await expect(pinOn('2026-12-21').run({ week: '2026-12-14', ...monday, date: '2026-12-14' })).rejects.toThrow(
       WeekNotOpenError,
     );
   });
 
-  it('rejects a week without a menu', async () => {
+  it('Pin before generating', async () => {
     await expect(
       pinOn('2026-12-20').run({ week: '2026-12-28', date: '2026-12-28', mealtime: 'lunch' }),
     ).rejects.toThrow(WeekNotOpenError);
@@ -78,7 +78,7 @@ describe('PinSlot and UnpinSlot', () => {
     ).rejects.toThrow(WeekMenuNotFoundError);
   });
 
-  it('rejects pinning an unfilled slot', async () => {
+  it('Unfilled slot cannot be pinned', async () => {
     await expect(
       pinOn('2026-12-20').run({ week: '2026-12-21', date: '2026-12-25', mealtime: 'dinner' }),
     ).rejects.toThrow(SlotHasNoMealError);

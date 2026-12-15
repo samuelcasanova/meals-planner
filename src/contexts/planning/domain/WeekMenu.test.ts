@@ -12,7 +12,7 @@ import { WeekMenu } from './WeekMenu.ts';
 const week = WeekId.from('2026-12-21');
 
 describe('WeekMenu.generate', () => {
-  it('is a draft with the 14 slots of its week', () => {
+  it('Draft after generation', () => {
     const menu = WeekMenu.generate(week, new Map());
 
     expect(menu.week).toBe(week);
@@ -189,11 +189,11 @@ describe('WeekMenu empty and fill', () => {
     expect(stateAt(menu.pin(monday).empty(monday), monday)).toEqual({ kind: 'empty' });
   });
 
-  it('empties an unfilled slot', () => {
+  it('Unfilled slot left without a meal on purpose', () => {
     expect(stateAt(menu.empty(friday), friday)).toEqual({ kind: 'empty' });
   });
 
-  it('cannot pin an empty slot', () => {
+  it('Empty slot cannot be pinned', () => {
     expect(() => menu.empty(monday).pin(monday)).toThrow(SlotHasNoMealError);
   });
 

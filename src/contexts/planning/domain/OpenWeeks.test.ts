@@ -8,7 +8,7 @@ const clockOn = (date: string): Clock => ({ today: () => date });
 describe('OpenWeeks', () => {
   const sunday = OpenWeeks.at(clockOn('2026-12-20'));
 
-  it('has the week containing today as current and the one after as next', () => {
+  it('Weeks on a Sunday', () => {
     expect(sunday.current.value).toBe('2026-12-14');
     expect(sunday.next.value).toBe('2026-12-21');
   });

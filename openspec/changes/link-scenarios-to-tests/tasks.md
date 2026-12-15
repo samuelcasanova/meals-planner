@@ -11,7 +11,7 @@
 
 ## 3. Planning
 
-- [ ] 3.1 Rename the Planning scenario listed in the design, name the Planning tests after their scenarios, write any test found missing, and run the check on every context (`src/scenarios.test.ts`)
+- [x] 3.1 Rename the Planning scenario listed in the design, name the Planning tests after their scenarios, write any test found missing, and run the check on every context (`src/scenarios.test.ts`)
 
 ## 4. Rules and documentation
 

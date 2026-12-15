@@ -37,7 +37,7 @@ const noneTaken = new Set<string>();
 const noneServed = new Map<string, WeekId>();
 
 describe('MenuGenerator placement rules', () => {
-  it('puts a meal only in a slot allowing its mealtime and weekday', () => {
+  it('Mealtime and weekday respected', () => {
     const paella = meal({ mealtimes: ['lunch'], weekdays: ['sunday'] });
 
     const chosen = generator.choose(slots, [paella], noneTaken, noneServed, Math.random);
@@ -45,13 +45,13 @@ describe('MenuGenerator placement rules', () => {
     expect([...chosen.keys()]).toEqual(['2026-12-27 lunch']);
   });
 
-  it('never chooses an inactive meal', () => {
+  it('Inactive meal never chosen', () => {
     const fabada = meal({ active: false });
 
     expect(generator.choose(slots, [fabada], noneTaken, noneServed, Math.random).size).toBe(0);
   });
 
-  it('checks the season against each slot date', () => {
+  it('Season checked per slot date', () => {
     const newYearWeek = SlotRef.allOf(WeekId.from('2026-12-28'));
     const cocido = meal({ season: [1] });
 
@@ -80,7 +80,7 @@ describe('MenuGenerator placement rules', () => {
 });
 
 describe('MenuGenerator sequential pass', () => {
-  it('keeps a meal for the only slot that allows it', () => {
+  it('Meal kept for the slot that needs it', () => {
     const merluza = meal({ mealtimes: ['dinner'], weekdays: ['monday', 'friday'] });
     const others = manyMeals(30, { weekdays: ['monday'], mealtimes: ['dinner'] });
 
@@ -92,7 +92,7 @@ describe('MenuGenerator sequential pass', () => {
     expect(chosen.has('2026-12-21 dinner')).toBe(true);
   });
 
-  it('leaves out a slot no meal allows and fills the other 13', () => {
+  it('No meal allows the slot', () => {
     const lunches = manyMeals(30, { mealtimes: ['lunch'] });
     const dinners = manyMeals(30, {
       mealtimes: ['dinner'],
@@ -105,7 +105,7 @@ describe('MenuGenerator sequential pass', () => {
     expect(chosen.has('2026-12-25 dinner')).toBe(false);
   });
 
-  it('leaves 5 dinners out when two meals allow dinner', () => {
+  it('Too few meals for several slots', () => {
     const dinners = manyMeals(2, { mealtimes: ['dinner'] });
     const lunches = manyMeals(30, { mealtimes: ['lunch'] });
 
@@ -133,7 +133,7 @@ describe('MenuGenerator sequential pass', () => {
     expect(chosen.get('2026-12-21 lunch')).toBe(second!.id);
   });
 
-  it('gives different menus for different random sequences', () => {
+  it('Two generations differ', () => {
     const meals = manyMeals(30);
 
     const menus = [sequence(0.1, 0.7, 0.3, 0.9), sequence(0.8, 0.2, 0.5, 0.05, 0.6)].map((random) =>
@@ -151,7 +151,7 @@ describe('MenuGenerator served history', () => {
   const chosenFor = (meals: PlannableMeal[], served: Map<string, WeekId>, random: () => number) =>
     generator.choose(lunch, meals, noneTaken, served, random).get('2026-12-21 lunch');
 
-  it('leaves out a meal served within its repeat gap', () => {
+  it('Served last week with gap 2', () => {
     const lentejas = meal({ repeatGap: 2 });
 
     const chosen = chosenFor([lentejas], servedWeeksAgo([[lentejas, '2026-12-14']]), Math.random);
@@ -159,7 +159,7 @@ describe('MenuGenerator served history', () => {
     expect(chosen).toBeUndefined();
   });
 
-  it('allows a meal with gap 1 that was served last week', () => {
+  it('Gap 1 allows every week', () => {
     const tortilla = meal({ repeatGap: 1 });
 
     const chosen = chosenFor([tortilla], servedWeeksAgo([[tortilla, '2026-12-14']]), Math.random);
@@ -173,7 +173,7 @@ describe('MenuGenerator served history', () => {
     expect(chosenFor([lentejas], servedWeeksAgo([[lentejas, '2026-12-07']]), Math.random)).toBe(lentejas.id);
   });
 
-  it('prefers 6 weeks over 3 weeks whatever the random part', () => {
+  it('Long unserved meal beats the random amount', () => {
     const sixWeeks = meal();
     const threeWeeks = meal();
     const served = servedWeeksAgo([
