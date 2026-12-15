@@ -13,7 +13,7 @@ import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { ListDestinations } from './ListDestinations.ts';
 import { slotViewAt } from './WeekMenuView.ts';
 
@@ -45,7 +45,7 @@ describe('ListDestinations', () => {
     menus = new InMemoryWeekMenuRepository();
   });
 
-  const list = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
+  const list = (entries: CatalogEntry[], history: ServedHistory = new InMemoryServedHistory(menus)) =>
     new ListDestinations(menus, new InMemoryMealCatalog(entries), clock, history);
 
   it('Both meals checked before a move', async () => {

@@ -12,7 +12,7 @@ import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { SearchReplacements } from './SearchReplacements.ts';
 import { SuggestMeals } from './SuggestMeals.ts';
 
@@ -42,7 +42,7 @@ describe('SearchReplacements', () => {
   });
 
   const search = (entries: CatalogEntry[]) =>
-    new SearchReplacements(menus, new InMemoryMealCatalog(entries), clock, new NoServedHistory());
+    new SearchReplacements(menus, new InMemoryMealCatalog(entries), clock, new InMemoryServedHistory(menus));
   const namesOf = (found: { meal: { name: string } }[]) => found.map(({ meal }) => meal.name);
 
   it('Replacement found beyond the suggestions', async () => {
@@ -55,7 +55,7 @@ describe('SearchReplacements', () => {
       menus,
       new InMemoryMealCatalog(entries),
       clock,
-      new NoServedHistory(),
+      new InMemoryServedHistory(menus),
       () => 0,
     ).run(fridayDinner);
     const found = await search(entries).run({ ...fridayDinner, search: 'paella' });
@@ -69,6 +69,17 @@ describe('SearchReplacements', () => {
         warnings: ['mealtime'],
       },
     ]);
+  });
+
+  it('Latest week served counts', async () => {
+    const lentejas = entry('Lentejas');
+    await menus.save(WeekMenu.generate(WeekId.from('2026-11-09'), new Map([['2026-11-09 lunch', lentejas.meal.id]])).confirm());
+    await menus.save(WeekMenu.generate(WeekId.from('2026-12-07'), new Map([['2026-12-07 lunch', lentejas.meal.id]])).confirm());
+    await menus.save(WeekMenu.generate(nextWeek, new Map()));
+
+    const found = await search([lentejas]).run({ ...fridayDinner, search: 'lentejas' });
+
+    expect(found).toMatchObject([{ meal: { name: 'Lentejas' }, weeksSinceServed: 2 }]);
   });
 
   it('Search leaves out meals in the week', async () => {

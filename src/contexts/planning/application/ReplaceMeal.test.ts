@@ -14,8 +14,9 @@ import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
+import { EmptySlot } from './EmptySlot.ts';
 import { ReplaceMeal } from './ReplaceMeal.ts';
 import { slotViewAt } from './WeekMenuView.ts';
 
@@ -46,7 +47,7 @@ describe('ReplaceMeal', () => {
     menus = new InMemoryWeekMenuRepository();
   });
 
-  const replace = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
+  const replace = (entries: CatalogEntry[], history: ServedHistory = new InMemoryServedHistory(menus)) =>
     new ReplaceMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history));
 
   it('Replacement that breaks a rule is accepted', async () => {
@@ -100,6 +101,46 @@ describe('ReplaceMeal', () => {
     expect(slotViewAt(view.slots, mondayLunch)).toMatchObject({ meal: { name: 'Tortilla' } });
     expect(view.status).toBe('confirmed');
     expect((await menus.findByWeek(nextWeek))?.status).toBe('confirmed');
+  });
+
+  describe('served meals', () => {
+    const lentejas = entry('Lentejas', { repeatGap: 2 });
+    const paella = entry('Paella', { repeatGap: 2 });
+    const change = () => new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog([lentejas, paella]), clock, new InMemoryServedHistory(menus));
+    const slotWith = (item: CatalogEntry, ref: SlotRef) => new Map([[ref.key, item.meal.id]]);
+    const nextSlot = (ref: SlotRef) => ({ week: '2026-12-21', date: ref.date, mealtime: ref.mealtime });
+
+    it('Meal in a draft is not served', async () => {
+      await menus.save(WeekMenu.generate(currentWeek, slotWith(lentejas, SlotRef.from('2026-12-14', 'lunch'))));
+      await menus.save(WeekMenu.generate(nextWeek, new Map()));
+
+      const view = await new ReplaceMeal(change()).run({ ...nextSlot(mondayLunch), mealId: lentejas.meal.id.value });
+
+      expect(slotViewAt(view.slots, mondayLunch)).toMatchObject({ meal: { name: 'Lentejas' }, warnings: [] });
+    });
+
+    it('Meal taken out of a confirmed menu is not served', async () => {
+      const sundayLunch = SlotRef.from('2026-12-20', 'lunch');
+      const nextSunday = SlotRef.from('2026-12-27', 'lunch');
+      await menus.save(WeekMenu.generate(currentWeek, slotWith(paella, sundayLunch)).confirm());
+      await menus.save(WeekMenu.generate(nextWeek, new Map()));
+
+      await new EmptySlot(change()).run({ week: '2026-12-14', date: sundayLunch.date, mealtime: sundayLunch.mealtime });
+      const view = await new ReplaceMeal(change()).run({ ...nextSlot(nextSunday), mealId: paella.meal.id.value });
+
+      expect(slotViewAt(view.slots, nextSunday)).toMatchObject({ meal: { name: 'Paella' }, warnings: [] });
+    });
+
+    it('Meal put back in a confirmed menu is served again', async () => {
+      await menus.save(WeekMenu.generate(nextWeek, slotWith(lentejas, mondayLunch)).confirm());
+      await new EmptySlot(change()).run(nextSlot(mondayLunch));
+
+      const view = await new ReplaceMeal(change()).run({ ...nextSlot(mondayLunch), mealId: lentejas.meal.id.value });
+
+      expect(slotViewAt(view.slots, mondayLunch)).toMatchObject({ meal: { name: 'Lentejas' }, warnings: [] });
+      const served = await new InMemoryServedHistory(menus).lastServedBefore(WeekId.from('2026-12-28'));
+      expect(served.get(lentejas.meal.id.value)).toEqual(nextWeek);
+    });
   });
 
   it('Inactive meal cannot be a replacement', async () => {

@@ -6,7 +6,7 @@ import { SqliteIngredientRepository } from '../../contexts/catalog/infrastructur
 import { SqliteMealRepository } from '../../contexts/catalog/infrastructure/SqliteMealRepository.ts';
 import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import { CatalogMealCatalog } from '../../contexts/planning/infrastructure/CatalogMealCatalog.ts';
-import { NoServedHistory } from '../../contexts/planning/infrastructure/NoServedHistory.ts';
+import { SqliteServedHistory } from '../../contexts/planning/infrastructure/SqliteServedHistory.ts';
 import { SqliteWeekMenuRepository } from '../../contexts/planning/infrastructure/SqliteWeekMenuRepository.ts';
 import { SystemClock } from '../../contexts/planning/infrastructure/SystemClock.ts';
 import { healthRoutes } from './healthRoutes.ts';
@@ -44,7 +44,7 @@ export function buildServer({
     menus: new SqliteWeekMenuRepository(database),
     catalog,
     clock,
-    history: new NoServedHistory(),
+    history: new SqliteServedHistory(database),
     random,
   });
   if (webRoot) serveWeb(server, webRoot);

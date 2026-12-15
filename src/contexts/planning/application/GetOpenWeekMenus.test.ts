@@ -7,7 +7,7 @@ import type { ServedHistory } from '../domain/ServedHistory.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { GetOpenWeekMenus } from './GetOpenWeekMenus.ts';
 
 const sunday = { today: () => '2026-12-20' };
@@ -15,11 +15,13 @@ const nextWeek = WeekId.from('2026-12-21');
 
 describe('GetOpenWeekMenus', () => {
   it('gives the current and next week, with no menu where none was generated', async () => {
+    const menus = new InMemoryWeekMenuRepository();
+
     const result = await new GetOpenWeekMenus(
-      new InMemoryWeekMenuRepository(),
+      menus,
       new InMemoryMealCatalog([]),
       sunday,
-      new NoServedHistory(),
+      new InMemoryServedHistory(menus),
     ).run();
 
     expect(result).toEqual({
@@ -44,11 +46,11 @@ describe('GetOpenWeekMenus', () => {
     meal: PlannableMeal.from(details),
   });
 
-  const mondayLunchSlot = async (entry: CatalogEntry, history: ServedHistory = new NoServedHistory()) => {
+  const mondayLunchSlot = async (entry: CatalogEntry, history?: ServedHistory) => {
     const menus = new InMemoryWeekMenuRepository();
     await menus.save(WeekMenu.generate(nextWeek, new Map([['2026-12-21 lunch', entry.meal.id]])));
 
-    const { next } = await new GetOpenWeekMenus(menus, new InMemoryMealCatalog([entry]), sunday, history).run();
+    const { next } = await new GetOpenWeekMenus(menus, new InMemoryMealCatalog([entry]), sunday, history ?? new InMemoryServedHistory(menus)).run();
 
     return next.menu!.slots[0];
   };
@@ -83,7 +85,7 @@ describe('GetOpenWeekMenus', () => {
           menus,
           new InMemoryMealCatalog([entryOf(details)]),
           sunday,
-          new NoServedHistory(),
+          new InMemoryServedHistory(menus),
         ).run()
       ).next.menu!.slots[0];
 
@@ -101,7 +103,7 @@ describe('GetOpenWeekMenus', () => {
           menus,
           new InMemoryMealCatalog([entryOf(details)]),
           sunday,
-          new NoServedHistory(),
+          new InMemoryServedHistory(menus),
         ).run()
       ).next.menu!.slots[0];
 
@@ -127,7 +129,7 @@ describe('GetOpenWeekMenus', () => {
       menus,
       new InMemoryMealCatalog([]),
       sunday,
-      new NoServedHistory(),
+      new InMemoryServedHistory(menus),
     ).run();
 
     expect(next.menu!.slots.every(({ warnings }) => warnings.length === 0)).toBe(true);

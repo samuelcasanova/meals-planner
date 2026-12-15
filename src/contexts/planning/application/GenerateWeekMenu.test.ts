@@ -9,7 +9,7 @@ import { MenuAlreadyConfirmedError } from '../domain/MenuAlreadyConfirmedError.t
 import { WeekNotNextError } from '../domain/WeekNotNextError.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { GenerateWeekMenu } from './GenerateWeekMenu.ts';
@@ -38,7 +38,7 @@ describe('GenerateWeekMenu', () => {
   });
 
   const generator = (entries: CatalogEntry[]) =>
-    new GenerateWeekMenu(menus, new InMemoryMealCatalog(entries), sunday, new NoServedHistory(), Math.random);
+    new GenerateWeekMenu(menus, new InMemoryMealCatalog(entries), sunday, new InMemoryServedHistory(menus), Math.random);
 
   it('Generated menu has every slot', async () => {
     const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));

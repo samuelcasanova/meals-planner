@@ -8,7 +8,7 @@ import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
 import { ConfirmWeekMenu } from './ConfirmWeekMenu.ts';
 
@@ -31,7 +31,7 @@ describe('ConfirmWeekMenu', () => {
   });
 
   const confirmOn = (today: string) =>
-    new ConfirmWeekMenu(new ChangeOpenWeekMenu(menus, catalog, { today: () => today }, new NoServedHistory()));
+    new ConfirmWeekMenu(new ChangeOpenWeekMenu(menus, catalog, { today: () => today }, new InMemoryServedHistory(menus)));
 
   it('Menu with unfilled slots confirmed', async () => {
     const menu = WeekMenu.generate(nextWeek, new Map([['2026-12-21 lunch', lentejas]]));

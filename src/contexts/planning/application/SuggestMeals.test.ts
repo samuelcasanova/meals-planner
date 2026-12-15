@@ -12,7 +12,7 @@ import { WeekMenuNotFoundError } from '../domain/WeekMenuNotFoundError.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { SuggestMeals } from './SuggestMeals.ts';
 
 const entry = (name: string, category: string, overrides: Partial<PlannableMealDetails> = {}): CatalogEntry => ({
@@ -42,7 +42,7 @@ describe('SuggestMeals', () => {
   });
 
   const suggest = (entries: CatalogEntry[]) =>
-    new SuggestMeals(menus, new InMemoryMealCatalog(entries), clock, new NoServedHistory(), firstInOrder);
+    new SuggestMeals(menus, new InMemoryMealCatalog(entries), clock, new InMemoryServedHistory(menus), firstInOrder);
 
   it('suggests meals not in the week, the category of the slot first', async () => {
     const lentejas = entry('Lentejas', 'green');

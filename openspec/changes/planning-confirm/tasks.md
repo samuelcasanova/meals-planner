@@ -14,10 +14,10 @@ Groups 1, 2 and 4 each end with something usable on screen. Tests that prove a s
 
 ## 2. Served history
 
-- [ ] 2.1 `InMemoryServedHistory` and `SqliteServedHistory`; verify `ServedHistory.test.ts` against both (draft ignored, latest week wins, the week asked for and later ones left out)
-- [ ] 2.2 Use them everywhere and remove `NoServedHistory`; verify `ReplaceMeal.test.ts` and `SearchReplacements.test.ts` (the four scenarios of "Served meals")
-- [ ] 2.3 `SqliteServedHistory` in `buildServer`; verify `weekMenus.routes.test.ts` (current week confirmed, then a repeat-gap warning in the next week)
-- [ ] 2.4 Glossary: **Served** ends when the meal leaves the confirmed menu; verify it matches spec "Served meals"
+- [x] 2.1 `InMemoryServedHistory` and `SqliteServedHistory`; verify `ServedHistory.test.ts` against both (draft ignored, latest week wins, the week asked for and later ones left out)
+- [x] 2.2 Use them everywhere and remove `NoServedHistory`; verify `ReplaceMeal.test.ts` and `SearchReplacements.test.ts` (the four scenarios of "Served meals")
+- [x] 2.3 `SqliteServedHistory` in `buildServer`; verify `weekMenus.routes.test.ts` (current week confirmed, then a repeat-gap warning in the next week)
+- [x] 2.4 Glossary: **Served** ends when the meal leaves the confirmed menu; verify it matches spec "Served meals"
 
 ## 3. Events
 

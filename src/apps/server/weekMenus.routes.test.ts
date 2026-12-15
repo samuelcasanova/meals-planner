@@ -521,4 +521,27 @@ describe('/api/week-menus', () => {
       expect(response.json()).toMatchObject({ status: 'confirmed' });
     });
   });
+
+  it('warns about the repeat gap in the next week once the current week is confirmed', async () => {
+    const everywhere = {
+      mealtimes: ['lunch', 'dinner'],
+      weekdays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+      season: [],
+      repeatGap: 2,
+    };
+    const lentejas = (await addMeal('Lentejas', everywhere)).json();
+    await generate('2026-12-21');
+    today = '2026-12-23';
+    await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/confirm' });
+
+    const next = (await generate('2026-12-28')).json();
+    const replaced = await server.inject({
+      method: 'POST',
+      url: '/api/week-menus/2026-12-28/slots/2026-12-28/lunch/replace',
+      payload: { mealId: lentejas.id },
+    });
+
+    expect(next.slots.filter((slot: { meal: unknown }) => slot.meal !== null)).toEqual([]);
+    expect(replaced.json().slots[0]).toMatchObject({ meal: { name: 'Lentejas' }, warnings: ['repeat-gap'] });
+  });
 });

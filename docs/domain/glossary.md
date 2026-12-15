@@ -46,7 +46,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Move | Mover a… | Swap what two slots of an open week's menu hold, pins included, where one of them holds a meal. The other may hold a meal, be empty or be unfilled. |
 | Destination | — | A slot another slot's meal can be moved to, listed with the meal it holds and the rule warnings the move would cause for both meals. |
 | Rule warning | — | A generation rule (mealtime, weekday, season or repeat gap) that the meal in a slot breaks, however it got there. Follows the meal's current placement, so a later edit in Catalog can add or clear it. Shown, never blocking; an inactive meal has none. The only blocking rule is a meal twice in the same week. |
-| Served | Hace N semanas | A meal is served in a week when it is in that week's confirmed menu. Eating it is not tracked. |
+| Served | Hace N semanas | A meal is served in a week while that week's confirmed menu holds it. It stops being served when it leaves that menu, and is served again if put back. A draft serves nothing. When served in several weeks, the latest counts. Eating it is not tracked. |
 
 ## Shopping
 

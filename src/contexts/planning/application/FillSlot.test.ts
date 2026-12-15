@@ -11,7 +11,7 @@ import { PlannableMeal, type PlannableMealDetails } from '../domain/PlannableMea
 import { SlotHasMealError } from '../domain/SlotHasMealError.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import { WeekNotOpenError } from '../domain/WeekNotOpenError.ts';
-import { NoServedHistory } from '../infrastructure/NoServedHistory.ts';
+import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.ts';
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { ChangeOpenWeekMenu } from './ChangeOpenWeekMenu.ts';
@@ -45,7 +45,7 @@ describe('EmptySlot and FillSlot', () => {
     menus = new InMemoryWeekMenuRepository();
   });
 
-  const changeFor = (entries: CatalogEntry[], history: ServedHistory = new NoServedHistory()) =>
+  const changeFor = (entries: CatalogEntry[], history: ServedHistory = new InMemoryServedHistory(menus)) =>
     new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history);
 
   it('Eating out', async () => {
@@ -126,7 +126,7 @@ describe('EmptySlot and FillSlot', () => {
           menus,
           new InMemoryMealCatalog([pasta]),
           { today: () => '2026-12-21' },
-          new NoServedHistory(),
+          new InMemoryServedHistory(menus),
         ),
         Math.random,
       ).run({

@@ -9,6 +9,10 @@ export class InMemoryWeekMenuRepository implements WeekMenuRepository {
     this.menus.set(menu.week.value, menu);
   }
 
+  all(): WeekMenu[] {
+    return [...this.menus.values()];
+  }
+
   async findByWeek(week: WeekId): Promise<WeekMenu | undefined> {
     return this.menus.get(week.value);
   }
