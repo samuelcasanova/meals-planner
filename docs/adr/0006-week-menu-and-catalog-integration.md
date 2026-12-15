@@ -5,7 +5,7 @@
 
 ## Context
 
-Planning needs meals' placement to generate a menu, and their names and categories to show it. Catalog owns all of that. Design: [planning-generate-draft](../../openspec/changes/planning-generate-draft/design.md).
+Planning needs meals' placement to generate a menu, and their names and categories to show it. Catalog owns all of that. Design: [planning-generate-draft](../../openspec/changes/archive/2026-12-15-planning-generate-draft/design.md).
 
 ## Decision
 

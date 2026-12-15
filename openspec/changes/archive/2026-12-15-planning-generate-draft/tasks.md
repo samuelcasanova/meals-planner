@@ -52,7 +52,7 @@ Each group ends with something that works end to end, except group 1, which is t
 ## 7. Decisions and release
 
 - [x] 7.1 Write `docs/adr/0006-week-menu-and-catalog-integration.md`; verify it lists options and why one won for design decisions 2–4
-- [ ] 7.2 Tag `v0.5.0`, deploy, run the smoke test; verify generating next week on the deployed app gives a draft with 14 slots
+- [x] 7.2 Tag `v0.5.0`, deploy, run the smoke test; verify generating next week on the deployed app gives a draft with 14 slots
 
 ## Workflow follow-up
 
