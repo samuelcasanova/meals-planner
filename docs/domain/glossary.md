@@ -25,16 +25,19 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Term | UI label | Meaning |
 |---|---|---|
 | Week | Semana | Monday to Sunday, identified by its Monday. |
-| Current week / next week | Semana actual / Semana siguiente | The two open weeks. Earlier weeks are past and read-only. |
+| Current week / next week | Semana actual / Semana siguiente | The week containing today's date (server's local date) and the one after it. |
+| Open week | — | The current or the next week. A week menu of an earlier week is read-only. |
 | Week menu | Menú semanal | The plan for one week: 14 slots. At most one per week. Aggregate root. |
-| Slot | — | One mealtime on one day of a week menu. Holds a meal or is empty. |
+| Slot | — | One mealtime on one day of a week menu. Holds a meal, is empty or is unfilled. |
 | Mealtime | Comida / Cena | `lunch` at 13:00 or `dinner` at 21:00. |
 | Empty slot | Sin plato | A slot deliberately left without a meal (eating out). Set only by a person; generation leaves it as it is. |
 | Draft | Borrador | Menu state before confirmation. Produces no shopping needs and no announcements. |
 | Confirmed | Confirmado | Menu state after confirmation. Stays editable; every change propagates. There is no way back to draft. |
+| Unfilled slot | Sin opciones | A slot generation found no meal for. Unlike an empty slot, generation tries it again. |
 | Pinned | Fijado | A slot that generation must leave as it is. |
-| Generate | Generar otro menú | Fill every slot of the next week's menu that is neither pinned nor empty, obeying the generation rules. Fails with a message rather than relaxing a rule. Result is a draft. |
+| Generate | Generar otro menú | Choose a meal for every slot of the next week's menu that is neither pinned nor empty, obeying the generation rules. Never relaxes a rule: a slot no meal fits is left unfilled. Result is a draft. |
 | Generation rules | — | Placement of each meal (mealtimes, weekdays, season, repeat gap), active meals only, no meal twice in a week. Hardcoded. |
+| Score | — | What ranks the meals allowed for a slot: weeks since last served (at most 8; never served counts as 8) plus a random amount from 0 up to but not including 3. The highest wins. |
 | Replace | Cambiar por otro | Put another meal in a slot. |
 | Suggestion | — | One of 5 replacement candidates not already in the week, same category first, then longest since served, each with a reason or warning. |
 | Move | Mover a… | Swap the meals (and pinned flags) of two slots. |

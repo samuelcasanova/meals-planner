@@ -1,7 +1,7 @@
 import { mealtimeValues, type Mealtime } from '../../shared-kernel/Mealtime.ts';
 import { InvalidPlacementError } from './InvalidPlacementError.ts';
 import { MealtimeRequiredError } from './MealtimeRequiredError.ts';
-import { weekdayValues, type Weekday } from './Weekday.ts';
+import { weekdayValues, type Weekday } from '../../shared-kernel/Weekday.ts';
 import { WeekdayRequiredError } from './WeekdayRequiredError.ts';
 
 const months = Array.from({ length: 12 }, (_, index) => index + 1);

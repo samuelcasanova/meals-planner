@@ -4,13 +4,13 @@ Each group ends with something that works end to end, except group 1, which is t
 
 ## 1. Weeks and the generator (domain)
 
-- [ ] 1.1 Move `Weekday` to the shared kernel and update Catalog and contracts imports; verify the full test suite and `architecture.test.ts` pass
-- [ ] 1.2 `WeekId` and `SlotRef` in the shared kernel; verify `WeekId.test.ts` (non-Monday rejected, `containing` on a Sunday, `next`, `days` across a month and year end)
-- [ ] 1.3 `Clock` port and `OpenWeeks`; verify `OpenWeeks.test.ts` (Sunday 20 Dec 2026 → 14 and 21 Dec; earlier week not open)
-- [ ] 1.4 `PlannableMeal` and `MenuGenerator` with the placement rules, active only, no meal twice; verify `MenuGenerator.test.ts` (mealtime/weekday, inactive, season per slot date across 28 Dec–3 Jan, taken meals excluded)
-- [ ] 1.5 Sequential pass: fewest candidates first, highest random score wins, slots without candidates left out; verify `MenuGenerator.test.ts` (Friday-only "Merluza" kept for Friday, no meal for Friday dinner leaves 13 chosen, 7 dinners with 2 meals leaves 5 out, different random sequences give different menus)
-- [ ] 1.6 `WeekMenu.generate` with its invariants; verify `WeekMenu.test.ts` (14 slots of its week, draft, meal twice rejected, slots missing from the assignment are unfilled)
-- [ ] 1.7 Glossary: add **Open week**, **Unfilled slot** (Sin opciones) and **Score**; **Slot** has three states; **Generate** leaves a slot unfilled instead of failing; verify they match both specs
+- [x] 1.1 Move `Weekday` to the shared kernel and update Catalog and contracts imports; verify the full test suite and `architecture.test.ts` pass
+- [x] 1.2 `WeekId` and `SlotRef` in the shared kernel; verify `WeekId.test.ts` (non-Monday rejected, `containing` on a Sunday, `next`, `days` across a month and year end)
+- [x] 1.3 `Clock` port and `OpenWeeks`; verify `OpenWeeks.test.ts` (Sunday 20 Dec 2026 → 14 and 21 Dec; earlier week not open)
+- [x] 1.4 `PlannableMeal` and `MenuGenerator` with the placement rules, active only, no meal twice; verify `MenuGenerator.test.ts` (mealtime/weekday, inactive, season per slot date across 28 Dec–3 Jan, taken meals excluded)
+- [x] 1.5 Sequential pass: fewest candidates first, highest random score wins, slots without candidates left out; verify `MenuGenerator.test.ts` (Friday-only "Merluza" kept for Friday, no meal for Friday dinner leaves 13 chosen, 7 dinners with 2 meals leaves 5 out, different random sequences give different menus)
+- [x] 1.6 `WeekMenu.generate` with its invariants; verify `WeekMenu.test.ts` (14 slots of its week, draft, meal twice rejected, slots missing from the assignment are unfilled)
+- [x] 1.7 Glossary: add **Open week**, **Unfilled slot** (Sin opciones) and **Score**; **Slot** has three states; **Generate** leaves a slot unfilled instead of failing; verify they match both specs
 
 ## 2. Generate the next week (API)
 

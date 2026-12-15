@@ -3,7 +3,7 @@ import type { CategoryValue } from '../domain/Category.ts';
 import { IngredientNotFoundError } from '../domain/IngredientNotFoundError.ts';
 import type { IngredientRepository } from '../domain/IngredientRepository.ts';
 import type { Meal } from '../domain/Meal.ts';
-import type { Weekday } from '../domain/Weekday.ts';
+import type { Weekday } from '../../shared-kernel/Weekday.ts';
 
 export interface MealView {
   id: string;

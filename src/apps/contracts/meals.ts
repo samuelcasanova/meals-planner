@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ingredientSchema } from './ingredients.ts';
 import { categoryValues } from '../../contexts/catalog/domain/Category.ts';
 import { Placement as CatalogPlacement, repeatGapValues } from '../../contexts/catalog/domain/Placement.ts';
-import { weekdayValues } from '../../contexts/catalog/domain/Weekday.ts';
+import { weekdayValues } from '../../contexts/shared-kernel/Weekday.ts';
 import { mealtimeValues } from '../../contexts/shared-kernel/Mealtime.ts';
 
 export const placementSchema = z.object({
