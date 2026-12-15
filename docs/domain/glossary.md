@@ -39,8 +39,9 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Generate | Generar otro menú | Choose meals for the slots of the next week's menu, by the generation rules. |
 | Generation rules | — | The rules that decide which meals may fill a slot. Hardcoded. |
 | Score | — | What ranks the meals allowed for a slot: the highest wins. |
-| Replace | Cambiar por otro | Put another meal in a slot. |
-| Suggestion | — | One of 5 replacement candidates not already in the week, same category first, then longest since served, each with a reason or warning. |
+| Replace | Cambiar por otro / Elegir plato | Put a replacement in any slot of an open week's menu, whether it holds a meal, is empty or is unfilled. A pinned slot stays pinned. The label is Elegir plato when the slot has no meal. |
+| Replacement | — | An active meal that is not already in the week's menu. It may break a generation rule, and the slot then shows a rule warning. |
+| Suggestion | — | One of up to 5 replacements offered for a slot: those that break no rule first, then those of the category of the meal in the slot, then those served longest ago (never served counts longest); ties in random order. Each shows a reason or its rule warnings. |
 | Move | Mover a… | Swap the meals (and pinned flags) of two slots. |
 | Rule warning | — | A generation rule (mealtime, weekday, season or repeat gap) that the meal in a slot breaks, however it got there. Follows the meal's current placement, so a later edit in Catalog can add or clear it. Shown, never blocking; an inactive meal has none. The only blocking rule is a meal twice in the same week. |
 | Undo | Deshacer | Reverts the last replace or move (one level). |

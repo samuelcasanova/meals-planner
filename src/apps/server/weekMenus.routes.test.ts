@@ -86,6 +86,100 @@ describe('/api/week-menus', () => {
     });
   });
 
+  describe('replacing', () => {
+    const slotUrl = (action: string, date = '2026-12-21', mealtime = 'lunch', week = '2026-12-21') =>
+      `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}`;
+    const replace = (mealId: string, date?: string, mealtime?: string, week?: string) =>
+      server.inject({ method: 'POST', url: slotUrl('replace', date, mealtime, week), payload: { mealId } });
+    const suggestions = (date?: string, mealtime?: string) =>
+      server.inject({ method: 'GET', url: slotUrl('suggestions', date, mealtime) });
+    const mealNamed = async (name: string, placement?: object) => (await addMeal(name, placement)).json();
+    const slotOf = (menu: { slots: { date: string; mealtime: string }[] }, date: string, mealtime: string) =>
+      menu.slots.find((slot) => slot.date === date && slot.mealtime === mealtime);
+
+    it('replaces the meal of a slot and shows the warnings of the new one', async () => {
+      await generate('2026-12-21');
+      const cocido = await mealNamed('Cocido', {
+        mealtimes: ['lunch'],
+        weekdays: ['tuesday'],
+        season: [],
+        repeatGap: 2,
+      });
+
+      const response = await replace(cocido.id, '2026-12-21', 'dinner');
+
+      expect(response.statusCode).toBe(200);
+      expect(slotOf(response.json(), '2026-12-21', 'dinner')).toMatchObject({
+        state: 'meal',
+        meal: { name: 'Cocido' },
+        warnings: ['mealtime', 'weekday'],
+      });
+    });
+
+    it('answers 409 meal-already-in-week for a meal in another slot', async () => {
+      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      const menu = (await generate('2026-12-21')).json();
+      const paella = slotOf(menu, '2026-12-27', 'lunch') as unknown as { meal: { id: string } };
+
+      const response = await replace(paella.meal.id, '2026-12-21', 'lunch');
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('meal-already-in-week');
+    });
+
+    it('answers 409 meal-inactive for a deactivated meal', async () => {
+      const fabada = await mealNamed('Fabada');
+      await server.inject({ method: 'POST', url: `/api/meals/${fabada.id}/deactivate` });
+      await generate('2026-12-21');
+
+      const response = await replace(fabada.id);
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe('meal-inactive');
+    });
+
+    it('answers 404 meal-not-found for a meal the catalog does not have', async () => {
+      await generate('2026-12-21');
+
+      const response = await replace('8b0f2c9e-6c52-4f49-9d6f-1a2b3c4d5e6f');
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('meal-not-found');
+    });
+
+    it('answers 409 week-not-open and 404 week-menu-not-found like the other slot changes', async () => {
+      expect((await replace('x', '2026-12-07', 'lunch', '2026-12-07')).json().code).toBe('week-not-open');
+      expect((await replace('x')).json().code).toBe('week-menu-not-found');
+    });
+
+    it('suggests meals that are not in the week, with their reasons', async () => {
+      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      await generate('2026-12-21');
+      const tortilla = await mealNamed('Tortilla');
+
+      const response = await suggestions('2026-12-21', 'dinner');
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual([
+        {
+          meal: { id: tortilla.id, name: 'Tortilla', category: 'green' },
+          sameCategory: false,
+          weeksSinceServed: null,
+          warnings: [],
+        },
+      ]);
+    });
+
+    it('answers 404 slot-not-found when suggesting for a date outside the week', async () => {
+      await generate('2026-12-21');
+
+      const response = await suggestions('2026-12-28', 'lunch');
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('slot-not-found');
+    });
+  });
+
   describe('pinning', () => {
     const pin = (week: string, date: string, mealtime: string, action = 'pin') =>
       server.inject({ method: 'POST', url: `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}` });

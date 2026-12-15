@@ -214,3 +214,83 @@ describe('WeekMenu empty and fill', () => {
     expect(() => menu.fill(friday, lentejas)).toThrow(MealTwiceInWeekError);
   });
 });
+
+describe('WeekMenu.replace', () => {
+  const monday = SlotRef.from('2026-12-21', 'lunch');
+  const thursday = SlotRef.from('2026-12-24', 'dinner');
+  const friday = SlotRef.from('2026-12-25', 'dinner');
+  const lentejas = MealId.generate();
+  const pizza = MealId.generate();
+  const menu = WeekMenu.generate(
+    week,
+    new Map([
+      [monday.key, lentejas],
+      [thursday.key, pizza],
+    ]),
+  );
+  const stateAt = (of: WeekMenu, ref: SlotRef) => of.slots.find((slot) => slot.ref.equals(ref))!.state;
+
+  it('Replaced slot stays pinned', () => {
+    const tortilla = MealId.generate();
+
+    const replaced = menu.pin(monday).replace(monday, tortilla);
+
+    expect(stateAt(replaced, monday)).toEqual({ kind: 'meal', mealId: tortilla, pinned: true });
+    expect(replaced.mealIds().has(lentejas.value)).toBe(false);
+  });
+
+  it('keeps an unpinned slot unpinned', () => {
+    const tortilla = MealId.generate();
+
+    expect(stateAt(menu.replace(monday, tortilla), monday)).toEqual({ kind: 'meal', mealId: tortilla, pinned: false });
+  });
+
+  it('Unfilled slot given a chosen meal', () => {
+    const tortilla = MealId.generate();
+
+    expect(stateAt(menu.replace(friday, tortilla), friday)).toEqual({ kind: 'meal', mealId: tortilla, pinned: false });
+  });
+
+  it('gives an empty slot a chosen meal, unpinned', () => {
+    const tortilla = MealId.generate();
+
+    expect(stateAt(menu.empty(friday).replace(friday, tortilla), friday)).toEqual({
+      kind: 'meal',
+      mealId: tortilla,
+      pinned: false,
+    });
+  });
+
+  it('rejects a meal already in another slot of the week', () => {
+    expect(() => menu.replace(monday, pizza)).toThrow(MealTwiceInWeekError);
+  });
+
+  it('accepts the meal the slot already holds', () => {
+    expect(stateAt(menu.replace(monday, lentejas), monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
+  });
+
+  it('cannot replace a slot of another week', () => {
+    expect(() => menu.replace(SlotRef.from('2026-12-28', 'lunch'), MealId.generate())).toThrow(SlotNotInWeekError);
+  });
+
+  it('leaves the original menu as it was', () => {
+    menu.replace(monday, MealId.generate());
+
+    expect(stateAt(menu, monday)).toEqual({ kind: 'meal', mealId: lentejas, pinned: false });
+  });
+});
+
+describe('WeekMenu.mealAt', () => {
+  const monday = SlotRef.from('2026-12-21', 'lunch');
+  const lentejas = MealId.generate();
+  const menu = WeekMenu.generate(week, new Map([[monday.key, lentejas]]));
+
+  it('gives the meal of a slot, or nothing when it has none', () => {
+    expect(menu.mealAt(monday)).toBe(lentejas);
+    expect(menu.mealAt(SlotRef.from('2026-12-22', 'lunch'))).toBeUndefined();
+  });
+
+  it('cannot look at a slot of another week', () => {
+    expect(() => menu.mealAt(SlotRef.from('2026-12-28', 'lunch'))).toThrow(SlotNotInWeekError);
+  });
+});

@@ -13,6 +13,7 @@ import {
   fetchOpenWeekMenus,
   generateWeekMenu,
   openWeekMenusQueryKey,
+  replaceMeal,
   type SlotAction,
 } from './weekMenusApi.ts';
 
@@ -34,7 +35,7 @@ function SlotRow({ slot, onOpen }: { slot: WeekMenuSlot; onOpen: () => void }) {
           <>
             <span className={styles.mealText}>
               <span className={styles.mealName}>{slot.meal.name}</span>
-              <RuleWarnings slot={slot} />
+              <RuleWarnings warnings={slot.warnings} slot={slot} />
             </span>
             {slot.pinned && (
               <span className={styles.pinned}>
@@ -80,6 +81,11 @@ export function MenuSemanal() {
   const slotChange = useMutation({
     mutationFn: ({ week, slot, action }: { week: string; slot: WeekMenuSlot; action: SlotAction }) =>
       changeSlot(week, slot, action),
+    onSuccess: refresh,
+  });
+  const replace = useMutation({
+    mutationFn: ({ week, slot, mealId }: { week: string; slot: WeekMenuSlot; mealId: string }) =>
+      replaceMeal(week, slot, mealId),
     onSuccess: refresh,
   });
 
@@ -132,8 +138,10 @@ export function MenuSemanal() {
       {shown && openedSlot && (
         <SlotPanel
           slot={openedSlot}
-          isChanging={slotChange.isPending}
+          week={shown.week}
+          isChanging={slotChange.isPending || replace.isPending}
           onAction={(action) => slotChange.mutateAsync({ week: shown.week, slot: openedSlot, action })}
+          onReplace={(mealId) => replace.mutateAsync({ week: shown.week, slot: openedSlot, mealId })}
           onClose={() => setOpened(undefined)}
         />
       )}

@@ -12,13 +12,13 @@ Each group ends with something usable on the Menú semanal screen. Tests that pr
 
 ## 2. Replace with a suggestion
 
-- [ ] 2.1 `WeekMenu.replace`; verify `WeekMenu.test.ts` (pin kept, unfilled slot, meal already in the week rejected)
-- [ ] 2.2 `MealSuggester`; verify `MealSuggester.test.ts` (the four scenarios of "Suggestions for a slot", random ties, slot without a meal)
-- [ ] 2.3 `ReplaceMeal` with `MealInactiveError` and `MealNotFoundError`; verify `ReplaceMeal.test.ts` (rule-breaking meal accepted with its warnings, inactive rejected)
-- [ ] 2.4 `SuggestMeals`, sharing the open week and menu checks with `ChangeOpenWeekMenu`; verify `SuggestMeals.test.ts`
-- [ ] 2.5 `GET …/suggestions` and `POST …/replace` with their errors; verify `weekMenus.routes.test.ts`
-- [ ] 2.6 Cambiar por otro / Elegir plato in the panel, with reasons, warnings and Usar; verify `MenuSemanal.test.tsx`
-- [ ] 2.7 Glossary: add **Replacement**; update **Replace** (any slot, label Elegir plato) and **Suggestion** (new order); verify they match the spec
+- [x] 2.1 `WeekMenu.replace`; verify `WeekMenu.test.ts` (pin kept, unfilled slot, meal already in the week rejected)
+- [x] 2.2 `MealSuggester`; verify `MealSuggester.test.ts` (the four scenarios of "Suggestions for a slot", random ties, slot without a meal)
+- [x] 2.3 `ReplaceMeal` with `MealInactiveError` and `MealNotFoundError`; verify `ReplaceMeal.test.ts` (rule-breaking meal accepted with its warnings, inactive rejected)
+- [x] 2.4 `SuggestMeals`, sharing the open week and menu checks with `ChangeOpenWeekMenu`; verify `SuggestMeals.test.ts`
+- [x] 2.5 `GET …/suggestions` and `POST …/replace` with their errors; verify `weekMenus.routes.test.ts`
+- [x] 2.6 Cambiar por otro / Elegir plato in the panel, with reasons, warnings and Usar; verify `MenuSemanal.test.tsx`
+- [x] 2.7 Glossary: add **Replacement**; update **Replace** (any slot, label Elegir plato) and **Suggestion** (new order); verify they match the spec
 
 ## 3. Search replacements
 

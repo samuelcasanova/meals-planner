@@ -1,4 +1,5 @@
-import type { WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import type { Suggestion, WeekMenuSlot } from '../../contracts/weekMenus.ts';
+import { categoryLabels } from '../shared/categories.ts';
 
 type RuleWarning = WeekMenuSlot['warnings'][number];
 
@@ -46,4 +47,13 @@ export function formatRuleWarning(warning: RuleWarning, slot: Pick<WeekMenuSlot,
     case 'repeat-gap':
       return 'Aún no toca repetirlo';
   }
+}
+
+export function formatSuggestionReason({ meal, sameCategory, weeksSinceServed }: Suggestion): string {
+  const colour = sameCategory ? 'Mismo color' : categoryLabels[meal.category as keyof typeof categoryLabels];
+  const served =
+    weeksSinceServed === null
+      ? 'aún no servido'
+      : `hace ${weeksSinceServed} ${weeksSinceServed === 1 ? 'semana' : 'semanas'}`;
+  return `${colour} · ${served}`;
 }

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import styles from './MenuSemanal.module.css';
+import { ReplacementPicker } from './ReplacementPicker.tsx';
 import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotChangeRejectedError } from './SlotChangeRejectedError.ts';
 import { formatDayHeading } from './weekLabels.ts';
@@ -9,30 +10,39 @@ import type { SlotAction } from './weekMenusApi.ts';
 
 interface SlotPanelProps {
   slot: WeekMenuSlot;
+  week: string;
   isChanging: boolean;
   onAction: (action: SlotAction) => Promise<unknown>;
+  onReplace: (mealId: string) => Promise<unknown>;
   onClose: () => void;
 }
 
 const slotTitles = { empty: 'Comemos fuera', unfilled: 'Sin opciones' } as const;
 
-export function SlotPanel({ slot, isChanging, onAction, onClose }: SlotPanelProps) {
+const rejectionMessages: Record<string, string> = {
+  'no-meal-fits': 'No hay ningún plato que quepa en este hueco.',
+  'meal-already-in-week': 'Ese plato ya está en la semana.',
+  'meal-inactive': 'Ese plato está desactivado.',
+};
+
+export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onClose }: SlotPanelProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [failure, setFailure] = useState<string>();
+  const [choosing, setChoosing] = useState(false);
 
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
 
-  const act = async (action: SlotAction) => {
+  const attempt = async (change: () => Promise<unknown>) => {
     setFailure(undefined);
     try {
-      await onAction(action);
+      await change();
       dialog.current?.close();
     } catch (error) {
-      const noMealFits = error instanceof SlotChangeRejectedError && error.code === 'no-meal-fits';
-      setFailure(noMealFits ? 'No hay ningún plato que quepa en este hueco.' : 'No se pudo cambiar el hueco.');
+      const code = error instanceof SlotChangeRejectedError ? error.code : undefined;
+      setFailure((code && rejectionMessages[code]) || 'No se pudo cambiar el hueco.');
     }
   };
 
@@ -41,7 +51,7 @@ export function SlotPanel({ slot, isChanging, onAction, onClose }: SlotPanelProp
       type="button"
       className={primary ? styles.primary : styles.secondary}
       disabled={isChanging}
-      onClick={() => act(action)}
+      onClick={() => attempt(() => onAction(action))}
     >
       {label}
     </button>
@@ -55,16 +65,30 @@ export function SlotPanel({ slot, isChanging, onAction, onClose }: SlotPanelProp
       <p className={styles.dialogDetail}>
         {formatDayHeading(slot.date)} · {mealtimeLabels[slot.mealtime]}
       </p>
-      <RuleWarnings slot={slot} />
+      <RuleWarnings warnings={slot.warnings} slot={slot} />
       {failure && <p role="alert">{failure}</p>}
-      <div className={styles.dialogActions}>
-        <button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>
-          Cerrar
-        </button>
-        {slot.state === 'meal' && button(slot.pinned ? 'unpin' : 'pin', slot.pinned ? 'Quitar fijado' : 'Fijar')}
-        {slot.state !== 'empty' && button('empty', 'Comemos fuera')}
-        {slot.state !== 'meal' && button('fill', 'Poner plato', true)}
-      </div>
+      {choosing ? (
+        <ReplacementPicker
+          week={week}
+          slot={slot}
+          title={slot.state === 'meal' ? 'Cambiar por otro' : 'Elegir plato'}
+          isChanging={isChanging}
+          onUse={(mealId) => attempt(() => onReplace(mealId))}
+          onBack={() => setChoosing(false)}
+        />
+      ) : (
+        <div className={styles.dialogActions}>
+          <button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>
+            Cerrar
+          </button>
+          {slot.state === 'meal' && button(slot.pinned ? 'unpin' : 'pin', slot.pinned ? 'Quitar fijado' : 'Fijar')}
+          <button type="button" className={styles.secondary} onClick={() => setChoosing(true)}>
+            {slot.state === 'meal' ? 'Cambiar por otro' : 'Elegir plato'}
+          </button>
+          {slot.state !== 'empty' && button('empty', 'Comemos fuera')}
+          {slot.state !== 'meal' && button('fill', 'Poner plato', true)}
+        </div>
+      )}
     </dialog>
   );
 }

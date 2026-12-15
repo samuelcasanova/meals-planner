@@ -95,8 +95,21 @@ export class WeekMenu {
     return this.withSlot(ref, () => chosenState(mealId));
   }
 
+  replace(ref: SlotRef, mealId: MealId): WeekMenu {
+    return this.withSlot(ref, (state) => ({
+      kind: 'meal',
+      mealId,
+      pinned: state.kind === 'meal' && state.pinned,
+    }));
+  }
+
   ensureCanFill(ref: SlotRef): void {
     if (this.slotAt(ref).state.kind === 'meal') throw new SlotHasMealError(ref.key);
+  }
+
+  mealAt(ref: SlotRef): MealId | undefined {
+    const { state } = this.slotAt(ref);
+    return state.kind === 'meal' ? state.mealId : undefined;
   }
 
   mealIds(): Set<string> {

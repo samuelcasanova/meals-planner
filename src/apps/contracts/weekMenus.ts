@@ -24,6 +24,17 @@ export const openWeekMenusSchema = z.object({
   next: z.object({ week: z.string(), menu: weekMenuSchema.nullable() }),
 });
 
+export const replaceMealSchema = z.object({ mealId: z.string() });
+
+export const suggestionSchema = z.object({
+  meal: z.object({ id: z.string(), name: z.string(), category: z.string() }),
+  sameCategory: z.boolean(),
+  weeksSinceServed: z.number().nullable(),
+  warnings: z.array(z.enum(ruleWarningValues)),
+});
+
+export const suggestionsSchema = z.array(suggestionSchema);
+
 export const weekMenuErrorSchema = z.object({
   code: z.enum([
     'invalid-week',
@@ -35,10 +46,14 @@ export const weekMenuErrorSchema = z.object({
     'slot-has-no-meal',
     'slot-has-meal',
     'no-meal-fits',
+    'meal-not-found',
+    'meal-already-in-week',
+    'meal-inactive',
   ]),
   message: z.string(),
 });
 
+export type Suggestion = z.infer<typeof suggestionSchema>;
 export type WeekMenuErrorCode = z.infer<typeof weekMenuErrorSchema>['code'];
 export type WeekMenu = z.infer<typeof weekMenuSchema>;
 export type OpenWeekMenus = z.infer<typeof openWeekMenusSchema>;

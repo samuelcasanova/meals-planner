@@ -178,6 +178,8 @@
   border-radius: var(--radius-card);
   background: var(--color-surface);
   color: var(--color-text);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
 }
 
 .dialog::backdrop {
@@ -220,5 +222,41 @@
 .dialogDetail {
   margin: 0 0 12px;
   font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.pickerTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+}
+
+.choices {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 0;
+}
+
+.choice + .choice {
+  border-top: 1px solid var(--color-border);
+}
+
+.choiceText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.reason {
+  font-size: 12px;
   color: var(--color-text-muted);
 }
