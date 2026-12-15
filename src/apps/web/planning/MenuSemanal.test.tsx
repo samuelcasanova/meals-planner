@@ -258,6 +258,17 @@ describe('MenuSemanal', () => {
       });
     });
 
+    it('takes no second tap while a change is on its way', async () => {
+      const fetchMock = renderMenu(slotsOf(asEmpty));
+      const panel = await openFirstRow();
+      fetchMock.mockImplementation(() => new Promise<Response>(() => {}));
+
+      await userEvent.click(within(panel).getByRole('button', { name: 'Poner plato' }));
+      await userEvent.click(within(panel).getByRole('button', { name: 'Poner plato' }));
+
+      expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+    });
+
     it('says when nothing fits and keeps the panel open', async () => {
       renderMenu(slotsOf(asEmpty), undefined, { status: 422, code: 'no-meal-fits' });
 

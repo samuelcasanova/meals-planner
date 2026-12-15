@@ -5,6 +5,7 @@ import type { Database } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDatabase } from '../../../platform/sqlite/openDatabase.ts';
 import { MealId } from '../../shared-kernel/MealId.ts';
+import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import { WeekMenu } from '../domain/WeekMenu.ts';
 import type { WeekMenuRepository } from '../domain/WeekMenuRepository.ts';
@@ -54,6 +55,17 @@ describe.each<[string, () => WeekMenuRepository]>([
     expect(await repository.findByWeek(week)).toEqual(menu);
   });
 
+  it('keeps which slots are empty and which are pinned', async () => {
+    const monday = SlotRef.from('2026-12-21', 'lunch');
+    const menu = WeekMenu.generate(week, new Map([[monday.key, MealId.generate()]]))
+      .pin(monday)
+      .empty(SlotRef.from('2026-12-26', 'dinner'));
+
+    await repository.save(menu);
+
+    expect(await repository.findByWeek(week)).toEqual(menu);
+  });
+
   it('replaces the menu of a week saved again', async () => {
     await repository.save(WeekMenu.generate(week, new Map([['2026-12-21 lunch', MealId.generate()]])));
     const again = WeekMenu.generate(week, new Map([['2026-12-22 dinner', MealId.generate()]]));
@@ -76,12 +88,15 @@ describe.each<[string, () => WeekMenuRepository]>([
 describe('SqliteWeekMenuRepository safety net', () => {
   it('refuses a meal in two slots of a week', async () => {
     const repository = openSqliteRepository();
-    await repository.save(WeekMenu.generate(week, new Map()));
-    const insert = database.prepare(
-      "INSERT INTO week_menu_slots (week, date, mealtime, meal_id, pinned, empty) VALUES (?, ?, ?, 'm1', 0, 0)",
+    const lentejas = MealId.generate();
+    await repository.save(WeekMenu.generate(week, new Map([['2026-12-21 lunch', lentejas]])));
+    const putMeal = database.prepare(
+      'UPDATE week_menu_slots SET meal_id = ? WHERE week = ? AND date = ? AND mealtime = ?',
     );
 
-    expect(() => insert.run(week.value, '2026-12-21', 'lunch')).toThrow(/UNIQUE/);
+    expect(() => putMeal.run(lentejas.value, week.value, '2026-12-22', 'dinner')).toThrow(
+      /UNIQUE.*week_menu_slots\.meal_id/,
+    );
   });
 
   it('keeps a menu across restarts', async () => {

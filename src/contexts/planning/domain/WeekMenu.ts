@@ -7,6 +7,7 @@ import { SlotNotInWeekError } from './SlotNotInWeekError.ts';
 import { InvalidWeekMenuError } from './InvalidWeekMenuError.ts';
 import type { Assignment } from './MenuGenerator.ts';
 import { MealTwiceInWeekError } from './MealTwiceInWeekError.ts';
+import { menuStatusValues, type MenuStatus } from './MenuStatus.ts';
 
 export type SlotState = { kind: 'meal'; mealId: MealId; pinned: boolean } | { kind: 'empty' } | { kind: 'unfilled' };
 
@@ -14,8 +15,6 @@ export interface Slot {
   ref: SlotRef;
   state: SlotState;
 }
-
-export type MenuStatus = 'draft';
 
 export interface StoredSlot {
   date: string;
@@ -54,7 +53,8 @@ export class WeekMenu {
   }
 
   static from(stored: { week: string; status: string; slots: readonly StoredSlot[] }): WeekMenu {
-    if (stored.status !== 'draft') throw new InvalidWeekMenuError(`unknown status "${stored.status}"`);
+    const status = menuStatusValues.find((value) => value === stored.status);
+    if (status === undefined) throw new InvalidWeekMenuError(`unknown status "${stored.status}"`);
     const week = WeekId.from(stored.week);
     const byKey = new Map(stored.slots.map((slot) => [`${slot.date} ${slot.mealtime}`, slot]));
     const slots = SlotRef.allOf(week).map((ref) => {
@@ -63,7 +63,7 @@ export class WeekMenu {
       return toSlot(ref, slot);
     });
     if (byKey.size !== slots.length) throw new InvalidWeekMenuError('it has slots outside its week');
-    return new WeekMenu(week, 'draft', slots);
+    return new WeekMenu(week, status, slots);
   }
 
   static generate(week: WeekId, assignment: Assignment): WeekMenu {

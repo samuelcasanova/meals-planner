@@ -8,13 +8,14 @@ import type { SlotAction } from './weekMenusApi.ts';
 
 interface SlotPanelProps {
   slot: WeekMenuSlot;
+  isChanging: boolean;
   onAction: (action: SlotAction) => Promise<unknown>;
   onClose: () => void;
 }
 
 const slotTitles = { empty: 'Comemos fuera', unfilled: 'Sin opciones' } as const;
 
-export function SlotPanel({ slot, onAction, onClose }: SlotPanelProps) {
+export function SlotPanel({ slot, isChanging, onAction, onClose }: SlotPanelProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [failure, setFailure] = useState<string>();
@@ -35,7 +36,12 @@ export function SlotPanel({ slot, onAction, onClose }: SlotPanelProps) {
   };
 
   const button = (action: SlotAction, label: string, primary = false) => (
-    <button type="button" className={primary ? styles.primary : styles.secondary} onClick={() => act(action)}>
+    <button
+      type="button"
+      className={primary ? styles.primary : styles.secondary}
+      disabled={isChanging}
+      onClick={() => act(action)}
+    >
       {label}
     </button>
   );
@@ -54,7 +60,7 @@ export function SlotPanel({ slot, onAction, onClose }: SlotPanelProps) {
           Cerrar
         </button>
         {slot.state === 'meal' && button(slot.pinned ? 'unpin' : 'pin', slot.pinned ? 'Quitar fijado' : 'Fijar')}
-        {slot.state !== 'empty' && button('empty', 'Comemos fuera', slot.state === 'unfilled')}
+        {slot.state !== 'empty' && button('empty', 'Comemos fuera')}
         {slot.state !== 'meal' && button('fill', 'Poner plato', true)}
       </div>
     </dialog>

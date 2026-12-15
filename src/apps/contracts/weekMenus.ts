@@ -1,17 +1,19 @@
 import { z } from 'zod';
+import { menuStatusValues } from '../../contexts/planning/domain/MenuStatus.ts';
+import { slotStateKindValues } from '../../contexts/planning/domain/SlotStateKind.ts';
 import { mealtimeValues } from '../../contexts/shared-kernel/Mealtime.ts';
 
 export const slotSchema = z.object({
   date: z.string(),
   mealtime: z.enum(mealtimeValues),
-  state: z.enum(['meal', 'empty', 'unfilled']),
+  state: z.enum(slotStateKindValues),
   pinned: z.boolean(),
   meal: z.object({ id: z.string(), name: z.string(), category: z.string() }).nullable(),
 });
 
 export const weekMenuSchema = z.object({
   week: z.string(),
-  status: z.enum(['draft']),
+  status: z.enum(menuStatusValues),
   slots: z.array(slotSchema),
 });
 

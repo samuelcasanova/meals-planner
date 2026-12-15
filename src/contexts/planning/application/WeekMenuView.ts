@@ -1,12 +1,14 @@
 import { MealMissingFromCatalogError } from '../domain/MealMissingFromCatalogError.ts';
 import type { CatalogEntry } from '../domain/MealCatalog.ts';
-import type { MenuStatus, WeekMenu } from '../domain/WeekMenu.ts';
+import type { MenuStatus } from '../domain/MenuStatus.ts';
+import type { SlotStateKind } from '../domain/SlotStateKind.ts';
+import type { WeekMenu } from '../domain/WeekMenu.ts';
 import type { Mealtime } from '../../shared-kernel/Mealtime.ts';
 
 export interface SlotView {
   date: string;
   mealtime: Mealtime;
-  state: 'meal' | 'empty' | 'unfilled';
+  state: SlotStateKind;
   pinned: boolean;
   meal: { id: string; name: string; category: string } | null;
 }

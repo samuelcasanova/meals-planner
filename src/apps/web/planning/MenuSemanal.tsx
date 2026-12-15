@@ -32,7 +32,11 @@ function SlotRow({ slot, onOpen }: { slot: WeekMenuSlot; onOpen: () => void }) {
         {slot.meal ? (
           <>
             <span className={styles.mealName}>{slot.meal.name}</span>
-            {slot.pinned && <span className={styles.pinned}>fijado</span>}
+            {slot.pinned && (
+              <span className={styles.pinned}>
+                <span aria-hidden="true">📌 </span>fijado
+              </span>
+            )}
             <span className={styles.category}>{categoryLabels[slot.meal.category as keyof typeof categoryLabels]}</span>
           </>
         ) : (
@@ -127,6 +131,7 @@ export function MenuSemanal() {
       {openedSlot && (
         <SlotPanel
           slot={openedSlot}
+          isChanging={slotChange.isPending}
           onAction={(action) => slotChange.mutateAsync({ slot: openedSlot, action })}
           onClose={() => setOpened(undefined)}
         />

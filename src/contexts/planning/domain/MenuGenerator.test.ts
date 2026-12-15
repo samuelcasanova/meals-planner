@@ -84,10 +84,12 @@ describe('MenuGenerator sequential pass', () => {
     const merluza = meal({ mealtimes: ['dinner'], weekdays: ['monday', 'friday'] });
     const others = manyMeals(30, { weekdays: ['monday'], mealtimes: ['dinner'] });
 
-    for (let run = 0; run < 20; run++) {
-      const chosen = generator.choose(slots, [merluza, ...others], noneTaken, noneServed, Math.random);
-      expect(chosen.get('2026-12-25 dinner')?.value).toBe(merluza.id.value);
-    }
+    const merluzaScoresHighest = sequence(0.99, ...others.map(() => 0));
+
+    const chosen = generator.choose(slots, [merluza, ...others], noneTaken, noneServed, merluzaScoresHighest);
+
+    expect(chosen.get('2026-12-25 dinner')).toBe(merluza.id);
+    expect(chosen.has('2026-12-21 dinner')).toBe(true);
   });
 
   it('leaves out a slot no meal allows and fills the other 13', () => {

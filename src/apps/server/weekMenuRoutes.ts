@@ -20,9 +20,12 @@ import { WeekNotNextError } from '../../contexts/planning/domain/WeekNotNextErro
 import { InvalidDateError } from '../../contexts/shared-kernel/InvalidDateError.ts';
 import { InvalidWeekError } from '../../contexts/shared-kernel/InvalidWeekError.ts';
 import { mealtimeValues } from '../../contexts/shared-kernel/Mealtime.ts';
-import { openWeekMenusSchema, weekMenuErrorSchema, weekMenuSchema } from '../contracts/weekMenus.ts';
-
-type WeekMenuErrorCode = z.infer<typeof weekMenuErrorSchema>['code'];
+import {
+  openWeekMenusSchema,
+  weekMenuErrorSchema,
+  weekMenuSchema,
+  type WeekMenuErrorCode,
+} from '../contracts/weekMenus.ts';
 
 const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409 | 422, WeekMenuErrorCode][] = [
   [InvalidWeekError, 400, 'invalid-week'],
@@ -85,6 +88,7 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
             400: weekMenuErrorSchema,
             404: weekMenuErrorSchema,
             409: weekMenuErrorSchema,
+            422: weekMenuErrorSchema,
           },
         },
       },
