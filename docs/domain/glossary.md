@@ -13,7 +13,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Ingredient | Ingrediente | Something worth remembering to buy when its meal is in the menu. Not a recipe line: staples kept at home are left out. Entity in the closed ingredient list. |
 | Placement | Dónde puede ir | Where the generator may put a meal: allowed mealtimes, allowed weekdays, season and repeat gap. |
 | Season | Temporada | Months in which a meal may be generated. |
-| Repeat gap | No repetir hasta pasadas N semanas | How many weeks must pass before a served meal may be generated again. |
+| Repeat gap | No repetir hasta pasadas N semanas | How many weeks after being served a meal may be generated again. |
 | Announcement setting | Aviso | Optional per meal: kind (`defrost` Descongelar, `soak` Poner en remojo, `other` Otra cosa), lead time in hours before the slot, spoken text (default generated from kind, meal and day). |
 | Active / inactive | Activo | Whether a meal may be chosen for a slot, by generation or as a suggestion. |
 | Deactivate | Desactivar | Makes a meal inactive. The meal stays in the catalog. |

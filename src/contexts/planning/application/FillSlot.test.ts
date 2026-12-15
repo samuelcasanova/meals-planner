@@ -46,17 +46,13 @@ describe('EmptySlot and FillSlot', () => {
 
   it('Eating out', async () => {
     const lentejas = entry('Lentejas');
-    const key = SlotRef.from(thursday.date, thursday.mealtime).key;
-    await menus.save(
-      WeekMenu.generate(nextWeek, new Map([[key, lentejas.meal.id]])).pin(
-        SlotRef.from(thursday.date, thursday.mealtime),
-      ),
-    );
+    const slot = SlotRef.from(thursday.date, thursday.mealtime);
+    await menus.save(WeekMenu.generate(nextWeek, new Map([[slot.key, lentejas.meal.id]])).pin(slot));
 
     const view = await new EmptySlot(menus, { all: async () => [lentejas] }, clock).run(thursday);
 
     expect(slotAt(view, thursday)).toMatchObject({ state: 'empty', pinned: false, meal: null });
-    expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(0);
+    expect(view.slots.some(({ meal }) => meal?.name === 'Lentejas')).toBe(false);
   });
 
   it('Back home for dinner', async () => {

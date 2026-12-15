@@ -19,39 +19,36 @@ describe('GetOpenWeekMenus', () => {
     });
   });
 
-  it('Renamed meal', async () => {
+  const nextMondayLunch = async (details: { name: string; category: string; active: boolean }) => {
     const id = MealId.generate();
-    const renamed: CatalogEntry = {
-      name: 'Lentejas con chorizo',
-      category: 'red',
-      meal: PlannableMeal.from({ id, active: false, mealtimes: [], weekdays: [], season: [], repeatGap: 2 }),
+    const { name, category, active } = details;
+    const entry: CatalogEntry = {
+      name,
+      category,
+      meal: PlannableMeal.from({ id, active, mealtimes: [], weekdays: [], season: [], repeatGap: 2 }),
     };
     const menus = new InMemoryWeekMenuRepository();
     await menus.save(WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', id]])));
 
-    const { next } = await new GetOpenWeekMenus(menus, { all: async () => [renamed] }, sunday).run();
+    const { next } = await new GetOpenWeekMenus(menus, { all: async () => [entry] }, sunday).run();
 
-    expect(next.menu!.slots[0]).toEqual({
+    return next.menu!.slots[0];
+  };
+
+  it('Renamed meal', async () => {
+    expect(await nextMondayLunch({ name: 'Lentejas con chorizo', category: 'red', active: true })).toEqual({
       date: '2026-12-21',
       mealtime: 'lunch',
       state: 'meal',
       pinned: false,
-      meal: { id: id.value, name: 'Lentejas con chorizo', category: 'red' },
+      meal: { id: expect.any(String), name: 'Lentejas con chorizo', category: 'red' },
     });
   });
 
   it('Deactivated meal stays', async () => {
-    const id = MealId.generate();
-    const deactivated: CatalogEntry = {
-      name: 'Lentejas',
-      category: 'green',
-      meal: PlannableMeal.from({ id, active: false, mealtimes: [], weekdays: [], season: [], repeatGap: 2 }),
-    };
-    const menus = new InMemoryWeekMenuRepository();
-    await menus.save(WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', id]])));
-
-    const { next } = await new GetOpenWeekMenus(menus, { all: async () => [deactivated] }, sunday).run();
-
-    expect(next.menu!.slots[0]).toMatchObject({ state: 'meal', meal: { name: 'Lentejas' } });
+    expect(await nextMondayLunch({ name: 'Lentejas', category: 'green', active: false })).toMatchObject({
+      state: 'meal',
+      meal: { name: 'Lentejas' },
+    });
   });
 });

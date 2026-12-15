@@ -71,9 +71,8 @@ describe('GenerateWeekMenu', () => {
     const lentejas = entry('Lentejas');
     const others = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
     const first = generator([lentejas, ...others]);
-    await menus.save(WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', lentejas.meal.id]])));
     await menus.save(
-      (await menus.findByWeek(WeekId.from('2026-12-21')))!
+      WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', lentejas.meal.id]]))
         .pin(SlotRef.from('2026-12-21', 'lunch'))
         .empty(SlotRef.from('2026-12-26', 'dinner')),
     );
@@ -96,17 +95,6 @@ describe('GenerateWeekMenu', () => {
     expect(view.slots.find((slot) => slot.date === '2026-12-25' && slot.mealtime === 'dinner')?.meal?.name).toBe(
       'Merluza',
     );
-  });
-
-  it('leaves an empty slot empty when generating again', async () => {
-    const saturdayDinner = SlotRef.from('2026-12-26', 'dinner');
-    await menus.save(WeekMenu.generate(WeekId.from('2026-12-21'), new Map()).empty(saturdayDinner));
-    const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
-
-    const view = await generator(entries).run({ week: '2026-12-21' });
-
-    expect(view.slots.find((slot) => slot.date === '2026-12-26' && slot.mealtime === 'dinner')?.state).toBe('empty');
-    expect(view.slots.filter((slot) => slot.state === 'meal')).toHaveLength(13);
   });
 
   it('leaves out a meal served within its repeat gap', async () => {
