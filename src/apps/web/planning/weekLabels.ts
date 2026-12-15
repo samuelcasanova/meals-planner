@@ -1,6 +1,9 @@
 import type { Replacement, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { categoryLabels } from '../shared/categories.ts';
 
+export const meallessSlotLabel = (state: WeekMenuSlot['state']) =>
+  state === 'empty' ? 'Comemos fuera' : 'Sin opciones';
+
 type RuleWarning = WeekMenuSlot['warnings'][number];
 
 const inSpanish = (options: Intl.DateTimeFormatOptions) =>

@@ -4,7 +4,7 @@ import type { Destination, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import styles from './MenuSemanal.module.css';
 import { RuleWarnings } from './RuleWarnings.tsx';
-import { formatDayHeading } from './weekLabels.ts';
+import { formatDayHeading, meallessSlotLabel } from './weekLabels.ts';
 import { destinationsQueryKey, fetchDestinations } from './weekMenusApi.ts';
 
 interface DestinationPickerProps {
@@ -14,8 +14,6 @@ interface DestinationPickerProps {
   onMoveTo: (destination: Destination) => void;
   onBack: () => void;
 }
-
-const stateLabels = { empty: 'Comemos fuera', unfilled: 'Sin opciones' } as const;
 
 function DestinationRow({
   destination,
@@ -35,7 +33,7 @@ function DestinationRow({
       <span className={styles.choiceText}>
         <span className={styles.reason}>{when}</span>
         <span className={styles.mealName}>
-          {destination.meal ? destination.meal.name : stateLabels[destination.state as keyof typeof stateLabels]}
+          {destination.meal ? destination.meal.name : meallessSlotLabel(destination.state)}
         </span>
         <RuleWarnings warnings={destination.movedWarnings} slot={destination} owner={slot.meal?.name} />
         <RuleWarnings warnings={destination.swappedWarnings} slot={slot} owner={destination.meal?.name} />

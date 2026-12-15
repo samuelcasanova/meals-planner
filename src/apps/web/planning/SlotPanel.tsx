@@ -6,7 +6,7 @@ import { DestinationPicker } from './DestinationPicker.tsx';
 import { ReplacementPicker } from './ReplacementPicker.tsx';
 import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotChangeRejectedError } from './SlotChangeRejectedError.ts';
-import { formatDayHeading } from './weekLabels.ts';
+import { formatDayHeading, meallessSlotLabel } from './weekLabels.ts';
 import type { SlotAction } from './weekMenusApi.ts';
 
 interface SlotPanelProps {
@@ -18,8 +18,6 @@ interface SlotPanelProps {
   onMove: (to: Destination) => Promise<unknown>;
   onClose: () => void;
 }
-
-const slotTitles = { empty: 'Comemos fuera', unfilled: 'Sin opciones' } as const;
 
 const rejectionMessages: Record<string, string> = {
   'no-meal-fits': 'No hay ningún plato que quepa en este hueco.',
@@ -81,7 +79,7 @@ export function SlotPanel({ slot, week, isChanging, onAction, onReplace, onMove,
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
       <h2 id={titleId} className={styles.dialogTitle}>
-        {slot.state === 'meal' ? slot.meal?.name : slotTitles[slot.state]}
+        {slot.state === 'meal' ? slot.meal?.name : meallessSlotLabel(slot.state)}
       </h2>
       <p className={styles.dialogDetail}>
         {formatDayHeading(slot.date)} · {mealtimeLabels[slot.mealtime]}

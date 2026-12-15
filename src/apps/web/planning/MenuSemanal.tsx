@@ -7,7 +7,7 @@ import { GenerateDialog } from './GenerateDialog.tsx';
 import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotPanel } from './SlotPanel.tsx';
 import styles from './MenuSemanal.module.css';
-import { formatDayHeading, formatWeekRange } from './weekLabels.ts';
+import { formatDayHeading, formatWeekRange, meallessSlotLabel } from './weekLabels.ts';
 import {
   changeSlot,
   fetchOpenWeekMenus,
@@ -46,7 +46,7 @@ function SlotRow({ slot, onOpen }: { slot: WeekMenuSlot; onOpen: () => void }) {
             <span className={styles.category}>{categoryLabels[slot.meal.category as keyof typeof categoryLabels]}</span>
           </>
         ) : (
-          <span className={styles.unfilled}>{slot.state === 'empty' ? 'Comemos fuera' : 'Sin opciones'}</span>
+          <span className={styles.unfilled}>{meallessSlotLabel(slot.state)}</span>
         )}
       </button>
     </li>

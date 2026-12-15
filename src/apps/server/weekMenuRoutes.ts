@@ -147,18 +147,7 @@ export const weekMenuRoutes: FastifyPluginAsyncZod<{
   for (const [action, change] of Object.entries(slotChanges)) {
     server.post(
       `/api/week-menus/:week/slots/:date/:mealtime/${action}`,
-      {
-        schema: {
-          params: z.object({ week: z.string(), date: z.string(), mealtime: z.enum(mealtimeValues) }),
-          response: {
-            200: weekMenuSchema,
-            400: weekMenuErrorSchema,
-            404: weekMenuErrorSchema,
-            409: weekMenuErrorSchema,
-            422: weekMenuErrorSchema,
-          },
-        },
-      },
+      { schema: { params: slotParams, response: { 200: weekMenuSchema, ...slotErrors } } },
       (request) => change.run(request.params),
     );
   }
