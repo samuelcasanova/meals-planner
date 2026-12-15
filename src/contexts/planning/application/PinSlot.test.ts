@@ -42,7 +42,13 @@ describe('PinSlot and UnpinSlot', () => {
   });
 
   const changeOn = (today: string) =>
-    new ChangeOpenWeekMenu(menus, catalog, { today: () => today }, new InMemoryServedHistory(menus), new RecordingWeekMenuEventPublisher());
+    new ChangeOpenWeekMenu(
+      menus,
+      catalog,
+      { today: () => today },
+      new InMemoryServedHistory(menus),
+      new RecordingWeekMenuEventPublisher(),
+    );
   const pinOn = (today: string) => new PinSlot(changeOn(today));
   const unpinOn = (today: string) => new UnpinSlot(changeOn(today));
 

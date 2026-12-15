@@ -48,7 +48,15 @@ describe('MoveMeal', () => {
   });
 
   const move = (entries: CatalogEntry[]) =>
-    new MoveMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, new InMemoryServedHistory(menus), new RecordingWeekMenuEventPublisher()));
+    new MoveMeal(
+      new ChangeOpenWeekMenu(
+        menus,
+        new InMemoryMealCatalog(entries),
+        clock,
+        new InMemoryServedHistory(menus),
+        new RecordingWeekMenuEventPublisher(),
+      ),
+    );
 
   it('swaps two meals and saves the menu', async () => {
     const lentejas = entry('Lentejas');

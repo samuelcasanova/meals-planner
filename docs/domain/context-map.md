@@ -28,6 +28,7 @@ flowchart LR
 | Upstream → downstream | Pattern | How |
 |---|---|---|
 | Catalog → Planning | Customer/supplier, open host service | Catalog publishes a read-only *meal view* (id, name, category, active, placement, ingredients, announcement setting). Planning shapes it to its needs through its own `MealCatalog` port, adapted over Catalog's `ListMeals` in Planning's infrastructure; Catalog keeps the view stable. |
+| Planning → Catalog | Port that Planning implements | Deleting a meal asks whether it is in use. Catalog declares a `MealUsage` port in its application layer; Planning answers from its confirmed menus and open drafts ([ADR 0011](../adr/0011-catalog-asks-through-a-port-planning-implements.md)). Neither imports the other's internals. |
 | Catalog → Shopping | Same open host service | Shopping reads a meal's ingredients only when a menu is confirmed or changed. Editing a meal never touches the list. |
 | Catalog → Announcements | Same open host service | The worker reads the meal's current announcement setting each minute, so edits apply to the next announcement with nothing to update. |
 | Planning → Shopping | Domain events (published language) | On `MenuConfirmed` / `ConfirmedMenuChanged`, Shopping reconciles that week's needs from the full slot list: an ingredient already pending is not added again; a meal removed before clearing drops its pending needs; cleared needs stay cleared. |

@@ -63,3 +63,11 @@ export const reactivateMeal = changeActivity('reactivate');
 export const addMeal = (meal: AddMealRequest) => send('POST', '/api/meals', meal);
 
 export const editMeal = (id: string, meal: EditMealRequest) => send('PUT', `/api/meals/${id}`, meal);
+
+export async function removeMeal(id: string): Promise<void> {
+  const response = await fetch(`/api/meals/${id}`, { method: 'DELETE' });
+  if (response.ok) return;
+
+  const error = mealErrorSchema.safeParse(await response.json().catch(() => null));
+  throw new MealRejectedError(error.data?.code);
+}

@@ -12,9 +12,11 @@ const dinnerOnFridays = { mealtimes: ['dinner'], weekdays: ['friday'], season: [
 
 describe('/api/meals', () => {
   let server: ReturnType<typeof buildTestServer>['server'];
+  let today: string;
 
   beforeEach(() => {
-    server = buildTestServer().server;
+    today = '2026-12-20';
+    server = buildTestServer({ clock: { today: () => today } }).server;
   });
 
   afterEach(() => server.close());
@@ -265,5 +267,66 @@ describe('/api/meals', () => {
     const response = await edit(id, { name: 'Pizza', category: 'blue', ingredientIds: [], placement: dinnerOnFridays });
 
     expect(response.json()).toMatchObject({ category: 'blue', active: false });
+  });
+
+  describe('deleting', () => {
+    const remove = (id: string) => server.inject({ method: 'DELETE', url: `/api/meals/${id}` });
+    const plan = async (action: string) => {
+      await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/generate' });
+      if (action === 'confirm') await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/confirm' });
+    };
+
+    it('deletes an unused meal with nothing to answer', async () => {
+      const { id } = (await add({ name: 'Fabada', category: 'red' })).json();
+
+      const response = await remove(id);
+
+      expect(response.statusCode).toBe(204);
+      expect(await list()).toEqual([]);
+    });
+
+    it('deletes an inactive meal', async () => {
+      const { id } = (await add({ name: 'Fabada', category: 'red' })).json();
+      await server.inject({ method: 'POST', url: `/api/meals/${id}/deactivate` });
+
+      expect((await remove(id)).statusCode).toBe(204);
+    });
+
+    it('answers 409 meal-in-open-week for a meal in a draft', async () => {
+      const { id } = (await add({ name: 'Fabada', category: 'red', placement: defaultPlacement })).json();
+      await plan('draft');
+
+      const response = await remove(id);
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({ code: 'meal-in-open-week', message: expect.any(String) });
+      expect(await list()).toHaveLength(1);
+    });
+
+    it('answers 409 meal-served for a meal in a confirmed menu', async () => {
+      const { id } = (await add({ name: 'Fabada', category: 'red', placement: defaultPlacement })).json();
+      await plan('confirm');
+
+      const response = await remove(id);
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({ code: 'meal-served', message: expect.any(String) });
+      expect(await list()).toHaveLength(1);
+    });
+
+    it('answers meal-served for a meal confirmed in a week that is no longer open', async () => {
+      const { id } = (await add({ name: 'Fabada', category: 'red', placement: defaultPlacement })).json();
+      await plan('confirm');
+      today = '2027-01-20';
+
+      expect((await remove(id)).json().code).toBe('meal-served');
+    });
+
+    it('answers 404 to an unknown meal', async () => {
+      const response = await remove(crypto.randomUUID());
+
+      expect(response.statusCode).toBe(404);
+      expect(response.json().code).toBe('meal-not-found');
+    });
   });
 });

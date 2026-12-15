@@ -52,6 +52,8 @@ export const mealErrorSchema = z.object({
     'duplicate-ingredient',
     'meal-name-already-in-catalog',
     'meal-not-found',
+    'meal-served',
+    'meal-in-open-week',
   ]),
   message: z.string(),
 });

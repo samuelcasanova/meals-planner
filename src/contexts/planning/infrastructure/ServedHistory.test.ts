@@ -105,4 +105,34 @@ describe.each<[string, () => [WeekMenuRepository, ServedHistory]]>([
 
     expect(await history.lastServedBefore(fourth)).toEqual(new Map());
   });
+
+  describe('isServed', () => {
+    it('is served when a confirmed menu of any week holds the meal', async () => {
+      await save(first, lentejas, true);
+      await save(fourth, tortilla, true);
+
+      expect(await history.isServed(lentejas)).toBe(true);
+      expect(await history.isServed(tortilla)).toBe(true);
+    });
+
+    it('is not served when only a draft holds the meal', async () => {
+      await save(second, lentejas, false);
+
+      expect(await history.isServed(lentejas)).toBe(false);
+    });
+
+    it('is not served by a meal no menu holds', async () => {
+      await save(second, tortilla, true);
+
+      expect(await history.isServed(lentejas)).toBe(false);
+    });
+
+    it('is not served once the meal is taken out of the confirmed menu', async () => {
+      const confirmed = WeekMenu.generate(second, new Map([[monday(second).key, lentejas]])).confirm();
+      await menus.save(confirmed);
+      await menus.save(confirmed.empty(monday(second)));
+
+      expect(await history.isServed(lentejas)).toBe(false);
+    });
+  });
 });

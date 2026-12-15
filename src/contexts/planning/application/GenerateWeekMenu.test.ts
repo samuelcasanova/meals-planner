@@ -38,7 +38,13 @@ describe('GenerateWeekMenu', () => {
   });
 
   const generator = (entries: CatalogEntry[]) =>
-    new GenerateWeekMenu(menus, new InMemoryMealCatalog(entries), sunday, new InMemoryServedHistory(menus), Math.random);
+    new GenerateWeekMenu(
+      menus,
+      new InMemoryMealCatalog(entries),
+      sunday,
+      new InMemoryServedHistory(menus),
+      Math.random,
+    );
 
   it('Generated menu has every slot', async () => {
     const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
@@ -59,8 +65,10 @@ describe('GenerateWeekMenu', () => {
 
   it('Confirmed menu cannot be generated again', async () => {
     const entries = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
-    const confirmed = WeekMenu.generate(WeekId.from('2026-12-21'), new Map([['2026-12-21 lunch', entries[0]!.meal.id]]))
-      .confirm();
+    const confirmed = WeekMenu.generate(
+      WeekId.from('2026-12-21'),
+      new Map([['2026-12-21 lunch', entries[0]!.meal.id]]),
+    ).confirm();
     await menus.save(confirmed);
 
     await expect(generator(entries).run({ week: '2026-12-21' })).rejects.toThrow(MenuAlreadyConfirmedError);
@@ -112,6 +120,7 @@ describe('GenerateWeekMenu', () => {
     const lentejas = entry('Lentejas', { repeatGap: 2 });
     const tortilla = entry('Tortilla', { repeatGap: 1 });
     const history = {
+      isServed: async () => false,
       lastServedBefore: async () =>
         new Map([
           [lentejas.meal.id.value, WeekId.from('2026-12-14')],

@@ -1,3 +1,4 @@
+import type { MealId } from '../../shared-kernel/MealId.ts';
 import type { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { ServedHistory } from '../domain/ServedHistory.ts';
 import type { InMemoryWeekMenuRepository } from './InMemoryWeekMenuRepository.ts';
@@ -19,5 +20,9 @@ export class InMemoryServedHistory implements ServedHistory {
       for (const mealId of menu.mealIds()) served.set(mealId, menu.week);
     }
     return served;
+  }
+
+  async isServed(mealId: MealId): Promise<boolean> {
+    return this.menus.all().some((menu) => menu.status === 'confirmed' && menu.mealIds().has(mealId.value));
   }
 }

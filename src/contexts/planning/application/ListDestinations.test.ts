@@ -86,6 +86,7 @@ describe('ListDestinations', () => {
   it('warns about the repeat gap with the served history', async () => {
     const lentejas = entry('Lentejas', { repeatGap: 2 });
     const servedThisWeek: ServedHistory = {
+      isServed: async () => false,
       lastServedBefore: async () => new Map([[lentejas.meal.id.value, WeekId.from('2026-12-14')]]),
     };
     await menus.save(WeekMenu.generate(nextWeek, new Map([[mondayLunch.key, lentejas.meal.id]])));

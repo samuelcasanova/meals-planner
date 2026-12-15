@@ -30,14 +30,14 @@ Groups 1, 2 and 4 each end with something usable on screen. Tests that prove a s
 
 ## 4. Delete a meal
 
-- [ ] 4.1 `ServedHistory.isServed`; verify `ServedHistory.test.ts` against both implementations
-- [ ] 4.2 `FindMealUse`; verify `FindMealUse.test.ts` (the three scenarios of "Meals in use", and served wins over draft)
-- [ ] 4.3 `MealRepository.remove`; verify `MealRepository.test.ts` against both implementations (its ingredient links go, the ingredients stay)
-- [ ] 4.4 `MealUsage` port and `DeleteMeal`; verify `DeleteMeal.test.ts` (the three scenarios of "Delete a meal that is not in use")
-- [ ] 4.5 Planning's `MealUsage` adapter and `DELETE /api/meals/:id` with its errors; verify `meals.routes.test.ts` (in a draft, in a confirmed menu, unused) and `architecture.test.ts`
-- [ ] 4.6 Eliminar plato in Editar plato, with its dialog and both refusals; verify `MealForm.test.tsx`
-- [ ] 4.7 Write `docs/adr/0011-catalog-asks-through-a-port-planning-implements.md`, note it in ADR 0006 and add the relationship to the context map; verify the ADR lists the options and why one won
-- [ ] 4.8 Glossary: add **Meal in use** and **Delete** (Eliminar plato); verify they match the specs
+- [x] 4.1 `ServedHistory.isServed`; verify `ServedHistory.test.ts` against both implementations
+- [x] 4.2 `FindMealUse`; verify `FindMealUse.test.ts` (the three scenarios of "Meals in use", and served wins over draft)
+- [x] 4.3 `MealRepository.remove`; verify `MealRepository.test.ts` against both implementations (its ingredient links go, the ingredients stay)
+- [x] 4.4 `MealUsage` port and `DeleteMeal`; verify `DeleteMeal.test.ts` (the three scenarios of "Delete a meal that is not in use")
+- [x] 4.5 Planning's `MealUsage` adapter and `DELETE /api/meals/:id` with its errors; verify `meals.routes.test.ts` (in a draft, in a confirmed menu, unused) and `architecture.test.ts`
+- [x] 4.6 Eliminar plato in Editar plato, with its dialog and both refusals; verify `MealForm.test.tsx`
+- [x] 4.7 Write `docs/adr/0011-catalog-asks-through-a-port-planning-implements.md`, note it in ADR 0006 and add the relationship to the context map; verify the ADR lists the options and why one won
+- [x] 4.8 Glossary: add **Meal in use** and **Delete** (Eliminar plato); verify they match the specs
 
 ## 5. Release
 

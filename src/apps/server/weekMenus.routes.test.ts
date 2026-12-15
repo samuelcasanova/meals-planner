@@ -520,7 +520,10 @@ describe('/api/week-menus', () => {
       await generate('2026-12-21');
       await confirm('2026-12-21');
 
-      const response = await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/slots/2026-12-21/lunch/empty' });
+      const response = await server.inject({
+        method: 'POST',
+        url: '/api/week-menus/2026-12-21/slots/2026-12-21/lunch/empty',
+      });
 
       expect(response.statusCode).toBe(200);
       expect(response.json()).toMatchObject({ status: 'confirmed' });

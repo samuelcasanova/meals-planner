@@ -18,6 +18,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Active / inactive | Activo | Whether a meal may be chosen for a slot, by generation or as a replacement. |
 | Deactivate | Desactivar | Makes a meal inactive. The meal stays in the catalog. |
 | Reactivate | Activar | Makes an inactive meal active again. |
+| Delete | Eliminar plato | Removes a meal from the catalog for good, active or inactive, only when it is not in use. Its ingredients stay in the ingredient list. Deactivating is the way to retire a meal that is in use. |
 | Initial import | — | One-off load of a reviewed list of meals (name, category, ingredient names) into an empty catalog. |
 
 ## Planning
@@ -47,6 +48,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Destination | — | A slot another slot's meal can be moved to, listed with the meal it holds and the rule warnings the move would cause for both meals. |
 | Rule warning | — | A generation rule (mealtime, weekday, season or repeat gap) that the meal in a slot breaks, however it got there. Follows the meal's current placement, so a later edit in Catalog can add or clear it. Shown, never blocking; an inactive meal has none. The only blocking rule is a meal twice in the same week. |
 | Served | Hace N semanas | A meal is served in a week while that week's confirmed menu holds it. It stops being served when it leaves that menu, and is served again if put back. A draft serves nothing. When served in several weeks, the latest counts. Eating it is not tracked. |
+| Meal in use | — | A meal that is served in any week, past or open, or that the draft of an open week holds. Planning answers; Catalog refuses to delete such a meal and says which of the two it is, served first. A draft of a week that has passed holds nothing. |
 
 ## Shopping
 

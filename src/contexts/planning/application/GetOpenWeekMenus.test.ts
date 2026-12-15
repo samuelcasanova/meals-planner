@@ -50,7 +50,12 @@ describe('GetOpenWeekMenus', () => {
     const menus = new InMemoryWeekMenuRepository();
     await menus.save(WeekMenu.generate(nextWeek, new Map([['2026-12-21 lunch', entry.meal.id]])));
 
-    const { next } = await new GetOpenWeekMenus(menus, new InMemoryMealCatalog([entry]), sunday, history ?? new InMemoryServedHistory(menus)).run();
+    const { next } = await new GetOpenWeekMenus(
+      menus,
+      new InMemoryMealCatalog([entry]),
+      sunday,
+      history ?? new InMemoryServedHistory(menus),
+    ).run();
 
     return next.menu!.slots[0];
   };
@@ -114,6 +119,7 @@ describe('GetOpenWeekMenus', () => {
   it('warns about the repeat gap using the served history before that week', async () => {
     const lentejas = mealDetails({ repeatGap: 2 });
     const servedLastWeek: ServedHistory = {
+      isServed: async () => false,
       lastServedBefore: async (week) =>
         week.equals(nextWeek) ? new Map([[lentejas.id.value, WeekId.from('2026-12-14')]]) : new Map(),
     };

@@ -49,7 +49,15 @@ describe('ReplaceMeal', () => {
   });
 
   const replace = (entries: CatalogEntry[], history: ServedHistory = new InMemoryServedHistory(menus)) =>
-    new ReplaceMeal(new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history, new RecordingWeekMenuEventPublisher()));
+    new ReplaceMeal(
+      new ChangeOpenWeekMenu(
+        menus,
+        new InMemoryMealCatalog(entries),
+        clock,
+        history,
+        new RecordingWeekMenuEventPublisher(),
+      ),
+    );
 
   it('Replacement that breaks a rule is accepted', async () => {
     const paella = entry('Paella', { mealtimes: ['lunch'] });
@@ -107,7 +115,14 @@ describe('ReplaceMeal', () => {
   describe('served meals', () => {
     const lentejas = entry('Lentejas', { repeatGap: 2 });
     const paella = entry('Paella', { repeatGap: 2 });
-    const change = () => new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog([lentejas, paella]), clock, new InMemoryServedHistory(menus), new RecordingWeekMenuEventPublisher());
+    const change = () =>
+      new ChangeOpenWeekMenu(
+        menus,
+        new InMemoryMealCatalog([lentejas, paella]),
+        clock,
+        new InMemoryServedHistory(menus),
+        new RecordingWeekMenuEventPublisher(),
+      );
     const slotWith = (item: CatalogEntry, ref: SlotRef) => new Map([[ref.key, item.meal.id]]);
     const nextSlot = (ref: SlotRef) => ({ week: '2026-12-21', date: ref.date, mealtime: ref.mealtime });
 
@@ -174,6 +189,7 @@ describe('ReplaceMeal', () => {
   it('Warning for a meal served too recently', async () => {
     const lentejas = entry('Lentejas', { repeatGap: 2 });
     const servedThisWeek: ServedHistory = {
+      isServed: async () => false,
       lastServedBefore: async () => new Map([[lentejas.meal.id.value, currentWeek]]),
     };
     await menus.save(WeekMenu.generate(nextWeek, new Map()));

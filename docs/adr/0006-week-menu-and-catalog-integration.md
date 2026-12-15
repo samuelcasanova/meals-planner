@@ -27,7 +27,7 @@ Planning needs meals' placement to generate a menu, and their names and categori
 
 - Why: a foreign key would tie Planning's schema to Catalog's tables, and each context owns its tables.
 - Safety net: a unique index on `(week, meal_id)` refuses a meal twice in a week.
-- Cost: nothing stops a meal being deleted while a draft holds it. `planning-confirm`, which adds deleting a never-served meal, decides between refusing and leaving the slot unfilled. Until then reading such a menu fails with `MealMissingFromCatalogError`.
+- Cost: nothing stops a meal being deleted while a draft holds it. Settled in [ADR 0011](0011-catalog-asks-through-a-port-planning-implements.md): deleting is refused while a meal is served or in an open week's draft, so reading an open menu no longer fails for that reason.
 
 ### `Weekday`, `WeekId` and `SlotRef` join the shared kernel
 

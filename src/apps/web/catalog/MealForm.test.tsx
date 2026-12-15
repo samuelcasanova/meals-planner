@@ -491,3 +491,56 @@ describe('MealForm, Activo switch', () => {
     expect(activeSwitch().getAttribute('aria-checked')).toBe('true');
   });
 });
+
+describe('Eliminar plato', () => {
+  const noContent = () => new Response(null, { status: 204 });
+
+  it('is not offered when adding a meal', () => {
+    renderAt('/platos/nuevo');
+
+    expect(screen.queryByRole('button', { name: 'Eliminar plato' })).toBeNull();
+  });
+
+  it('asks before deleting and keeps the meal on Cancelar', async () => {
+    const { saved, user } = renderAt(`/platos/${lentils.id}`, noContent);
+
+    await user.click(await screen.findByRole('button', { name: 'Eliminar plato' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/No se puede deshacer/)).toBeDefined();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    expect(saved).toEqual([]);
+    expect(nameField().value).toBe('Lentejas');
+  });
+
+  it('deletes the meal after confirming and goes back to Platos', async () => {
+    const { saved, user } = renderAt(`/platos/${lentils.id}`, noContent);
+
+    await user.click(await screen.findByRole('button', { name: 'Eliminar plato' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+
+    expect(await screen.findByRole('heading', { name: 'Platos' })).toBeDefined();
+    expect(saved).toEqual([{ url: `/api/meals/${lentils.id}`, method: 'DELETE', body: undefined }]);
+  });
+
+  it.each([
+    [
+      rejection('meal-served', 409),
+      'Este plato está en un menú confirmado y no se puede eliminar. Puedes desactivarlo.',
+    ],
+    [
+      rejection('meal-in-open-week', 409),
+      'Este plato está en el borrador de una semana abierta. Cámbialo allí antes de eliminarlo.',
+    ],
+    [rejection('meal-not-found', 404), 'Ese plato ya no está en el catálogo.'],
+    [() => new Response(null, { status: 500 }), 'No se pudo eliminar el plato.'],
+  ])('explains a refusal in Spanish and stays on the form (%#)', async (answer, message) => {
+    const { user } = renderAt(`/platos/${lentils.id}`, answer);
+
+    await user.click(await screen.findByRole('button', { name: 'Eliminar plato' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+    expect(nameField().value).toBe('Lentejas');
+  });
+});

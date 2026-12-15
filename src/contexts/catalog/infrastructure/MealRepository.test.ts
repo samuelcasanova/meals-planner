@@ -134,6 +134,39 @@ describe.each<[string, () => Repositories]>([
     expect(await repository.isIngredientListed(onion!)).toBe(false);
   });
 
+  it('removes a meal and its ingredient links, and keeps the ingredients', async () => {
+    const [onion, tomato] = await listedIngredients(ingredients, 'Cebolla', 'Tomate');
+    const removed = meal('Lentejas', Placement.default(), [onion!, tomato!]);
+    const kept = meal('Tortilla', Placement.default(), [onion!]);
+    await repository.save(removed);
+    await repository.save(kept);
+
+    await repository.remove(removed.id);
+
+    expect(await repository.findById(removed.id)).toBeUndefined();
+    expect(await repository.findAll()).toEqual([kept]);
+    expect(await repository.isIngredientListed(tomato!)).toBe(false);
+    expect(await repository.isIngredientListed(onion!)).toBe(true);
+    expect(await ingredients.findById(tomato!)).toBeDefined();
+  });
+
+  it('frees the name of a removed meal', async () => {
+    const removed = meal('Lentejas');
+    await repository.save(removed);
+    await repository.remove(removed.id);
+
+    expect(await repository.isNameTakenByAnotherMeal(meal('Lentejas'))).toBe(false);
+  });
+
+  it('removes nothing for an unknown id', async () => {
+    const stored = meal('Lentejas');
+    await repository.save(stored);
+
+    await repository.remove(meal('Tortilla').id);
+
+    expect(await repository.findAll()).toEqual([stored]);
+  });
+
   it('knows when a name is taken by another meal, not by itself', async () => {
     const stored = meal('Salmón al horno');
     await repository.save(stored);

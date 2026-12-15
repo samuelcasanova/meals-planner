@@ -6,6 +6,8 @@ import { SqliteIngredientRepository } from '../../contexts/catalog/infrastructur
 import { SqliteMealRepository } from '../../contexts/catalog/infrastructure/SqliteMealRepository.ts';
 import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import { CatalogMealCatalog } from '../../contexts/planning/infrastructure/CatalogMealCatalog.ts';
+import { FindMealUse } from '../../contexts/planning/application/FindMealUse.ts';
+import { PlanningMealUsage } from '../../contexts/planning/infrastructure/PlanningMealUsage.ts';
 import { SqliteServedHistory } from '../../contexts/planning/infrastructure/SqliteServedHistory.ts';
 import { SqliteWeekMenuRepository } from '../../contexts/planning/infrastructure/SqliteWeekMenuRepository.ts';
 import { SystemClock } from '../../contexts/planning/infrastructure/SystemClock.ts';
@@ -41,21 +43,17 @@ export function buildServer({
   server.register(healthRoutes);
   const ingredients = new SqliteIngredientRepository(database);
   const meals = new SqliteMealRepository(database);
-  server.register(mealRoutes, { meals, ingredients });
+  const menus = new SqliteWeekMenuRepository(database);
+  const history = new SqliteServedHistory(database);
+  const usage = new PlanningMealUsage(new FindMealUse(menus, clock, history));
+  server.register(mealRoutes, { meals, ingredients, usage });
   server.register(ingredientRoutes, { ingredients, meals });
   const catalog = new CatalogMealCatalog(new ListMeals(meals, ingredients));
   const events = new InProcessEventBus<WeekMenuEvent>((error, event) =>
     server.log.error({ err: error, event: event.type, week: event.week }, 'An event handler failed'),
   );
   eventHandlers.forEach((handler) => events.subscribe(handler));
-  server.register(weekMenuRoutes, {
-    menus: new SqliteWeekMenuRepository(database),
-    catalog,
-    clock,
-    history: new SqliteServedHistory(database),
-    random,
-    publisher: events,
-  });
+  server.register(weekMenuRoutes, { menus, catalog, clock, history, random, publisher: events });
   if (webRoot) serveWeb(server, webRoot);
   return server;
 }

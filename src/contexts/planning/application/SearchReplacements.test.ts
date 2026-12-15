@@ -73,8 +73,12 @@ describe('SearchReplacements', () => {
 
   it('Latest week served counts', async () => {
     const lentejas = entry('Lentejas');
-    await menus.save(WeekMenu.generate(WeekId.from('2026-11-09'), new Map([['2026-11-09 lunch', lentejas.meal.id]])).confirm());
-    await menus.save(WeekMenu.generate(WeekId.from('2026-12-07'), new Map([['2026-12-07 lunch', lentejas.meal.id]])).confirm());
+    await menus.save(
+      WeekMenu.generate(WeekId.from('2026-11-09'), new Map([['2026-11-09 lunch', lentejas.meal.id]])).confirm(),
+    );
+    await menus.save(
+      WeekMenu.generate(WeekId.from('2026-12-07'), new Map([['2026-12-07 lunch', lentejas.meal.id]])).confirm(),
+    );
     await menus.save(WeekMenu.generate(nextWeek, new Map()));
 
     const found = await search([lentejas]).run({ ...fridayDinner, search: 'lentejas' });

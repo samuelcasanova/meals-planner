@@ -15,6 +15,7 @@ import { MealRejectedError } from './MealRejectedError.ts';
 import { addMeal, editMeal, fetchMeal, mealsQueryKey } from './mealsApi.ts';
 import { ActiveSwitch } from './ActiveSwitch.tsx';
 import { CreateIngredientDialog } from './CreateIngredientDialog.tsx';
+import { DeleteMealSection } from './DeleteMealSection.tsx';
 import { IngredientPicker } from './IngredientPicker.tsx';
 import { draftOf, PlacementFields, placementOf } from './PlacementFields.tsx';
 
@@ -53,7 +54,10 @@ export function MealForm() {
       {stored.isError && <p role="alert">No se pudo cargar el plato.</p>}
       {id === undefined && <MealFields initial={newMeal} save={addMeal} />}
       {id !== undefined && stored.data && (
-        <MealFields key={id} initial={stored.data} save={(meal) => editMeal(id, meal)} />
+        <>
+          <MealFields key={id} initial={stored.data} save={(meal) => editMeal(id, meal)} />
+          <DeleteMealSection id={id} />
+        </>
       )}
     </>
   );

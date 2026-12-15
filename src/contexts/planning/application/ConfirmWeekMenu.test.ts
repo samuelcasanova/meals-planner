@@ -32,7 +32,15 @@ describe('ConfirmWeekMenu', () => {
   });
 
   const confirmOn = (today: string) =>
-    new ConfirmWeekMenu(new ChangeOpenWeekMenu(menus, catalog, { today: () => today }, new InMemoryServedHistory(menus), new RecordingWeekMenuEventPublisher()));
+    new ConfirmWeekMenu(
+      new ChangeOpenWeekMenu(
+        menus,
+        catalog,
+        { today: () => today },
+        new InMemoryServedHistory(menus),
+        new RecordingWeekMenuEventPublisher(),
+      ),
+    );
 
   it('Menu with unfilled slots confirmed', async () => {
     const menu = WeekMenu.generate(nextWeek, new Map([['2026-12-21 lunch', lentejas]]));

@@ -12,6 +12,11 @@ export class InMemoryMealRepository implements MealRepository {
     else this.meals[position] = meal;
   }
 
+  async remove(id: MealId): Promise<void> {
+    const position = this.meals.findIndex((stored) => stored.id.value === id.value);
+    if (position !== -1) this.meals.splice(position, 1);
+  }
+
   async findById(id: MealId): Promise<Meal | undefined> {
     return this.meals.find((stored) => stored.id.value === id.value);
   }

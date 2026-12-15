@@ -47,7 +47,13 @@ describe('EmptySlot and FillSlot', () => {
   });
 
   const changeFor = (entries: CatalogEntry[], history: ServedHistory = new InMemoryServedHistory(menus)) =>
-    new ChangeOpenWeekMenu(menus, new InMemoryMealCatalog(entries), clock, history, new RecordingWeekMenuEventPublisher());
+    new ChangeOpenWeekMenu(
+      menus,
+      new InMemoryMealCatalog(entries),
+      clock,
+      history,
+      new RecordingWeekMenuEventPublisher(),
+    );
 
   it('Eating out', async () => {
     const lentejas = entry('Lentejas');
@@ -105,9 +111,7 @@ describe('EmptySlot and FillSlot', () => {
       WeekMenu.generate(nextWeek, new Map([[SlotRef.from(fridayInput.date, 'dinner').key, lentejas.meal.id]])),
     );
 
-    await expect(
-      new FillSlot(changeFor([lentejas]), Math.random).run(fridayInput),
-    ).rejects.toThrow(SlotHasMealError);
+    await expect(new FillSlot(changeFor([lentejas]), Math.random).run(fridayInput)).rejects.toThrow(SlotHasMealError);
   });
 
   it('works on the current week and rejects a past one', async () => {
@@ -142,7 +146,10 @@ describe('EmptySlot and FillSlot', () => {
   it('does not fill a slot with a meal served within its repeat gap', async () => {
     const lentejas = entry('Lentejas', { repeatGap: 2 });
     await menus.save(WeekMenu.generate(nextWeek, new Map()));
-    const history = { lastServedBefore: async () => new Map([[lentejas.meal.id.value, WeekId.from('2026-12-14')]]) };
+    const history = {
+      isServed: async () => false,
+      lastServedBefore: async () => new Map([[lentejas.meal.id.value, WeekId.from('2026-12-14')]]),
+    };
     const fill = new FillSlot(changeFor([lentejas], history), Math.random);
 
     await expect(fill.run(fridayInput)).rejects.toThrow(NoMealFitsError);
