@@ -5,19 +5,16 @@ import { mealSchema, type Placement } from '../../contracts/meals.ts';
 import { describeMealtimes } from '../shared/mealtimes.ts';
 import { useDebouncedValue } from '../shared/useDebouncedValue.ts';
 import { categoryLabels } from '../shared/categories.ts';
-import { describeSlot } from './calendarLabels.ts';
+import { describeSlot, fixedSlotOf } from './fixedSlot.ts';
 import { fetchMeals, mealListQueryKey, wholeCatalog, type MealFilter } from './mealsApi.ts';
 import styles from './CatalogScreen.module.css';
 
 const searchDelayInMilliseconds = 300;
 const categories = mealSchema.shape.category.options;
 
-const describePlacement = ({ fixed, mealtimes, weekdays }: Placement): string => {
-  const [mealtime] = mealtimes;
-  const [weekday] = weekdays;
-  return fixed && mealtime && weekday
-    ? `${describeSlot(weekday, mealtime)} · todas las semanas`
-    : describeMealtimes(mealtimes);
+const describePlacement = (placement: Placement): string => {
+  const slot = fixedSlotOf(placement);
+  return slot ? `${describeSlot(slot)} · todas las semanas` : describeMealtimes(placement.mealtimes);
 };
 
 export function Platos() {

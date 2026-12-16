@@ -4,18 +4,19 @@ import styles from './CatalogForm.module.css';
 const toggled = <T,>(all: readonly T[], chosen: readonly T[], value: T): T[] =>
   all.filter((option) => chosen.includes(option) !== (option === value));
 
-interface SlotChoicesProps<T extends string> {
+interface ChoiceGroupProps<T extends string | number> {
   label: string;
   options: readonly T[];
   chosen: readonly T[];
-  onlyOne: boolean;
+  onlyOne?: boolean;
   textOf: (option: T) => string;
   nameOf?: (option: T) => string;
   onChange: (chosen: T[]) => void;
+  hint?: string;
 }
 
-export function SlotChoices<T extends string>(props: SlotChoicesProps<T>) {
-  const { label, options, chosen, onlyOne, textOf, nameOf, onChange } = props;
+export function ChoiceGroup<T extends string | number>(props: ChoiceGroupProps<T>) {
+  const { label, options, chosen, onlyOne, textOf, nameOf, onChange, hint } = props;
   const labelId = useId();
   const groupName = useId();
 
@@ -50,6 +51,7 @@ export function SlotChoices<T extends string>(props: SlotChoicesProps<T>) {
           ),
         )}
       </div>
+      {hint && <span className={styles.hint}>{hint}</span>}
     </div>
   );
 }

@@ -356,16 +356,29 @@ describe('MealForm, Todas las semanas', () => {
     expect(screen.queryByText(/^Sale todas las semanas/)).toBeNull();
   });
 
-  it('does not count the meal being edited', async () => {
-    renderAt(
+  it('compares weekday and mealtime, and does not count the meal being edited', async () => {
+    const pizza: Meal = {
+      ...cold,
+      id: crypto.randomUUID(),
+      name: 'Pizza',
+      placement: { ...cold.placement, weekdays: ['sunday'] },
+    };
+    const { user } = renderAt(
       `/platos/${cold.id}`,
       undefined,
-      catalogWith(() => [cold]),
+      catalogWith(() => [cold, pizza]),
     );
+    await screen.findByRole('textbox', { name: 'Nombre' });
 
-    expect(await screen.findByText('Sale todas las semanas: viernes, cena.')).toBeDefined();
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/meals'));
-    expect(screen.queryByText(/ya sale/)).toBeNull();
+    await user.click(radio('Domingo'));
+    expect(await screen.findByText('El domingo en la cena ya sale Pizza todas las semanas.')).toBeDefined();
+
+    await user.click(radio('Comida'));
+    expect(screen.getByText('Sale todas las semanas: domingo, comida.')).toBeDefined();
+
+    await user.click(radio('Cena'));
+    await user.click(radio('Viernes'));
+    expect(screen.getByText('Sale todas las semanas: viernes, cena.')).toBeDefined();
   });
 
   it('names the meal that took the slot after a rejected save', async () => {

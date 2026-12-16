@@ -1,37 +1,31 @@
-import { useId } from 'react';
 import { placementSchema, repeatGapValues, type Placement } from '../../contracts/meals.ts';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
 import styles from './CatalogForm.module.css';
-import { SlotChoices } from './SlotChoices.tsx';
-import { describeSlot, monthLabels, weekdayLabels } from './calendarLabels.ts';
+import { ChoiceGroup } from './ChoiceGroup.tsx';
+import { monthLabels, weekdayLabels } from './calendarLabels.ts';
+import { describeSlot, fixedSlotOf, type FixedSlot } from './fixedSlot.ts';
 
 const mealtimeOptions = placementSchema.shape.mealtimes.element.options;
 const weekdayOptions = placementSchema.shape.weekdays.element.options;
 const allMonths = monthLabels.map(({ month }) => month);
 
-const toggled = <T,>(all: readonly T[], chosen: readonly T[], value: T): T[] =>
-  all.filter((option) => chosen.includes(option) !== (option === value));
+const isAllYear = (months: number) => months === 0 || months === allMonths.length;
 
 const seasonText = (months: number) =>
-  months === 0 || months === allMonths.length
+  isAllYear(months)
     ? 'Todo el año.'
     : `Sale ${months} ${months === 1 ? 'mes' : 'meses'} al año; el resto no se propone.`;
 
 const single = <T,>(chosen: T[]): T[] => (chosen.length === 1 ? chosen : []);
 
-const mealtimePhrases = { lunch: 'en la comida', dinner: 'en la cena' };
-
-const weeklyText = ({ fixed, mealtimes, weekdays, season }: Placement, takenBy?: string): string | undefined => {
-  const [mealtime] = mealtimes;
-  const [weekday] = weekdays;
-  if (!fixed || !mealtime || !weekday) return undefined;
+const weeklyText = (slot: FixedSlot, seasonMonths: number, takenBy?: string): string => {
   if (takenBy) {
-    const day = weekdayLabels[weekday].full.toLowerCase();
-    return `El ${day} ${mealtimePhrases[mealtime]} ya sale ${takenBy} todas las semanas.`;
+    const day = weekdayLabels[slot.weekday].full.toLowerCase();
+    const mealtime = mealtimeLabels[slot.mealtime].toLowerCase();
+    return `El ${day} en la ${mealtime} ya sale ${takenBy} todas las semanas.`;
   }
-  const hasSeason = season.length > 0 && season.length < allMonths.length;
-  const slot = describeSlot(weekday, mealtime).toLowerCase();
-  return `Sale todas las semanas${hasSeason ? ' de su temporada' : ''}: ${slot}.`;
+  const ofItsSeason = isAllYear(seasonMonths) ? '' : ' de su temporada';
+  return `Sale todas las semanas${ofItsSeason}: ${describeSlot(slot).toLowerCase()}.`;
 };
 
 export const draftOf = (placement: Placement): Placement => ({
@@ -51,8 +45,7 @@ interface PlacementFieldsProps {
 }
 
 export function PlacementFields({ placement, takenBy, onChange }: PlacementFieldsProps) {
-  const seasonId = useId();
-  const weekly = weeklyText(placement, takenBy);
+  const slot = fixedSlotOf(placement);
   const setFixed = (fixed: boolean) =>
     onChange(
       fixed
@@ -66,7 +59,7 @@ export function PlacementFields({ placement, takenBy, onChange }: PlacementField
         <input type="checkbox" checked={placement.fixed} onChange={(event) => setFixed(event.target.checked)} />
         Todas las semanas
       </label>
-      <SlotChoices
+      <ChoiceGroup
         label="Comida o cena"
         options={mealtimeOptions}
         chosen={placement.mealtimes}
@@ -74,7 +67,7 @@ export function PlacementFields({ placement, takenBy, onChange }: PlacementField
         textOf={(mealtime) => mealtimeLabels[mealtime]}
         onChange={(mealtimes) => onChange({ ...placement, mealtimes })}
       />
-      <SlotChoices
+      <ChoiceGroup
         label={placement.fixed ? 'Día' : 'Días'}
         options={weekdayOptions}
         chosen={placement.weekdays}
@@ -83,29 +76,20 @@ export function PlacementFields({ placement, takenBy, onChange }: PlacementField
         nameOf={(weekday) => weekdayLabels[weekday].full}
         onChange={(weekdays) => onChange({ ...placement, weekdays })}
       />
-      {weekly && (
+      {slot && (
         <span role="status" className={takenBy ? styles.error : styles.hint}>
-          {weekly}
+          {weeklyText(slot, placement.season.length, takenBy)}
         </span>
       )}
-      <div className={styles.field}>
-        <span id={seasonId}>Temporada</span>
-        <div role="group" aria-labelledby={seasonId} className={styles.toggles}>
-          {monthLabels.map(({ month, short, full }) => (
-            <button
-              key={month}
-              type="button"
-              className={styles.toggle}
-              aria-pressed={placement.season.includes(month)}
-              aria-label={full}
-              onClick={() => onChange({ ...placement, season: toggled(allMonths, placement.season, month) })}
-            >
-              {short}
-            </button>
-          ))}
-        </div>
-        <span className={styles.hint}>{seasonText(placement.season.length)}</span>
-      </div>
+      <ChoiceGroup
+        label="Temporada"
+        options={allMonths}
+        chosen={placement.season}
+        textOf={(month) => monthLabels[month - 1]!.short}
+        nameOf={(month) => monthLabels[month - 1]!.full}
+        onChange={(season) => onChange({ ...placement, season })}
+        hint={seasonText(placement.season.length)}
+      />
       {!placement.fixed && (
         <label className={styles.field}>
           No repetir hasta pasadas

@@ -10,7 +10,6 @@ export class FixedSlotAvailability {
   }
 
   async ensureAvailable(meal: Meal): Promise<void> {
-    if (!meal.placement.fixed) return;
     const holder = (await this.meals.findAll()).find(
       (other) => other.id.value !== meal.id.value && other.placement.hasSameFixedSlotAs(meal.placement),
     );

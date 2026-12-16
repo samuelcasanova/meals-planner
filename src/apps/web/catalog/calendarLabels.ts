@@ -1,5 +1,4 @@
 import type { Placement } from '../../contracts/meals.ts';
-import { mealtimeLabels } from '../shared/mealtimes.ts';
 
 export const weekdayLabels: Record<Placement['weekdays'][number], { short: string; full: string }> = {
   monday: { short: 'L', full: 'Lunes' },
@@ -10,11 +9,6 @@ export const weekdayLabels: Record<Placement['weekdays'][number], { short: strin
   saturday: { short: 'S', full: 'Sábado' },
   sunday: { short: 'D', full: 'Domingo' },
 };
-
-export const describeSlot = (
-  weekday: Placement['weekdays'][number],
-  mealtime: Placement['mealtimes'][number],
-): string => `${weekdayLabels[weekday].full}, ${mealtimeLabels[mealtime].toLowerCase()}`;
 
 export const monthLabels = [
   { month: 1, short: 'Ene', full: 'Enero' },

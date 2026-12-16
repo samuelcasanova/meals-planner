@@ -1,19 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Placement } from '../../contracts/meals.ts';
-import { fetchMeals, wholeCatalog, mealListQueryKey } from './mealsApi.ts';
+import { fixedSlotOf } from './fixedSlot.ts';
+import { fetchMeals, mealListQueryKey, wholeCatalog } from './mealsApi.ts';
 
-export function useFixedSlotHolder({ fixed, mealtimes, weekdays }: Placement, mealId?: string): string | undefined {
-  const [mealtime] = mealtimes;
-  const [weekday] = weekdays;
+export function useFixedSlotHolder(placement: Placement, mealId?: string): string | undefined {
+  const wanted = fixedSlotOf(placement);
   const meals = useQuery({
     queryKey: mealListQueryKey(wholeCatalog),
     queryFn: () => fetchMeals(wholeCatalog),
-    enabled: fixed && mealtime !== undefined && weekday !== undefined,
+    enabled: wanted !== undefined,
   });
-  if (!fixed || !mealtime || !weekday) return undefined;
+  if (!wanted) return undefined;
 
-  return meals.data?.find(
-    ({ id, placement }) =>
-      id !== mealId && placement.fixed && placement.mealtimes[0] === mealtime && placement.weekdays[0] === weekday,
-  )?.name;
+  return meals.data?.find((meal) => {
+    const slot = fixedSlotOf(meal.placement);
+    return meal.id !== mealId && slot?.weekday === wanted.weekday && slot.mealtime === wanted.mealtime;
+  })?.name;
 }
