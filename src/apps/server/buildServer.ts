@@ -1,6 +1,7 @@
 import type { Database } from 'node:sqlite';
 import { serializerCompiler, validatorCompiler } from '@fastify/type-provider-zod';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { ListIngredients } from '../../contexts/catalog/application/ListIngredients.ts';
 import { ListMeals } from '../../contexts/catalog/application/ListMeals.ts';
 import { SqliteIngredientRepository } from '../../contexts/catalog/infrastructure/SqliteIngredientRepository.ts';
 import { SqliteMealRepository } from '../../contexts/catalog/infrastructure/SqliteMealRepository.ts';
@@ -12,11 +13,15 @@ import { SqliteServedHistory } from '../../contexts/planning/infrastructure/Sqli
 import { SqliteWeekMenuRepository } from '../../contexts/planning/infrastructure/SqliteWeekMenuRepository.ts';
 import { SystemClock } from '../../contexts/planning/infrastructure/SystemClock.ts';
 import type { WeekMenuEvent } from '../../contexts/planning/domain/WeekMenuEvent.ts';
+import { ReconcileWeekNeeds } from '../../contexts/shopping/application/ReconcileWeekNeeds.ts';
+import { CatalogShoppingCatalog } from '../../contexts/shopping/infrastructure/CatalogShoppingCatalog.ts';
+import { SqliteWeekNeedsRepository } from '../../contexts/shopping/infrastructure/SqliteWeekNeedsRepository.ts';
 import { InProcessEventBus } from '../../platform/events/InProcessEventBus.ts';
 import { healthRoutes } from './healthRoutes.ts';
 import { ingredientRoutes } from './ingredientRoutes.ts';
 import { mealRoutes } from './mealRoutes.ts';
 import { serveWeb } from './serveWeb.ts';
+import { shoppingListRoutes } from './shoppingListRoutes.ts';
 import { weekMenuRoutes } from './weekMenuRoutes.ts';
 
 interface ServerOptions {
@@ -48,12 +53,18 @@ export function buildServer({
   const usage = new PlanningMealUsage(new FindMealUse(menus, clock, history));
   server.register(mealRoutes, { meals, ingredients, usage });
   server.register(ingredientRoutes, { ingredients, meals });
-  const catalog = new CatalogMealCatalog(new ListMeals(meals, ingredients));
+  const listMeals = new ListMeals(meals, ingredients);
+  const catalog = new CatalogMealCatalog(listMeals);
   const events = new InProcessEventBus<WeekMenuEvent>((error, event) =>
     server.log.error({ err: error, event: event.type, week: event.week }, 'An event handler failed'),
   );
+  const needs = new SqliteWeekNeedsRepository(database);
+  const shoppingCatalog = new CatalogShoppingCatalog(listMeals, new ListIngredients(ingredients));
+  const reconcileWeekNeeds = new ReconcileWeekNeeds(needs, shoppingCatalog, clock);
+  events.subscribe((event) => reconcileWeekNeeds.run(event));
   eventHandlers.forEach((handler) => events.subscribe(handler));
   server.register(weekMenuRoutes, { menus, catalog, clock, history, random, publisher: events });
+  server.register(shoppingListRoutes, { needs, catalog: shoppingCatalog });
   if (webRoot) serveWeb(server, webRoot);
   return server;
 }

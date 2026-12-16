@@ -55,7 +55,8 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Term | UI label | Meaning |
 |---|---|---|
 | Shopping list | Lista de la compra | The pending ingredient needs, each ingredient once, with the meals that need it. One list for the whole app. |
-| Ingredient need | — | An ingredient required by a meal in a slot of a confirmed menu, recorded when the menu is confirmed or changed. An ingredient already pending is not added again. Later edits to the meal in Catalog never change it. Pending until the list is cleared. |
+| Ingredient need | — | An ingredient required by a meal in a slot, dated today or later, of a confirmed menu. Recorded when the menu is confirmed or changed, once per meal and week. Pending until the list is cleared, or until the meal leaves the menu. Later edits to the meal in Catalog never change it, but it is always shown with current names, and not at all once its ingredient is deleted. |
+| Week needs | — | The ingredient needs recorded for one week, meal by meal. A meal is recorded once, and its ingredients never change after that. Aggregate root. |
 | Copy | Copiar | Copies one ingredient's name, to paste into Microsoft To Do (which cannot import a list from a phone). |
 | Clear list | Vaciar lista | Marks every pending need as cleared. Afterwards only new needs appear. |
 
