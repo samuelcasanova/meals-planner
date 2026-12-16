@@ -24,7 +24,7 @@ export class FindMealUse {
     const { current, next } = OpenWeeks.at(this.clock);
     for (const week of [current, next]) {
       const menu = await this.menus.findByWeek(week);
-      if (menu?.status === 'draft' && menu.mealIds().has(mealId.value)) return 'open-week';
+      if (menu?.mealIds().has(mealId.value)) return 'open-week';
     }
     return undefined;
   }

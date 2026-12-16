@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { OpenWeekMenus, WeekMenu, WeekMenuSlot } from '../../contracts/weekMenus.ts';
 import { categoryLabels } from '../shared/categories.ts';
+import { ConfirmDialog } from '../shared/ConfirmDialog.tsx';
 import { mealtimeLabels } from '../shared/mealtimes.ts';
-import { MenuActionDialog } from './MenuActionDialog.tsx';
 import { RuleWarnings } from './RuleWarnings.tsx';
 import { SlotPanel } from './SlotPanel.tsx';
 import styles from './MenuSemanal.module.css';
@@ -132,28 +132,30 @@ export function MenuSemanal() {
       {shown && (
         <>
           <p className={styles.range}>{formatWeekRange(shown.week)}</p>
-          {which === 'next' && shown.menu?.status !== 'confirmed' && (
-            <button
-              type="button"
-              className={styles.primary}
-              disabled={generate.isPending}
-              onClick={() => (shown.menu ? setAsking('generate') : generate.mutate(shown.week))}
-            >
-              {shown.menu ? 'Generar otro menú' : 'Generar menú'}
-            </button>
-          )}
-          {shown.menu?.status === 'draft' && (
-            <button
-              type="button"
-              className={styles.secondary}
-              disabled={confirm.isPending}
-              onClick={() => setAsking('confirm')}
-            >
-              Confirmar menú
-            </button>
-          )}
+          <div className={styles.menuActions}>
+            {which === 'next' && shown.menu?.status !== 'confirmed' && (
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={generate.isPending}
+                onClick={() => (shown.menu ? setAsking('generate') : generate.mutate(shown.week))}
+              >
+                {shown.menu ? 'Generar otro menú' : 'Generar menú'}
+              </button>
+            )}
+            {shown.menu?.status === 'draft' && (
+              <button
+                type="button"
+                className={styles.secondary}
+                disabled={confirm.isPending}
+                onClick={() => setAsking('confirm')}
+              >
+                Confirmar menú
+              </button>
+            )}
+          </div>
           {generate.isError && <p role="alert">No se pudo generar el menú.</p>}
-          {confirm.isError && <p role="alert">No se pudo confirmar el menú.</p>}
+          {confirm.isError && confirm.variables === shown.week && <p role="alert">No se pudo confirmar el menú.</p>}
           {shown.menu ? (
             <>
               <p className={styles.draft}>{shown.menu.status === 'confirmed' ? 'Confirmado.' : 'Borrador.'}</p>
@@ -177,17 +179,17 @@ export function MenuSemanal() {
         />
       )}
       {asking === 'generate' && shown && (
-        <MenuActionDialog
+        <ConfirmDialog
           title="Generar otro menú"
           confirmLabel="Generar"
           onConfirm={() => generate.mutate(shown.week)}
           onClose={() => setAsking(undefined)}
         >
           <p>Se cambian todos los platos menos los fijados y los «Comemos fuera».</p>
-        </MenuActionDialog>
+        </ConfirmDialog>
       )}
       {asking === 'confirm' && shown && (
-        <MenuActionDialog
+        <ConfirmDialog
           title="Confirmar menú"
           confirmLabel="Confirmar"
           onConfirm={() => confirm.mutate(shown.week)}
@@ -195,7 +197,7 @@ export function MenuSemanal() {
         >
           {unfilled > 0 && <p>{unfilledBeforeConfirmingNotice(unfilled)}</p>}
           <p>Ya no podrás generar otro menú ni volver al borrador. Los platos se pueden seguir cambiando.</p>
-        </MenuActionDialog>
+        </ConfirmDialog>
       )}
     </>
   );

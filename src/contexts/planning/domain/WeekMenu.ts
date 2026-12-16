@@ -167,16 +167,15 @@ export class WeekMenu {
   }
 
   private eventSlots(): EventSlot[] {
-    return this.slots.map(({ ref, state }) => ({
+    return this.slots.map(({ ref }) => ({
       date: ref.date,
       mealtime: ref.mealtime,
-      mealId: state.kind === 'meal' ? state.mealId.value : null,
+      mealId: this.mealAt(ref)?.value ?? null,
     }));
   }
 
   private holdsDifferentMealsThan(other: WeekMenu): boolean {
-    const before = other.eventSlots();
-    return this.eventSlots().some((slot, index) => slot.mealId !== before[index]!.mealId);
+    return this.slots.some(({ ref }) => this.mealAt(ref)?.value !== other.mealAt(ref)?.value);
   }
 
   private ensureNotConfirmed(): void {

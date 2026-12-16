@@ -70,7 +70,8 @@
    - Menú semanal: "Confirmar menú" while the menu is a draft. The banner reads "Confirmado." afterwards, and Generar
      goes away.
    - Dialog: "Ya no podrás generar otro menú ni volver al borrador. Los platos se pueden seguir cambiando.", preceded by
-     "Quedan N huecos sin opciones." when there are any. `GenerateDialog` becomes a shared `MenuActionDialog`.
+     "Quedan N huecos sin opciones." when there are any. `GenerateDialog` becomes `ConfirmDialog` in
+     `web/shared/`, also used by Eliminar plato.
    - Editar plato: "Eliminar plato" below the form, with a dialog, then back to Platos.
    - Refusals: "Este plato está en un menú confirmado y no se puede eliminar. Puedes desactivarlo." and "Este plato está
      en el borrador de una semana abierta. Cámbialo allí antes de eliminarlo."

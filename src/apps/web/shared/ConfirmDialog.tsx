@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import styles from './MenuSemanal.module.css';
+import styles from './ConfirmDialog.module.css';
 
-interface MenuActionDialogProps {
+interface ConfirmDialogProps {
   title: string;
   confirmLabel: string;
   children: ReactNode;
@@ -9,7 +9,7 @@ interface MenuActionDialogProps {
   onClose: () => void;
 }
 
-export function MenuActionDialog({ title, confirmLabel, children, onConfirm, onClose }: MenuActionDialogProps) {
+export function ConfirmDialog({ title, confirmLabel, children, onConfirm, onClose }: ConfirmDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -19,17 +19,17 @@ export function MenuActionDialog({ title, confirmLabel, children, onConfirm, onC
 
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
-      <h2 id={titleId} className={styles.dialogTitle}>
+      <h2 id={titleId} className={styles.title}>
         {title}
       </h2>
       {children}
-      <div className={styles.dialogActions}>
-        <button type="button" className={styles.secondary} onClick={() => dialog.current?.close()}>
+      <div className={styles.actions}>
+        <button type="button" className={styles.cancel} onClick={() => dialog.current?.close()}>
           Cancelar
         </button>
         <button
           type="button"
-          className={styles.primary}
+          className={styles.confirm}
           onClick={() => {
             onConfirm();
             dialog.current?.close();

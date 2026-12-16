@@ -134,7 +134,7 @@ describe('MenuSemanal', () => {
     const holesFrom = (first: string) => (date: string, mealtime: 'lunch' | 'dinner') =>
       mealtime === 'dinner' && date >= first ? null : 'Plato';
 
-    it('offers Confirmar menú on a draft only', async () => {
+    it('does not offer Confirmar menú before there is a menu', async () => {
       renderMenu(noMenus);
       await screen.findByText('Todavía no hay menú');
       expect(screen.queryByRole('button', { name: 'Confirmar menú' })).toBeNull();

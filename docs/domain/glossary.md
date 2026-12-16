@@ -38,7 +38,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Confirm | Confirmar menú | Move the draft of an open week, the current or the next, to confirmed, even with unfilled slots. Changes no slot. Not undoable, and rejected on a menu already confirmed. |
 | Unfilled slot | Sin opciones | A slot generation found no meal for. |
 | Pinned | Fijado | A slot that generation must leave as it is. |
-| Generate | Generar otro menú | Choose meals for the slots of the next week's menu, by the generation rules. Only a draft can be generated; a confirmed menu is rejected. |
+| Generate | Generar otro menú | Choose meals for the slots of the next week's menu, by the generation rules. Once the week has a menu, it can be generated again only while it is a draft. |
 | Generation rules | — | The rules that decide which meals may fill a slot. Hardcoded. |
 | Score | — | What ranks the meals allowed for a slot: the highest wins. |
 | Replace | Cambiar por otro / Elegir plato | Put a replacement in any slot of an open week's menu, whether it holds a meal, is empty or is unfilled. A pinned slot stays pinned. The label is Elegir plato when the slot has no meal. |
@@ -48,7 +48,7 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Destination | — | A slot another slot's meal can be moved to, listed with the meal it holds and the rule warnings the move would cause for both meals. |
 | Rule warning | — | A generation rule (mealtime, weekday, season or repeat gap) that the meal in a slot breaks, however it got there. Follows the meal's current placement, so a later edit in Catalog can add or clear it. Shown, never blocking; an inactive meal has none. The only blocking rule is a meal twice in the same week. |
 | Served | Hace N semanas | A meal is served in a week while that week's confirmed menu holds it. It stops being served when it leaves that menu, and is served again if put back. A draft serves nothing. When served in several weeks, the latest counts. Eating it is not tracked. |
-| Meal in use | — | A meal that is served in any week, past or open, or that the draft of an open week holds. Planning answers; Catalog refuses to delete such a meal and says which of the two it is, served first. A draft of a week that has passed holds nothing. |
+| Meal in use | — | A meal that is served in any week, past or open, or that the draft of an open week holds. Planning answers; Catalog refuses to delete such a meal and says which of the two it is, served first. The draft of a week that has passed does not count. |
 
 ## Shopping
 

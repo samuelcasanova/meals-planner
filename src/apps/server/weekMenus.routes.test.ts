@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WeekMenuEvent } from '../../contexts/planning/domain/WeekMenuEvent.ts';
 import { buildTestServer } from './buildTestServer.ts';
 
@@ -6,13 +6,14 @@ describe('/api/week-menus', () => {
   let server: ReturnType<typeof buildTestServer>['server'];
   let today: string;
   let events: WeekMenuEvent[];
-  let handlers: ((event: WeekMenuEvent) => Promise<void> | void)[];
 
   beforeEach(() => {
     today = '2026-12-20';
     events = [];
-    handlers = [(event) => void events.push(event)];
-    server = buildTestServer({ clock: { today: () => today }, eventHandlers: handlers }).server;
+    server = buildTestServer({
+      clock: { today: () => today },
+      eventHandlers: [(event) => void events.push(event)],
+    }).server;
   });
 
   afterEach(() => server.close());
@@ -554,12 +555,8 @@ describe('/api/week-menus', () => {
   });
 
   describe('events', () => {
-    const slotPost = (action: string, body?: object) =>
-      server.inject({
-        method: 'POST',
-        url: `/api/week-menus/2026-12-21/slots/2026-12-21/lunch/${action}`,
-        ...(body && { payload: body }),
-      });
+    const emptyMondayLunch = () =>
+      server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/slots/2026-12-21/lunch/empty' });
 
     beforeEach(async () => {
       for (let index = 0; index < 20; index++) await addMeal(`Plato ${index}`);
@@ -568,7 +565,7 @@ describe('/api/week-menus', () => {
 
     it('A subscriber receives both events', async () => {
       await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/confirm' });
-      await slotPost('empty');
+      await emptyMondayLunch();
 
       expect(events.map(({ type, week }) => [type, week])).toEqual([
         ['MenuConfirmed', '2026-12-21'],
@@ -578,21 +575,30 @@ describe('/api/week-menus', () => {
     });
 
     it('publishes nothing for a draft', async () => {
-      await slotPost('empty');
+      await emptyMondayLunch();
 
       expect(events).toEqual([]);
     });
 
-    it('Failing subscriber leaves the answer at 200', async () => {
-      handlers.unshift(async () => {
-        throw new Error('shopping is down');
-      });
+    it('logs a failing subscriber, reaches the others and still answers 200', async () => {
+      const failure = new Error('shopping is down');
+      const reached: string[] = [];
+      await server.close();
+      server = buildTestServer({
+        clock: { today: () => today },
+        eventHandlers: [() => Promise.reject(failure), ({ type }) => void reached.push(type)],
+      }).server;
+      const logged = vi.spyOn(server.log, 'error');
+      await generate('2026-12-21');
 
       const response = await server.inject({ method: 'POST', url: '/api/week-menus/2026-12-21/confirm' });
 
       expect(response.statusCode).toBe(200);
-      expect(response.json().status).toBe('confirmed');
-      expect(events.map(({ type }) => type)).toEqual(['MenuConfirmed']);
+      expect(reached).toEqual(['MenuConfirmed']);
+      expect(logged).toHaveBeenCalledWith(
+        { err: failure, event: 'MenuConfirmed', week: '2026-12-21' },
+        expect.any(String),
+      );
     });
   });
 });

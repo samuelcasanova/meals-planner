@@ -523,6 +523,21 @@ describe('Eliminar plato', () => {
     expect(saved).toEqual([{ url: `/api/meals/${lentils.id}`, method: 'DELETE', body: undefined }]);
   });
 
+  it('does not load the deleted meal again', async () => {
+    const loaded: string[] = [];
+    const { user } = renderAt(`/platos/${lentils.id}`, noContent, (url) => {
+      loaded.push(url);
+      return stored(url);
+    });
+    await user.click(await screen.findByRole('button', { name: 'Eliminar plato' }));
+    loaded.length = 0;
+
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+    await screen.findByRole('heading', { name: 'Platos' });
+
+    expect(loaded).not.toContain(`/api/meals/${lentils.id}`);
+  });
+
   it.each([
     [
       rejection('meal-served', 409),

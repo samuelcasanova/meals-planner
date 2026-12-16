@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { MealErrorCode } from '../../contracts/meals.ts';
+import { ConfirmDialog } from '../shared/ConfirmDialog.tsx';
 import styles from './CatalogForm.module.css';
 import { MealRejectedError } from './MealRejectedError.ts';
 import { mealsQueryKey, removeMeal } from './mealsApi.ts';
@@ -22,7 +23,8 @@ export function DeleteMealSection({ id }: { id: string }) {
   const removing = useMutation({
     mutationFn: () => removeMeal(id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: mealsQueryKey });
+      // This form still watches the deleted meal: refetching it would retry a 404 for seconds before leaving.
+      await queryClient.invalidateQueries({ queryKey: mealsQueryKey, refetchType: 'none' });
       await navigate('/platos');
     },
   });
@@ -37,40 +39,16 @@ export function DeleteMealSection({ id }: { id: string }) {
           {messageFor(removing.error)}
         </p>
       )}
-      {asking && <DeleteMealDialog onConfirm={() => removing.mutate()} onClose={() => setAsking(false)} />}
-    </>
-  );
-}
-
-function DeleteMealDialog({ onConfirm, onClose }: { onConfirm: () => void; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
-  return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
-      <h2 id={titleId} className={styles.sectionTitle}>
-        Eliminar plato
-      </h2>
-      <p>Se borra del catálogo. No se puede deshacer. Si solo quieres dejar de verlo en los menús, desactívalo.</p>
-      <div className={styles.actions}>
-        <button type="button" className={styles.cancel} onClick={() => dialog.current?.close()}>
-          Cancelar
-        </button>
-        <button
-          type="button"
-          className={styles.save}
-          onClick={() => {
-            onConfirm();
-            dialog.current?.close();
-          }}
+      {asking && (
+        <ConfirmDialog
+          title="Eliminar plato"
+          confirmLabel="Eliminar"
+          onConfirm={() => removing.mutate()}
+          onClose={() => setAsking(false)}
         >
-          Eliminar
-        </button>
-      </div>
-    </dialog>
+          <p>Se borra del catálogo. No se puede deshacer. Si solo quieres dejar de verlo en los menús, desactívalo.</p>
+        </ConfirmDialog>
+      )}
+    </>
   );
 }

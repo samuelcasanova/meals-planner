@@ -86,12 +86,7 @@ export class SqliteMealRepository implements MealRepository {
   }
 
   async remove(id: MealId): Promise<void> {
-    const dropLinks = this.database.prepare('DELETE FROM meal_ingredients WHERE meal_id = ?');
-    const dropMeal = this.database.prepare('DELETE FROM meals WHERE id = ?');
-    transaction(this.database, () => {
-      dropLinks.run(id.value);
-      dropMeal.run(id.value);
-    });
+    this.database.prepare('DELETE FROM meals WHERE id = ?').run(id.value);
   }
 
   async findById(id: MealId): Promise<Meal | undefined> {
