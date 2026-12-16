@@ -9,6 +9,8 @@ import { ListMeals } from '../../contexts/catalog/application/ListMeals.ts';
 import type { MealUsage } from '../../contexts/catalog/application/MealUsage.ts';
 import { ReactivateMeal } from '../../contexts/catalog/application/ReactivateMeal.ts';
 import { DuplicateIngredientError } from '../../contexts/catalog/domain/DuplicateIngredientError.ts';
+import { FixedMealNeedsOneSlotError } from '../../contexts/catalog/domain/FixedMealNeedsOneSlotError.ts';
+import { FixedSlotTakenError } from '../../contexts/catalog/domain/FixedSlotTakenError.ts';
 import { IngredientNotFoundError } from '../../contexts/catalog/domain/IngredientNotFoundError.ts';
 import type { IngredientRepository } from '../../contexts/catalog/domain/IngredientRepository.ts';
 import { InvalidCategoryError } from '../../contexts/catalog/domain/InvalidCategoryError.ts';
@@ -37,6 +39,8 @@ const domainErrors: [new (...args: never[]) => Error, 400 | 404 | 409, MealError
   [MealtimeRequiredError, 400, 'mealtime-required'],
   [WeekdayRequiredError, 400, 'weekday-required'],
   [InvalidPlacementError, 400, 'invalid-placement'],
+  [FixedMealNeedsOneSlotError, 400, 'fixed-meal-needs-one-slot'],
+  [FixedSlotTakenError, 409, 'fixed-slot-taken'],
   [IngredientNotFoundError, 400, 'ingredient-not-found'],
   [DuplicateIngredientError, 400, 'duplicate-ingredient'],
   [MealNameAlreadyInCatalogError, 409, 'meal-name-already-in-catalog'],

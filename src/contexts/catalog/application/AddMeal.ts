@@ -1,5 +1,6 @@
 import { IngredientId } from '../../shared-kernel/IngredientId.ts';
 import { Category } from '../domain/Category.ts';
+import { FixedSlotAvailability } from '../domain/FixedSlotAvailability.ts';
 import type { IngredientRepository } from '../domain/IngredientRepository.ts';
 import { IngredientsExist } from '../domain/IngredientsExist.ts';
 import { Meal } from '../domain/Meal.ts';
@@ -12,12 +13,14 @@ import { MealViews, type MealView } from './MealView.ts';
 export class AddMeal {
   private readonly meals: MealRepository;
   private readonly uniqueness: MealNameUniqueness;
+  private readonly fixedSlots: FixedSlotAvailability;
   private readonly ingredientsExist: IngredientsExist;
   private readonly views: MealViews;
 
   constructor(meals: MealRepository, ingredients: IngredientRepository) {
     this.meals = meals;
     this.uniqueness = new MealNameUniqueness(meals);
+    this.fixedSlots = new FixedSlotAvailability(meals);
     this.ingredientsExist = new IngredientsExist(ingredients);
     this.views = new MealViews(ingredients);
   }
@@ -36,6 +39,7 @@ export class AddMeal {
     });
     await this.ingredientsExist.ensureAll(meal.ingredientIds);
     await this.uniqueness.ensureAvailable(meal);
+    await this.fixedSlots.ensureAvailable(meal);
     await this.meals.save(meal);
     return this.views.one(meal);
   }

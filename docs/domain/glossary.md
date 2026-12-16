@@ -11,7 +11,8 @@ The single source of domain terms. Code, specs, tests and commits use the **Term
 | Meal | Plato | A dish that can fill a slot. Has a name, a category, ingredients, a placement, an optional announcement setting and an active flag. |
 | Category | Tipo | Colour tag of a meal: `green` (Verde · saludable), `blue` (Azul · equilibrado), `red` (Rojo · poco saludable). Visual only: no rule depends on it. |
 | Ingredient | Ingrediente | Something worth remembering to buy when its meal is in the menu. Not a recipe line: staples kept at home are left out. Entity in the closed ingredient list. |
-| Placement | Dónde puede ir | Where the generator may put a meal: allowed mealtimes, allowed weekdays, season and repeat gap. |
+| Placement | Dónde puede ir | Where the generator may put a meal: allowed mealtimes, allowed weekdays, season, repeat gap and whether the meal is fixed. |
+| Fixed meal | Todas las semanas | A meal that goes in the same slot every week: its placement has one weekday, one mealtime and repeat gap 1. One fixed meal per slot. Unlike a pinned slot, which holds for one week only. |
 | Season | Temporada | Months in which a meal may be generated. |
 | Repeat gap | No repetir hasta pasadas N semanas | How many weeks after being served a meal may be generated again. |
 | Announcement setting | Aviso | Optional per meal: kind (`defrost` Descongelar, `soak` Poner en remojo, `other` Otra cosa), lead time in hours before the slot, spoken text (default generated from kind, meal and day). |

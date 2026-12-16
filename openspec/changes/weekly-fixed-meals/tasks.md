@@ -4,11 +4,11 @@ Tests that prove a scenario carry its exact name.
 
 ## 1. Fixed meals in the catalog
 
-- [ ] 1.1 Glossary: add **Fixed meal** and update **Placement**; roadmap: add this change as row 12; verify the glossary matches the spec
-- [ ] 1.2 `fixed` in `Placement`, with `FixedMealNeedsOneSlotError` and `hasSameFixedSlotAs`; verify `Placement.test.ts` (the scenarios of "Fixed meal has one slot", "Default placement")
-- [ ] 1.3 Store `fixed` with migration `0005-fixed-meals.sql`; verify `MealRepository.test.ts` (first save and saving again) and `migrations.test.ts` (existing meals not fixed and still with their ingredients)
-- [ ] 1.4 `FixedSlotAvailability` in `AddMeal` and `EditMeal`; verify `EditMeal.test.ts` and `AddMeal.test.ts` (the scenarios of "One fixed meal per slot", saving a fixed meal again)
-- [ ] 1.5 `placement.fixed` and the two errors in the meals API; verify `meals.routes.test.ts`
+- [x] 1.1 Glossary: add **Fixed meal** and update **Placement**; roadmap: add this change as row 12; verify the glossary matches the spec
+- [x] 1.2 `fixed` in `Placement`, with `FixedMealNeedsOneSlotError` and `hasSameFixedSlotAs`; verify `Placement.test.ts` (the scenarios of "Fixed meal has one slot", "Default placement")
+- [x] 1.3 Store `fixed` with migration `0005-fixed-meals.sql`; verify `MealRepository.test.ts` (first save and saving again) and `migrations.test.ts` (existing meals not fixed and still with their ingredients)
+- [x] 1.4 `FixedSlotAvailability` in `AddMeal` and `EditMeal`; verify `EditMeal.test.ts` and `AddMeal.test.ts` (the scenarios of "One fixed meal per slot", saving a fixed meal again)
+- [x] 1.5 `placement.fixed` and the two errors in the meals API; verify `meals.routes.test.ts`
 
 ## 2. Generation puts them in their slot
 

@@ -10,6 +10,7 @@ export const placementSchema = z.object({
   weekdays: z.array(z.enum(weekdayValues)),
   season: z.array(z.int()),
   repeatGap: z.int(),
+  fixed: z.boolean(),
 });
 
 export { repeatGapValues };
@@ -48,6 +49,8 @@ export const mealErrorSchema = z.object({
     'mealtime-required',
     'weekday-required',
     'invalid-placement',
+    'fixed-meal-needs-one-slot',
+    'fixed-slot-taken',
     'ingredient-not-found',
     'duplicate-ingredient',
     'meal-name-already-in-catalog',

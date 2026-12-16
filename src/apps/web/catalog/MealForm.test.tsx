@@ -11,6 +11,7 @@ const dinnerOnFridays: Meal['placement'] = {
   weekdays: ['friday'],
   season: [11, 12],
   repeatGap: 3,
+  fixed: false,
 };
 
 const onion = { id: crypto.randomUUID(), name: 'Cebolla' };
@@ -216,6 +217,7 @@ describe('MealForm, Dónde puede ir', () => {
         weekdays: ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
         season: [1, 2, 12],
         repeatGap: 4,
+        fixed: false,
       },
     });
   });

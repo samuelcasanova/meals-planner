@@ -34,7 +34,7 @@ describe('/api/shopping-list', () => {
       name,
       category: 'green',
       ingredientIds: [ingredient.id],
-      placement: { mealtimes: ['lunch'], weekdays, season: [], repeatGap: 2 },
+      placement: { mealtimes: ['lunch'], weekdays, season: [], repeatGap: 2, fixed: false },
     });
     return { id: meal.id, ingredientId: ingredient.id };
   };

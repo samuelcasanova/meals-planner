@@ -6,7 +6,13 @@ import { Meal } from './Meal.ts';
 import { MealName } from './MealName.ts';
 import { Placement } from './Placement.ts';
 
-const dinnerOnFridays = Placement.from({ mealtimes: ['dinner'], weekdays: ['friday'], season: [1, 2], repeatGap: 4 });
+const dinnerOnFridays = Placement.from({
+  mealtimes: ['dinner'],
+  weekdays: ['friday'],
+  season: [1, 2],
+  repeatGap: 4,
+  fixed: false,
+});
 
 const onion = IngredientId.generate();
 const tomato = IngredientId.generate();

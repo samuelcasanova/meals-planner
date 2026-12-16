@@ -15,6 +15,7 @@ export interface MealView {
     weekdays: Weekday[];
     season: number[];
     repeatGap: number;
+    fixed: boolean;
   };
   active: boolean;
 }
@@ -38,7 +39,7 @@ export class MealViews {
 }
 
 function toMealView(meal: Meal, ingredientNames: ReadonlyMap<string, string>): MealView {
-  const { mealtimes, weekdays, season, repeatGap } = meal.placement;
+  const { mealtimes, weekdays, season, repeatGap, fixed } = meal.placement;
   return {
     id: meal.id.value,
     name: meal.name.value,
@@ -48,7 +49,7 @@ function toMealView(meal: Meal, ingredientNames: ReadonlyMap<string, string>): M
       if (name === undefined) throw new IngredientNotFoundError(value);
       return { id: value, name };
     }),
-    placement: { mealtimes: [...mealtimes], weekdays: [...weekdays], season: [...season], repeatGap },
+    placement: { mealtimes: [...mealtimes], weekdays: [...weekdays], season: [...season], repeatGap, fixed },
     active: meal.active,
   };
 }

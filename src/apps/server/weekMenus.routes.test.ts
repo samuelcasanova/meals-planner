@@ -57,7 +57,7 @@ describe('/api/week-menus', () => {
   });
 
   it('answers 200 with an unfilled slot when no meal fits it', async () => {
-    await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+    await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false });
 
     const response = await generate('2026-12-21');
 
@@ -70,7 +70,7 @@ describe('/api/week-menus', () => {
   describe('rule warnings', () => {
     it('shows a warning on a slot whose meal was edited in the catalog to break a rule', async () => {
       const paella = (
-        await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 })
+        await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false })
       ).json();
       await generate('2026-12-21');
       const sundayLunch = (menu: { slots: { date: string; mealtime: string }[] }) =>
@@ -84,7 +84,7 @@ describe('/api/week-menus', () => {
           name: 'Paella',
           category: 'green',
           ingredientIds: [],
-          placement: { mealtimes: ['dinner'], weekdays: ['sunday'], season: [], repeatGap: 2 },
+          placement: { mealtimes: ['dinner'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false },
         },
       });
       const after = (await server.inject('/api/week-menus/open')).json().next.menu;
@@ -112,6 +112,7 @@ describe('/api/week-menus', () => {
         weekdays: ['tuesday'],
         season: [],
         repeatGap: 2,
+        fixed: false,
       });
 
       const response = await replace(cocido.id, '2026-12-21', 'dinner');
@@ -125,7 +126,7 @@ describe('/api/week-menus', () => {
     });
 
     it('answers 409 meal-already-in-week for a meal in another slot', async () => {
-      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false });
       const menu = (await generate('2026-12-21')).json();
       const paella = slotOf(menu, '2026-12-27', 'lunch') as unknown as { meal: { id: string } };
 
@@ -136,7 +137,7 @@ describe('/api/week-menus', () => {
     });
 
     it('answers 409 meal-already-in-week for the meal the slot already holds', async () => {
-      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false });
       const menu = (await generate('2026-12-21')).json();
       const paella = slotOf(menu, '2026-12-27', 'lunch') as unknown as { meal: { id: string } };
 
@@ -172,7 +173,7 @@ describe('/api/week-menus', () => {
     });
 
     it('suggests meals that are not in the week, with their reasons', async () => {
-      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      await mealNamed('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false });
       await generate('2026-12-21');
       const tortilla = await mealNamed('Tortilla');
 
@@ -196,6 +197,7 @@ describe('/api/week-menus', () => {
         weekdays: ['sunday'],
         season: [],
         repeatGap: 2,
+        fixed: false,
       });
       await mealNamed('Tortilla');
 
@@ -252,8 +254,14 @@ describe('/api/week-menus', () => {
       server.inject({ method: 'POST', url: slotUrl('move', date, mealtime, week), payload: { to } });
     const slotOf = (menu: { slots: { date: string; mealtime: string }[] }, date: string, mealtime: string) =>
       menu.slots.find((slot) => slot.date === date && slot.mealtime === mealtime);
-    const paellaOnSundayLunch = { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 };
-    const tortillaOnMondayDinner = { mealtimes: ['dinner'], weekdays: ['monday'], season: [], repeatGap: 2 };
+    const paellaOnSundayLunch = { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false };
+    const tortillaOnMondayDinner = {
+      mealtimes: ['dinner'],
+      weekdays: ['monday'],
+      season: [],
+      repeatGap: 2,
+      fixed: false,
+    };
 
     beforeEach(async () => {
       await addMeal('Paella', paellaOnSundayLunch);
@@ -351,7 +359,7 @@ describe('/api/week-menus', () => {
       server.inject({ method: 'POST', url: `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}` });
 
     beforeEach(async () => {
-      await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false });
     });
 
     it('answers 404 week-menu-not-found for a week without a menu', async () => {
@@ -410,7 +418,7 @@ describe('/api/week-menus', () => {
       server.inject({ method: 'POST', url: `/api/week-menus/${week}/slots/${date}/${mealtime}/${action}` });
 
     beforeEach(async () => {
-      await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2 });
+      await addMeal('Paella', { mealtimes: ['lunch'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: false });
       await generate('2026-12-21');
     });
 
@@ -537,6 +545,7 @@ describe('/api/week-menus', () => {
       weekdays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
       season: [],
       repeatGap: 2,
+      fixed: false,
     };
     const lentejas = (await addMeal('Lentejas', everywhere)).json();
     await generate('2026-12-21');

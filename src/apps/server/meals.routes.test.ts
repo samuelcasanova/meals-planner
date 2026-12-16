@@ -6,9 +6,11 @@ const defaultPlacement = {
   weekdays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
   season: [],
   repeatGap: 2,
+  fixed: false,
 };
 
-const dinnerOnFridays = { mealtimes: ['dinner'], weekdays: ['friday'], season: [1, 2], repeatGap: 8 };
+const dinnerOnFridays = { mealtimes: ['dinner'], weekdays: ['friday'], season: [1, 2], repeatGap: 8, fixed: false };
+const fixedOnSundays = { mealtimes: ['dinner'], weekdays: ['sunday'], season: [], repeatGap: 1, fixed: true };
 
 describe('/api/meals', () => {
   let server: ReturnType<typeof buildTestServer>['server'];
@@ -61,6 +63,37 @@ describe('/api/meals', () => {
     expect(await list()).toEqual([]);
   });
 
+  it('adds a fixed meal and lists it as fixed', async () => {
+    const response = await add({ name: 'Pizza', category: 'red', placement: { ...fixedOnSundays, repeatGap: 4 } });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json().placement).toEqual(fixedOnSundays);
+    expect(await list()).toEqual([response.json()]);
+  });
+
+  it('answers 400 to a fixed meal with more than one slot', async () => {
+    const placement = { ...fixedOnSundays, weekdays: ['friday', 'sunday'] };
+
+    const response = await add({ name: 'Pizza', category: 'red', placement });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ code: 'fixed-meal-needs-one-slot', message: expect.any(String) });
+    expect(await list()).toEqual([]);
+  });
+
+  it.each(['adding', 'editing'])('answers 409 when %s a fixed meal into a taken slot', async (way) => {
+    await add({ name: 'Embutidos', category: 'red', placement: fixedOnSundays });
+    const pizza = { name: 'Pizza', category: 'red', ingredientIds: [], placement: fixedOnSundays };
+
+    const response =
+      way === 'adding'
+        ? await add(pizza)
+        : await edit((await add({ name: 'Pizza', category: 'red' })).json().id, pizza);
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ code: 'fixed-slot-taken', message: expect.stringContaining('Embutidos') });
+  });
+
   it('answers 409 to a name already in the catalog', async () => {
     await add({ name: 'Salmón', category: 'blue' });
 
@@ -74,6 +107,7 @@ describe('/api/meals', () => {
     { name: 'Paella' },
     { name: 'Paella', category: 'red', placement: { ...dinnerOnFridays, mealtimes: ['breakfast'] } },
     { name: 'Paella', category: 'red', placement: { ...dinnerOnFridays, repeatGap: 'two' } },
+    { name: 'Paella', category: 'red', placement: { ...dinnerOnFridays, fixed: undefined } },
   ])('answers 400 to a malformed body %o', async (payload) => {
     expect((await add(payload)).statusCode).toBe(400);
   });

@@ -23,7 +23,7 @@ describe('CatalogMealCatalog', () => {
     const paella = await add.run({
       name: 'Paella',
       category: 'red',
-      placement: { mealtimes: ['lunch'], weekdays: ['sunday'], season: [12], repeatGap: 3 },
+      placement: { mealtimes: ['lunch'], weekdays: ['sunday'], season: [12], repeatGap: 3, fixed: false },
     });
 
     const [entry] = await catalog.all();

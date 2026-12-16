@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DuplicateIngredientError } from '../domain/DuplicateIngredientError.ts';
+import { FixedSlotTakenError } from '../domain/FixedSlotTakenError.ts';
 import { IngredientNotFoundError } from '../domain/IngredientNotFoundError.ts';
 import { InvalidCategoryError } from '../domain/InvalidCategoryError.ts';
 import { MealNameAlreadyInCatalogError } from '../domain/MealNameAlreadyInCatalogError.ts';
@@ -15,6 +16,7 @@ const defaultPlacement = {
   weekdays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
   season: [],
   repeatGap: 2,
+  fixed: false,
 };
 
 describe('AddMeal', () => {
@@ -75,9 +77,23 @@ describe('AddMeal', () => {
   });
 
   it('adds a meal with the placement given', async () => {
-    const placement = { mealtimes: ['dinner'], weekdays: ['friday', 'saturday'], season: [6, 7, 8], repeatGap: 4 };
+    const placement = {
+      mealtimes: ['dinner'],
+      weekdays: ['friday', 'saturday'],
+      season: [6, 7, 8],
+      repeatGap: 4,
+      fixed: false,
+    };
 
     expect((await addMeal.run({ name: 'Gazpacho', category: 'green', placement })).placement).toEqual(placement);
+  });
+
+  it('rejects a fixed meal for a slot that another one has', async () => {
+    const placement = { mealtimes: ['dinner'], weekdays: ['friday'], season: [], repeatGap: 1, fixed: true };
+    await addMeal.run({ name: 'Embutidos', category: 'red', placement });
+
+    await expect(addMeal.run({ name: 'Pizza', category: 'red', placement })).rejects.toThrow(FixedSlotTakenError);
+    expect(await storedNames()).toEqual(['Embutidos']);
   });
 
   it.each([

@@ -16,9 +16,10 @@ interface MealRow {
   weekdays: string;
   season: string;
   repeat_gap: number;
+  fixed: number;
 }
 
-const columns = 'id, name, category, active, mealtimes, weekdays, season, repeat_gap';
+const columns = 'id, name, category, active, mealtimes, weekdays, season, repeat_gap, fixed';
 
 const toMeal = (row: MealRow, ingredientIds: string[]): Meal =>
   Meal.from({
@@ -32,6 +33,7 @@ const toMeal = (row: MealRow, ingredientIds: string[]): Meal =>
       weekdays: JSON.parse(row.weekdays),
       season: JSON.parse(row.season),
       repeatGap: row.repeat_gap,
+      fixed: row.fixed === 1,
     },
   });
 
@@ -44,8 +46,8 @@ export class SqliteMealRepository implements MealRepository {
 
   async save(meal: Meal): Promise<void> {
     const upsert = this.database.prepare(`
-      INSERT INTO meals (id, name, name_key, category, active, mealtimes, weekdays, season, repeat_gap)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO meals (id, name, name_key, category, active, mealtimes, weekdays, season, repeat_gap, fixed)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (id) DO UPDATE SET
         name = excluded.name,
         name_key = excluded.name_key,
@@ -54,7 +56,8 @@ export class SqliteMealRepository implements MealRepository {
         mealtimes = excluded.mealtimes,
         weekdays = excluded.weekdays,
         season = excluded.season,
-        repeat_gap = excluded.repeat_gap
+        repeat_gap = excluded.repeat_gap,
+        fixed = excluded.fixed
     `);
     const dropLinks = this.database.prepare('DELETE FROM meal_ingredients WHERE meal_id = ?');
     const addLink = this.database.prepare(
@@ -73,6 +76,7 @@ export class SqliteMealRepository implements MealRepository {
           JSON.stringify(placement.weekdays),
           JSON.stringify(placement.season),
           placement.repeatGap,
+          Number(placement.fixed),
         );
         dropLinks.run(meal.id.value);
         meal.ingredientIds.forEach((ingredientId, position) => {

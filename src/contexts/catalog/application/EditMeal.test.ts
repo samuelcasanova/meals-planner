@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DuplicateIngredientError } from '../domain/DuplicateIngredientError.ts';
+import { FixedMealNeedsOneSlotError } from '../domain/FixedMealNeedsOneSlotError.ts';
+import { FixedSlotTakenError } from '../domain/FixedSlotTakenError.ts';
 import { IngredientNotFoundError } from '../domain/IngredientNotFoundError.ts';
 import { InvalidCategoryError } from '../domain/InvalidCategoryError.ts';
 import { InvalidPlacementError } from '../domain/InvalidPlacementError.ts';
@@ -11,10 +13,11 @@ import { InMemoryIngredientRepository } from '../infrastructure/InMemoryIngredie
 import { InMemoryMealRepository } from '../infrastructure/InMemoryMealRepository.ts';
 import { AddIngredient } from './AddIngredient.ts';
 import { AddMeal } from './AddMeal.ts';
+import { DeactivateMeal } from './DeactivateMeal.ts';
 import { EditMeal } from './EditMeal.ts';
 import { ListMeals } from './ListMeals.ts';
 
-const dinnerOnFridays = { mealtimes: ['dinner'], weekdays: ['friday'], season: [11, 12], repeatGap: 3 };
+const dinnerOnFridays = { mealtimes: ['dinner'], weekdays: ['friday'], season: [11, 12], repeatGap: 3, fixed: false };
 
 describe('EditMeal', () => {
   let meals: InMemoryMealRepository;
@@ -98,5 +101,68 @@ describe('EditMeal', () => {
         placement: dinnerOnFridays,
       }),
     ).rejects.toThrow(MealNotFoundError);
+  });
+
+  describe('fixing a meal to a slot', () => {
+    const fixedTo = (mealtime: string, weekday: string) => ({
+      mealtimes: [mealtime],
+      weekdays: [weekday],
+      season: [],
+      repeatGap: 1,
+      fixed: true,
+    });
+    const addFixed = async (name: string, mealtime: string, weekday: string) =>
+      (await new AddMeal(meals, ingredients).run({ name, category: 'red', placement: fixedTo(mealtime, weekday) })).id;
+
+    it('Slot already has a fixed meal', async () => {
+      await addFixed('Embutidos', 'dinner', 'friday');
+      const before = await new ListMeals(meals, ingredients).run();
+
+      const fixing = edit({ placement: fixedTo('dinner', 'friday') });
+
+      await expect(fixing).rejects.toThrow(FixedSlotTakenError);
+      await expect(fixing).rejects.toThrow('"Embutidos"');
+      expect(await new ListMeals(meals, ingredients).run()).toEqual(before);
+    });
+
+    it('Lunch and dinner of one day with a fixed meal each', async () => {
+      await addFixed('Pizza', 'dinner', 'sunday');
+
+      await edit({ placement: fixedTo('lunch', 'sunday') });
+
+      const fixed = (await new ListMeals(meals, ingredients).run()).filter((meal) => meal.placement.fixed);
+      expect(fixed.map((meal) => meal.name)).toEqual(['Garbanzos', 'Pizza']);
+    });
+
+    it('Inactive fixed meal keeps its slot', async () => {
+      const id = await addFixed('Pizza', 'dinner', 'sunday');
+      await new DeactivateMeal(meals, ingredients).run({ id });
+
+      await expect(edit({ placement: fixedTo('dinner', 'sunday') })).rejects.toThrow('"Pizza"');
+    });
+
+    it('Slot free once its meal is no longer fixed', async () => {
+      const id = await addFixed('Pizza', 'dinner', 'sunday');
+      const unfixed = { ...fixedTo('dinner', 'sunday'), fixed: false };
+      await editMeal.run({ id, name: 'Pizza', category: 'red', ingredientIds: [], placement: unfixed });
+
+      const view = await edit({ placement: fixedTo('dinner', 'sunday') });
+
+      expect(view.placement).toEqual(fixedTo('dinner', 'sunday'));
+    });
+
+    it('saves a fixed meal again in its own slot', async () => {
+      await edit({ placement: fixedTo('dinner', 'sunday') });
+
+      const view = await edit({ name: 'Garbanzos fritos', placement: fixedTo('dinner', 'sunday') });
+
+      expect(view.name).toBe('Garbanzos fritos');
+    });
+
+    it('rejects fixing to more than one slot', async () => {
+      const placement = { ...fixedTo('dinner', 'friday'), weekdays: ['friday', 'sunday'] };
+
+      await expect(edit({ placement })).rejects.toThrow(FixedMealNeedsOneSlotError);
+    });
   });
 });

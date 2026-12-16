@@ -104,7 +104,7 @@ describe('GetShoppingList', () => {
       name: 'Lentejas',
       category: 'green',
       ingredientIds: [await ingredientId('Zanahoria')],
-      placement: { mealtimes: ['lunch'], weekdays: ['monday'], season: [], repeatGap: 2 },
+      placement: { mealtimes: ['lunch'], weekdays: ['monday'], season: [], repeatGap: 2, fixed: false },
     });
     await new DeleteIngredient(ingredients, meals).run({ id: await ingredientId('Chorizo') });
 

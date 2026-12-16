@@ -39,6 +39,15 @@ const dinnerOnFridaysInWinter = Placement.from({
   weekdays: ['friday'],
   season: [1, 2, 12],
   repeatGap: 8,
+  fixed: false,
+});
+
+const fixedToSundayDinner = Placement.from({
+  mealtimes: ['dinner'],
+  weekdays: ['sunday'],
+  season: [],
+  repeatGap: 1,
+  fixed: true,
 });
 
 let directory: string;
@@ -106,6 +115,20 @@ describe.each<[string, () => Repositories]>([
 
     expect(await repository.findAll()).toEqual([edited]);
     expect(await repository.findById(stored.id)).toEqual(edited);
+  });
+
+  it('keeps a meal fixed on the first save and when saved again', async () => {
+    const stored = meal('Pizza', fixedToSundayDinner);
+
+    await repository.save(stored);
+    expect(await repository.findById(stored.id)).toEqual(stored);
+
+    const unfixed = stored.edit({ ...stored, placement: Placement.default() });
+    await repository.save(unfixed);
+    expect(await repository.findById(stored.id)).toEqual(unfixed);
+
+    await repository.save(stored);
+    expect(await repository.findAll()).toEqual([stored]);
   });
 
   it('lists the ingredients of a meal with no ingredients as empty', async () => {
