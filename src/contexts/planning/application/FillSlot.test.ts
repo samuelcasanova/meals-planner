@@ -30,6 +30,7 @@ const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): Cat
     weekdays: [...weekdayValues],
     season: [],
     repeatGap: 1,
+    fixed: false,
     ...overrides,
   }),
 });
@@ -153,5 +154,20 @@ describe('EmptySlot and FillSlot', () => {
     const fill = new FillSlot(changeFor([lentejas], history), Math.random);
 
     await expect(fill.run(fridayInput)).rejects.toThrow(NoMealFitsError);
+  });
+
+  it('Slot of a fixed meal filled', async () => {
+    const pizza = entry('Pizza', { fixed: true, mealtimes: ['dinner'], weekdays: ['sunday'] });
+    const lentejas = entry('Lentejas');
+    await menus.save(WeekMenu.generate(WeekId.from('2026-12-14'), new Map()));
+    const history = {
+      isServed: async () => true,
+      lastServedBefore: async () => new Map([[pizza.meal.id.value, WeekId.from('2026-12-07')]]),
+    };
+    const sunday = { week: '2026-12-14', date: '2026-12-20', mealtime: 'dinner' } as const;
+
+    const view = await new FillSlot(changeFor([lentejas, pizza], history), Math.random).run(sunday);
+
+    expect(slotViewAt(view.slots, sunday)).toMatchObject({ meal: { name: 'Pizza' } });
   });
 });

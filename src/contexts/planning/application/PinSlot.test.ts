@@ -26,6 +26,7 @@ const catalog = new InMemoryMealCatalog([
       weekdays: [],
       season: [],
       repeatGap: 2,
+      fixed: false,
     }),
   },
 ]);

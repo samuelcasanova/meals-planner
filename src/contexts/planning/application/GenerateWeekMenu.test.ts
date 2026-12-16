@@ -13,6 +13,7 @@ import { InMemoryServedHistory } from '../infrastructure/InMemoryServedHistory.t
 import { InMemoryMealCatalog } from '../infrastructure/InMemoryMealCatalog.ts';
 import { InMemoryWeekMenuRepository } from '../infrastructure/InMemoryWeekMenuRepository.ts';
 import { GenerateWeekMenu } from './GenerateWeekMenu.ts';
+import { slotViewAt, type WeekMenuView } from './WeekMenuView.ts';
 
 const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): CatalogEntry => ({
   name,
@@ -24,6 +25,7 @@ const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): Cat
     weekdays: [...weekdayValues],
     season: [],
     repeatGap: 1,
+    fixed: false,
     ...overrides,
   }),
 });
@@ -139,5 +141,34 @@ describe('GenerateWeekMenu', () => {
 
     expect(view.slots.filter((slot) => slot.meal?.name === 'Lentejas')).toHaveLength(0);
     expect(view.slots.filter((slot) => slot.meal?.name === 'Tortilla')).toHaveLength(1);
+  });
+
+  describe('with a meal fixed to Sunday dinner', () => {
+    const week = WeekId.from('2026-12-21');
+    const sundayDinner = SlotRef.from('2026-12-27', 'dinner');
+    const wednesdayDinner = SlotRef.from('2026-12-23', 'dinner');
+    const pizza = entry('Pizza', { fixed: true, mealtimes: ['dinner'], weekdays: ['sunday'] });
+    const others = Array.from({ length: 30 }, (_, index) => entry(`Plato ${index}`));
+    const mealIn = (view: WeekMenuView, slot: SlotRef) => slotViewAt(view.slots, slot)?.meal?.name;
+    const regenerate = () => generator([pizza, ...others]).run({ week: week.value });
+
+    it('Fixed meal pinned in another slot', async () => {
+      await menus.save(WeekMenu.generate(week, new Map([[wednesdayDinner.key, pizza.meal.id]])).pin(wednesdayDinner));
+
+      const view = await regenerate();
+
+      expect(mealIn(view, wednesdayDinner)).toBe('Pizza');
+      expect(mealIn(view, sundayDinner)).toMatch(/^Plato /);
+    });
+
+    it('Another meal pinned in the slot of a fixed meal', async () => {
+      const tortilla = others[0]!;
+      await menus.save(WeekMenu.generate(week, new Map([[sundayDinner.key, tortilla.meal.id]])).pin(sundayDinner));
+
+      const view = await regenerate();
+
+      expect(mealIn(view, sundayDinner)).toBe(tortilla.name);
+      expect(view.slots.filter((slot) => slot.meal?.name === 'Pizza')).toHaveLength(0);
+    });
   });
 });

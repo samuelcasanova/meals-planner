@@ -29,6 +29,7 @@ const entry = (name: string, overrides: Partial<PlannableMealDetails> = {}): Cat
     weekdays: [...weekdayValues],
     season: [],
     repeatGap: 1,
+    fixed: false,
     ...overrides,
   }),
 });

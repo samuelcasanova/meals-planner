@@ -12,12 +12,14 @@ export interface PlannableMealDetails {
   weekdays: readonly Weekday[];
   season: readonly number[];
   repeatGap: number;
+  fixed: boolean;
 }
 
 export class PlannableMeal {
   readonly id: MealId;
   readonly active: boolean;
   readonly repeatGap: number;
+  readonly fixed: boolean;
   private readonly mealtimes: readonly Mealtime[];
   private readonly weekdays: readonly Weekday[];
   private readonly season: readonly number[];
@@ -26,6 +28,7 @@ export class PlannableMeal {
     this.id = details.id;
     this.active = details.active;
     this.repeatGap = details.repeatGap;
+    this.fixed = details.fixed;
     this.mealtimes = details.mealtimes;
     this.weekdays = details.weekdays;
     this.season = details.season;

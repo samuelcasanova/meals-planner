@@ -67,6 +67,18 @@ describe('/api/week-menus', () => {
     expect(slots.at(-2)).toMatchObject({ date: '2026-12-27', mealtime: 'lunch', state: 'meal' });
   });
 
+  it('puts a meal fixed through the catalog in its slot, with no rule warnings', async () => {
+    for (let index = 0; index < 20; index++) await addMeal(`Plato ${index}`);
+    await addMeal('Pizza', { mealtimes: ['dinner'], weekdays: ['sunday'], season: [], repeatGap: 2, fixed: true });
+
+    const slots: { date: string; mealtime: string }[] = (await generate('2026-12-21')).json().slots;
+
+    expect(slots.find((slot) => slot.date === '2026-12-27' && slot.mealtime === 'dinner')).toMatchObject({
+      meal: { name: 'Pizza' },
+      warnings: [],
+    });
+  });
+
   describe('rule warnings', () => {
     it('shows a warning on a slot whose meal was edited in the catalog to break a rule', async () => {
       const paella = (

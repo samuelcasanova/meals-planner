@@ -12,10 +12,10 @@ Tests that prove a scenario carry its exact name.
 
 ## 2. Generation puts them in their slot
 
-- [ ] 2.1 `fixed` in `PlannableMeal`, filled by `CatalogMealCatalog`; verify `CatalogMealCatalog.test.ts`
-- [ ] 2.2 `MenuGenerator` chooses the fixed candidate first; verify `MenuGenerator.test.ts` (served last week, out of season, inactive)
-- [ ] 2.3 Generating again and filling; verify `GenerateWeekMenu.test.ts` (the two pinned scenarios of "Fixed meal goes in its slot") and `FillSlot.test.ts` ("Slot of a fixed meal filled")
-- [ ] 2.4 From the catalog to the menu over HTTP; verify `weekMenus.routes.test.ts` (meal fixed through `/api/meals`, in its slot after generating, with no rule warnings)
+- [x] 2.1 `fixed` in `PlannableMeal`, filled by `CatalogMealCatalog`; verify `CatalogMealCatalog.test.ts`
+- [x] 2.2 `MenuGenerator` chooses the fixed candidate first; verify `MenuGenerator.test.ts` (served last week, out of season, inactive)
+- [x] 2.3 Generating again and filling; verify `GenerateWeekMenu.test.ts` (the two pinned scenarios of "Fixed meal goes in its slot") and `FillSlot.test.ts` ("Slot of a fixed meal filled")
+- [x] 2.4 From the catalog to the menu over HTTP; verify `weekMenus.routes.test.ts` (meal fixed through `/api/meals`, in its slot after generating, with no rule warnings)
 
 ## 3. Meal form and Platos list
 

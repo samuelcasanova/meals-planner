@@ -31,10 +31,10 @@ export class MenuGenerator {
       .map(({ slot }) => slot);
 
     for (const slot of fewestCandidatesFirst) {
-      const best = highestScore(
-        candidatesOf(slot),
-        (meal) => Math.min(weeksSince(meal, slot), longestRepeatGap) + random() * randomPart,
-      );
+      const candidates = candidatesOf(slot);
+      const best =
+        candidates.find((meal) => meal.fixed) ??
+        highestScore(candidates, (meal) => Math.min(weeksSince(meal, slot), longestRepeatGap) + random() * randomPart);
       if (best === undefined) continue;
       used.add(best.id.value);
       assignment.set(slot.key, best.id);

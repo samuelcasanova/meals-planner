@@ -14,6 +14,7 @@ function meal(overrides: Partial<PlannableMealDetails> = {}): PlannableMeal {
     weekdays: [...weekdayValues],
     season: [],
     repeatGap: 1,
+    fixed: false,
     ...overrides,
   });
 }
@@ -47,7 +48,7 @@ describe('PlannableMeal rule warnings', () => {
   });
 
   it('gives one warning for each broken rule', () => {
-    const cocido = meal({ mealtimes: ['dinner'], weekdays: ['tuesday'], season: [1], repeatGap: 3 });
+    const cocido = meal({ mealtimes: ['dinner'], weekdays: ['tuesday'], season: [1], repeatGap: 3, fixed: false });
 
     expect(cocido.findWarnings(mondayLunch, WeekId.from('2026-12-14'))).toEqual([
       'mealtime',

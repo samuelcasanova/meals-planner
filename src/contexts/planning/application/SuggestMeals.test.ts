@@ -25,6 +25,7 @@ const entry = (name: string, category: string, overrides: Partial<PlannableMealD
     weekdays: [...weekdayValues],
     season: [],
     repeatGap: 1,
+    fixed: false,
     ...overrides,
   }),
 });

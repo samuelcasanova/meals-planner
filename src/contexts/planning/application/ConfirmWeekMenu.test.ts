@@ -20,7 +20,15 @@ const catalog = new InMemoryMealCatalog([
   {
     name: 'Lentejas',
     category: 'green',
-    meal: PlannableMeal.from({ id: lentejas, active: true, mealtimes: [], weekdays: [], season: [], repeatGap: 2 }),
+    meal: PlannableMeal.from({
+      id: lentejas,
+      active: true,
+      mealtimes: [],
+      weekdays: [],
+      season: [],
+      repeatGap: 2,
+      fixed: false,
+    }),
   },
 ]);
 

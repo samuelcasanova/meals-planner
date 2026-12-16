@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MealId } from '../../shared-kernel/MealId.ts';
-import { weekdayValues } from '../../shared-kernel/Weekday.ts';
+import { weekdayValues, type Weekday } from '../../shared-kernel/Weekday.ts';
 import { SlotRef } from '../../shared-kernel/SlotRef.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import { mealtimeValues } from '../../shared-kernel/Mealtime.ts';
@@ -19,6 +19,7 @@ function meal(overrides: Partial<PlannableMealDetails> = {}): PlannableMeal {
     weekdays: [...weekdayValues],
     season: [],
     repeatGap: 1,
+    fixed: false,
     ...overrides,
   });
 }
@@ -204,5 +205,39 @@ describe('MenuGenerator served history', () => {
 
     expect(chosenFor([never, sevenWeeks], served, sequence(0.1, 0.1))).toBe(never.id);
     expect(chosenFor([sevenWeeks, never], served, sequence(0.1, 0.1))).toBe(never.id);
+  });
+});
+
+describe('MenuGenerator fixed meals', () => {
+  const sundayDinner = '2026-12-27 dinner';
+  const mondayDinner = '2026-12-21 dinner';
+  const fixedTo = (weekday: Weekday, overrides: Partial<PlannableMealDetails> = {}) =>
+    meal({ fixed: true, mealtimes: ['dinner'], weekdays: [weekday], ...overrides });
+  const lastWeek = (served: PlannableMeal) => new Map([[served.id.value, WeekId.from('2026-12-14')]]);
+
+  it('Fixed meal served last week chosen again', () => {
+    const pizza = fixedTo('sunday');
+
+    const chosen = generator.choose(slots, [...manyMeals(30), pizza], noneTaken, lastWeek(pizza), Math.random);
+
+    expect(chosen.get(sundayDinner)).toBe(pizza.id);
+  });
+
+  it('Fixed meal out of season', () => {
+    const gazpacho = fixedTo('monday', { season: [7] });
+
+    const chosen = generator.choose(slots, [gazpacho, ...manyMeals(30)], noneTaken, noneServed, Math.random);
+
+    expect(chosen.get(mondayDinner)).toBeDefined();
+    expect(chosen.get(mondayDinner)).not.toBe(gazpacho.id);
+  });
+
+  it('Inactive fixed meal not chosen', () => {
+    const pizza = fixedTo('sunday', { active: false });
+
+    const chosen = generator.choose(slots, [pizza, ...manyMeals(30)], noneTaken, noneServed, Math.random);
+
+    expect(chosen.get(sundayDinner)).toBeDefined();
+    expect(chosen.get(sundayDinner)).not.toBe(pizza.id);
   });
 });

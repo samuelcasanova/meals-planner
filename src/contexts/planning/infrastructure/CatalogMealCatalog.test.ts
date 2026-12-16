@@ -36,6 +36,23 @@ describe('CatalogMealCatalog', () => {
     expect(entry!.meal.fits(SlotRef.from('2027-01-03', 'lunch'), undefined)).toBe(false);
   });
 
+  it('tells which meals are fixed', async () => {
+    const { add, catalog } = setup();
+    await add.run({
+      name: 'Pizza',
+      category: 'red',
+      placement: { mealtimes: ['dinner'], weekdays: ['sunday'], season: [], repeatGap: 1, fixed: true },
+    });
+    await add.run({ name: 'Tortilla', category: 'green' });
+
+    const entries = await catalog.all();
+
+    expect(entries.map(({ name, meal }) => [name, meal.fixed])).toEqual([
+      ['Pizza', true],
+      ['Tortilla', false],
+    ]);
+  });
+
   it('includes inactive meals, which allow no slot', async () => {
     const { add, deactivate, catalog } = setup();
     const fabada = await add.run({ name: 'Fabada', category: 'red' });

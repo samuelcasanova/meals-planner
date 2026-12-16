@@ -37,6 +37,7 @@ describe('GetOpenWeekMenus', () => {
     weekdays: ['monday'],
     season: [],
     repeatGap: 2,
+    fixed: false,
     ...overrides,
   });
 
