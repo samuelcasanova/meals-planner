@@ -57,6 +57,13 @@ export class WeekNeeds {
     return new WeekNeeds(this.week, [...meals.values()]);
   }
 
+  clear(): WeekNeeds {
+    return new WeekNeeds(
+      this.week,
+      this.meals.map((meal) => ({ ...meal, cleared: true })),
+    );
+  }
+
   pendingMeals(): RecordedMeal[] {
     return this.meals.filter(({ cleared }) => !cleared);
   }

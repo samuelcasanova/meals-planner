@@ -15,11 +15,11 @@ Groups 1 and 2 each end with something usable on screen. Tests that prove a scen
 
 ## 2. Copy and clear
 
-- [ ] 2.1 `WeekNeeds.clear` and `ClearShoppingList`; verify `WeekNeeds.test.ts` and `ClearShoppingList.test.ts` (the scenarios of "Clear the shopping list")
-- [ ] 2.2 `POST /api/shopping-list/clear`; verify `shoppingList.routes.test.ts` (empty afterwards, still empty after a move)
-- [ ] 2.3 Copiar with its Copiado mark; verify `Compra.test.tsx` (mark kept after remounting, dropped when the ingredient leaves the list, message when copying fails)
-- [ ] 2.4 Vaciar lista with its dialog; verify `Compra.test.tsx` (count of ingredients not copied, none when all are, marks gone afterwards)
-- [ ] 2.5 Glossary: **Copy** marks the ingredient in that browser, **Clear list** keeps a meal cleared for its week; verify both match the spec
+- [x] 2.1 `WeekNeeds.clear` and `ClearShoppingList`; verify `WeekNeeds.test.ts` and `ClearShoppingList.test.ts` (the scenarios of "Clear the shopping list")
+- [x] 2.2 `POST /api/shopping-list/clear`; verify `shoppingList.routes.test.ts` (empty afterwards, still empty after a move)
+- [x] 2.3 Copiar with its Copiado mark; verify `Compra.test.tsx` (mark kept after remounting, dropped when the ingredient leaves the list, message when copying fails)
+- [x] 2.4 Vaciar lista with its dialog; verify `Compra.test.tsx` (count of ingredients not copied, none when all are, marks gone afterwards)
+- [x] 2.5 Glossary: **Copy** marks the ingredient in that browser, **Clear list** keeps a meal cleared for its week; verify both match the spec
 
 ## 3. Catch-up at start-up
 

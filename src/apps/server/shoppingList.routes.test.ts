@@ -16,7 +16,7 @@ describe('/api/shopping-list', () => {
   const post = async (url: string, payload?: object) => {
     const response = await server.inject({ method: 'POST', url, payload });
     expect(response.statusCode).toBeLessThan(300);
-    return response.json();
+    return response.body === '' ? undefined : response.json();
   };
 
   const addMeal = async (name: string, ingredientName: string, weekdays: string[]) => {
@@ -54,5 +54,17 @@ describe('/api/shopping-list', () => {
 
     await post(`${monday}/replace`, { mealId: tortilla.id });
     expect(await readList()).toEqual([{ id: tortilla.ingredientId, name: 'Huevos', meals: ['Tortilla'] }]);
+  });
+
+  it('is empty once cleared, and stays empty after the meal moves', async () => {
+    await addMeal('Lentejas', 'Chorizo', ['monday']);
+    await post(`/api/week-menus/${week}/generate`);
+    await post(`/api/week-menus/${week}/confirm`);
+
+    await post('/api/shopping-list/clear');
+    expect(await readList()).toEqual([]);
+
+    await post(`${monday}/move`, { to: { date: '2026-12-22', mealtime: 'lunch' } });
+    expect(await readList()).toEqual([]);
   });
 });

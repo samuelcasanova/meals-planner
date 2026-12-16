@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
+import { ClearList } from './ClearList.tsx';
 import styles from './Compra.module.css';
 import { fetchShoppingList, shoppingListQueryKey } from './shoppingListApi.ts';
+import { ShoppingRow } from './ShoppingRow.tsx';
+import { useCopiedIds } from './useCopiedIds.ts';
 
 export function Compra() {
   const shoppingList = useQuery({ queryKey: shoppingListQueryKey, queryFn: fetchShoppingList });
+  const { copiedIds, markCopied } = useCopiedIds(shoppingList.data);
 
   return (
     <>
@@ -12,15 +16,18 @@ export function Compra() {
       {shoppingList.data?.length === 0 && <p className={styles.empty}>No hay nada que comprar.</p>}
       {!!shoppingList.data?.length && (
         <ul className={styles.list} aria-label="Lista de la compra">
-          {shoppingList.data.map(({ id, name, meals }) => (
-            <li key={id} className={styles.row}>
-              <div className={styles.text}>
-                <span className={styles.name}>{name}</span>
-                <span className={styles.meals}>{meals.join(', ')}</span>
-              </div>
-            </li>
+          {shoppingList.data.map((ingredient) => (
+            <ShoppingRow
+              key={ingredient.id}
+              ingredient={ingredient}
+              isCopied={copiedIds.includes(ingredient.id)}
+              onCopied={() => markCopied(ingredient.id)}
+            />
           ))}
         </ul>
+      )}
+      {!!shoppingList.data?.length && (
+        <ClearList notCopied={shoppingList.data.filter(({ id }) => !copiedIds.includes(id)).length} />
       )}
     </>
   );

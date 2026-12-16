@@ -119,4 +119,20 @@ describe('WeekNeeds', () => {
 
     expect(needs.meals).toHaveLength(1);
   });
+
+  it('marks every recorded meal as cleared', () => {
+    const recorded = nothingRecorded.reconcile({
+      slots: [
+        { date: thursday, mealId: lentejas },
+        { date: saturday, mealId: tortilla },
+      ],
+      ingredientsOf,
+      today: monday,
+    });
+
+    const cleared = recorded.clear();
+
+    expect(cleared.meals.map((meal) => meal.cleared)).toEqual([true, true]);
+    expect(cleared.pendingMeals()).toEqual([]);
+  });
 });
