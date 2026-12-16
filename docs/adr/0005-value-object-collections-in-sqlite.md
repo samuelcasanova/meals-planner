@@ -28,6 +28,7 @@ A meal now holds collections: placement (mealtimes, weekdays, months) and its in
 - Foreign keys: to `meals` with `ON DELETE CASCADE`, to `ingredients` with `ON DELETE RESTRICT`.
 - Considered: a JSON array of ids. Nothing in the database would then stop a deleted ingredient from being referenced.
 - Why the split: a value without identity goes in JSON; a reference to another aggregate goes in a table the database can check.
+- Exception: a reference to another context's aggregate goes in JSON, because the database must not check it ([ADR 0012](0012-week-needs-aggregate.md)).
 - `save` replaces a meal's rows in one transaction. `node:sqlite` enforces foreign keys by default, and a repository test proves it.
 
 ## Consequences

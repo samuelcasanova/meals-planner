@@ -23,3 +23,12 @@ test('Menú is the start page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Menú semanal' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Semana siguiente' })).toBeVisible();
 });
+
+test('Compra shows the shopping list', async ({ page }) => {
+  await page.goto('/compra');
+
+  await expect(page.getByRole('heading', { name: 'Lista de la compra' })).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'Lista de la compra' }).or(page.getByText('No hay nada que comprar.')),
+  ).toBeVisible();
+});
