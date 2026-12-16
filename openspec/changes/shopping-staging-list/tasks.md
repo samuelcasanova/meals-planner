@@ -23,10 +23,10 @@ Groups 1 and 2 each end with something usable on screen. Tests that prove a scen
 
 ## 3. Catch-up at start-up
 
-- [ ] 3.1 `ListOpenConfirmedMenus` in Planning; verify `ListOpenConfirmedMenus.test.ts` (drafts and past weeks left out, same slots as the events)
-- [ ] 3.2 `RecoverMissedChanges` with the `ConfirmedMenus` port and its adapter; verify `RecoverMissedChanges.test.ts` (the scenarios of "Missed menu changes are recovered", over Planning's real use case)
-- [ ] 3.3 Run it in `onReady`; verify `shoppingList.routes.test.ts` (menu confirmed before the server is built, and a failure logged with the server still answering)
-- [ ] 3.4 Context map: Week needs aggregate, Planning → Shopping start-up query, Shopping reads names when the list is read; verify it matches the design
+- [x] 3.1 `ListOpenConfirmedMenus` in Planning; verify `ListOpenConfirmedMenus.test.ts` (drafts and past weeks left out, same slots as the events)
+- [x] 3.2 `RecoverMissedChanges` with the `ConfirmedMenus` port and its adapter; verify `RecoverMissedChanges.test.ts` (the scenarios of "Missed menu changes are recovered", over Planning's real use case)
+- [x] 3.3 Run it in `onReady`; verify `shoppingList.routes.test.ts` (menu confirmed before the server is built, and a failure logged with the server still answering)
+- [x] 3.4 Context map: Week needs aggregate, Planning → Shopping start-up query, Shopping reads names when the list is read; verify it matches the design
 
 ## 4. Close and release
 

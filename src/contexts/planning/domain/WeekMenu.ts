@@ -156,6 +156,14 @@ export class WeekMenu {
       : undefined;
   }
 
+  eventSlots(): EventSlot[] {
+    return this.slots.map(({ ref }) => ({
+      date: ref.date,
+      mealtime: ref.mealtime,
+      mealId: this.mealAt(ref)?.value ?? null,
+    }));
+  }
+
   slotsToGenerate(): SlotRef[] {
     return this.slots.filter(({ state }) => isRegenerated(state)).map(({ ref }) => ref);
   }
@@ -164,14 +172,6 @@ export class WeekMenu {
     return new Set(
       this.slots.flatMap(({ state }) => (state.kind === 'meal' && state.pinned ? [state.mealId.value] : [])),
     );
-  }
-
-  private eventSlots(): EventSlot[] {
-    return this.slots.map(({ ref }) => ({
-      date: ref.date,
-      mealtime: ref.mealtime,
-      mealId: this.mealAt(ref)?.value ?? null,
-    }));
   }
 
   private holdsDifferentMealsThan(other: WeekMenu): boolean {

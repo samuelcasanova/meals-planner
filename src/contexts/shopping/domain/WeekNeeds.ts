@@ -19,7 +19,7 @@ export interface PlannedMeal {
   mealId: MealId;
 }
 
-export interface ConfirmedMenu {
+export interface MenuToReconcile {
   slots: readonly PlannedMeal[];
   ingredientsOf: (mealId: MealId) => readonly IngredientId[];
   today: string;
@@ -43,7 +43,7 @@ export class WeekNeeds {
     return new WeekNeeds(WeekId.from(stored.week), meals);
   }
 
-  reconcile({ slots, ingredientsOf, today }: ConfirmedMenu): WeekNeeds {
+  reconcile({ slots, ingredientsOf, today }: MenuToReconcile): WeekNeeds {
     const onMenu = new Set(slots.map(({ mealId }) => mealId.value));
     const meals = new Map(
       this.meals

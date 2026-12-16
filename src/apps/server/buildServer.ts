@@ -8,13 +8,16 @@ import { SqliteMealRepository } from '../../contexts/catalog/infrastructure/Sqli
 import type { Clock } from '../../contexts/planning/domain/Clock.ts';
 import { CatalogMealCatalog } from '../../contexts/planning/infrastructure/CatalogMealCatalog.ts';
 import { FindMealUse } from '../../contexts/planning/application/FindMealUse.ts';
+import { ListOpenConfirmedMenus } from '../../contexts/planning/application/ListOpenConfirmedMenus.ts';
 import { PlanningMealUsage } from '../../contexts/planning/infrastructure/PlanningMealUsage.ts';
 import { SqliteServedHistory } from '../../contexts/planning/infrastructure/SqliteServedHistory.ts';
 import { SqliteWeekMenuRepository } from '../../contexts/planning/infrastructure/SqliteWeekMenuRepository.ts';
 import { SystemClock } from '../../contexts/planning/infrastructure/SystemClock.ts';
 import type { WeekMenuEvent } from '../../contexts/planning/domain/WeekMenuEvent.ts';
 import { ReconcileWeekNeeds } from '../../contexts/shopping/application/ReconcileWeekNeeds.ts';
+import { RecoverMissedChanges } from '../../contexts/shopping/application/RecoverMissedChanges.ts';
 import { CatalogShoppingCatalog } from '../../contexts/shopping/infrastructure/CatalogShoppingCatalog.ts';
+import { PlanningConfirmedMenus } from '../../contexts/shopping/infrastructure/PlanningConfirmedMenus.ts';
 import { SqliteWeekNeedsRepository } from '../../contexts/shopping/infrastructure/SqliteWeekNeedsRepository.ts';
 import { InProcessEventBus } from '../../platform/events/InProcessEventBus.ts';
 import { healthRoutes } from './healthRoutes.ts';
@@ -62,6 +65,17 @@ export function buildServer({
   const shoppingCatalog = new CatalogShoppingCatalog(listMeals, new ListIngredients(ingredients));
   const reconcileWeekNeeds = new ReconcileWeekNeeds(needs, shoppingCatalog, clock);
   events.subscribe((event) => reconcileWeekNeeds.run(event));
+  const recoverMissedChanges = new RecoverMissedChanges(
+    new PlanningConfirmedMenus(new ListOpenConfirmedMenus(menus, clock)),
+    reconcileWeekNeeds,
+  );
+  server.addHook('onReady', async () => {
+    try {
+      await recoverMissedChanges.run();
+    } catch (error) {
+      server.log.error({ err: error }, 'Recovering missed menu changes failed');
+    }
+  });
   eventHandlers.forEach((handler) => events.subscribe(handler));
   server.register(weekMenuRoutes, { menus, catalog, clock, history, random, publisher: events });
   server.register(shoppingListRoutes, { needs, catalog: shoppingCatalog });

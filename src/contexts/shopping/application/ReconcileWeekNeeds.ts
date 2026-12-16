@@ -1,14 +1,10 @@
 import { MealId } from '../../shared-kernel/MealId.ts';
 import { WeekId } from '../../shared-kernel/WeekId.ts';
 import type { Clock } from '../domain/Clock.ts';
+import type { ConfirmedMenu } from '../domain/ConfirmedMenus.ts';
 import { MealMissingFromCatalogError } from '../domain/MealMissingFromCatalogError.ts';
 import type { ShoppingCatalog } from '../domain/ShoppingCatalog.ts';
 import type { WeekNeedsRepository } from '../domain/WeekNeedsRepository.ts';
-
-export interface ReconcileWeekNeedsInput {
-  week: string;
-  slots: readonly { date: string; mealId: string | null }[];
-}
 
 export class ReconcileWeekNeeds {
   private readonly needs: WeekNeedsRepository;
@@ -21,7 +17,7 @@ export class ReconcileWeekNeeds {
     this.clock = clock;
   }
 
-  async run({ week, slots }: ReconcileWeekNeedsInput): Promise<void> {
+  async run({ week, slots }: ConfirmedMenu): Promise<void> {
     const meals = new Map((await this.catalog.listMeals()).map((meal) => [meal.id.value, meal]));
     const recorded = await this.needs.findByWeek(WeekId.from(week));
     const reconciled = recorded.reconcile({
