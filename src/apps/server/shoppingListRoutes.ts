@@ -1,9 +1,9 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
+import { z } from 'zod';
 import { ClearShoppingList } from '../../contexts/shopping/application/ClearShoppingList.ts';
 import { GetShoppingList } from '../../contexts/shopping/application/GetShoppingList.ts';
 import type { ShoppingCatalog } from '../../contexts/shopping/domain/ShoppingCatalog.ts';
 import type { WeekNeedsRepository } from '../../contexts/shopping/domain/WeekNeedsRepository.ts';
-import { z } from 'zod';
 import { shoppingListSchema } from '../contracts/shoppingList.ts';
 
 export const shoppingListRoutes: FastifyPluginAsyncZod<{

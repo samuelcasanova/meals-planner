@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import type { NeededIngredient } from '../../contracts/shoppingList.ts';
 import styles from './Compra.module.css';
 
@@ -9,12 +9,18 @@ interface ShoppingRowProps {
 }
 
 export function ShoppingRow({ ingredient: { name, meals }, isCopied, onCopied }: ShoppingRowProps) {
-  const copying = useMutation({
-    mutationFn: async () => navigator.clipboard.writeText(name),
-    networkMode: 'always',
-    onSuccess: onCopied,
-  });
+  const [hasFailed, setHasFailed] = useState(false);
   const action = isCopied ? 'Copiado' : 'Copiar';
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(name);
+      setHasFailed(false);
+      onCopied();
+    } catch {
+      setHasFailed(true);
+    }
+  };
 
   return (
     <li className={styles.row}>
@@ -26,11 +32,11 @@ export function ShoppingRow({ ingredient: { name, meals }, isCopied, onCopied }:
         type="button"
         className={isCopied ? styles.copied : styles.copy}
         aria-label={`${action} ${name}`}
-        onClick={() => copying.mutate()}
+        onClick={copy}
       >
         {action}
       </button>
-      {copying.isError && (
+      {hasFailed && (
         <p role="alert" className={styles.rowError}>
           No se pudo copiar. Mantén pulsado el nombre para copiarlo.
         </p>

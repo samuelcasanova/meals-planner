@@ -15,19 +15,19 @@ export function Compra() {
       {shoppingList.isError && <p role="alert">No se pudo cargar la lista de la compra.</p>}
       {shoppingList.data?.length === 0 && <p className={styles.empty}>No hay nada que comprar.</p>}
       {!!shoppingList.data?.length && (
-        <ul className={styles.list} aria-label="Lista de la compra">
-          {shoppingList.data.map((ingredient) => (
-            <ShoppingRow
-              key={ingredient.id}
-              ingredient={ingredient}
-              isCopied={copiedIds.includes(ingredient.id)}
-              onCopied={() => markCopied(ingredient.id)}
-            />
-          ))}
-        </ul>
-      )}
-      {!!shoppingList.data?.length && (
-        <ClearList notCopied={shoppingList.data.filter(({ id }) => !copiedIds.includes(id)).length} />
+        <>
+          <ul className={styles.list} aria-label="Lista de la compra">
+            {shoppingList.data.map((ingredient) => (
+              <ShoppingRow
+                key={ingredient.id}
+                ingredient={ingredient}
+                isCopied={copiedIds.includes(ingredient.id)}
+                onCopied={() => markCopied(ingredient.id)}
+              />
+            ))}
+          </ul>
+          <ClearList notCopied={shoppingList.data.filter(({ id }) => !copiedIds.includes(id)).length} />
+        </>
       )}
     </>
   );

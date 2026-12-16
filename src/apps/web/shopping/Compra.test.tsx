@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NeededIngredient } from '../../contracts/shoppingList.ts';
@@ -63,6 +63,18 @@ describe('Compra', () => {
       expect(await navigator.clipboard.readText()).toBe('Cebolla');
       expect((await screen.findByRole('button', { name: 'Copiado Cebolla' })).textContent).toBe('Copiado');
       expect(screen.getByRole('button', { name: 'Copiar Chorizo' })).toBeDefined();
+    });
+
+    it('copies within the tap itself, as iOS Safari requires', async () => {
+      userEvent.setup();
+      const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+      renderCompra(serving(() => [cebolla]));
+      const button = await screen.findByRole('button', { name: 'Copiar Cebolla' });
+
+      fireEvent.click(button);
+
+      expect(writeText).toHaveBeenCalledWith('Cebolla');
+      await screen.findByRole('button', { name: 'Copiado Cebolla' });
     });
 
     it('keeps the mark after the screen is opened again', async () => {
