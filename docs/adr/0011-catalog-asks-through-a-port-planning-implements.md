@@ -5,7 +5,7 @@
 
 ## Context
 
-Deleting a meal is allowed only when Planning has no use for it. Until now Planning depended on Catalog and never the other way round; this is the first time Catalog needs an answer from Planning. Design: [planning-confirm](../../openspec/changes/planning-confirm/design.md).
+Deleting a meal is allowed only when Planning has no use for it. Until now Planning depended on Catalog and never the other way round; this is the first time Catalog needs an answer from Planning. Design: [planning-confirm](../../openspec/changes/archive/2026-12-16-planning-confirm/design.md).
 
 ## Decision
 

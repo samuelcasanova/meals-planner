@@ -129,3 +129,12 @@ was. Filling a slot that holds a meal SHALL be rejected.
 - **GIVEN** the next week's Monday lunch holds "Lentejas"
 - **WHEN** that slot is filled
 - **THEN** filling is rejected because the slot already holds a meal
+
+### Requirement: Only a draft can be generated again
+The system SHALL reject generating a week whose menu is confirmed, and SHALL leave that menu unchanged.
+
+#### Scenario: Confirmed menu cannot be generated again
+- **GIVEN** the next week's menu is confirmed
+- **WHEN** the next week's menu is generated again
+- **THEN** generation is rejected because the menu is already confirmed
+- **AND** every slot holds what it held before

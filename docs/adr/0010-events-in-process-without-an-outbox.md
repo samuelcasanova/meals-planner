@@ -5,7 +5,7 @@
 
 ## Context
 
-Confirming a week menu, and changing a confirmed one, must tell other contexts. Shopping (row 8) is the first reader. Design: [planning-confirm](../../openspec/changes/planning-confirm/design.md).
+Confirming a week menu, and changing a confirmed one, must tell other contexts. Shopping (row 8) is the first reader. Design: [planning-confirm](../../openspec/changes/archive/2026-12-16-planning-confirm/design.md).
 
 ## Decision
 
