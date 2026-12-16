@@ -41,7 +41,7 @@ Groups 1, 2 and 4 each end with something usable on screen. Tests that prove a s
 
 ## 5. Release
 
-- [ ] 5.1 Roadmap: move the confirmed slots view from row 7 to row 10; verify only row 10 mentions it
+- [x] 5.1 Roadmap: move the confirmed slots view from row 7 to row 10; verify only row 10 mentions it
 - [ ] 5.2 Bump the version, tag `v0.7.0`, deploy, run the smoke test; verify on the deployed app that a confirmed menu shows Confirmado and a never-served meal can be deleted
 
 ## Workflow follow-up

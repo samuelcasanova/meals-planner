@@ -14,10 +14,10 @@ Decisions behind the order: [interview-outcome.md](inputs/interview-outcome.md).
 | 4 | `catalog-seed-import` | Catalog | One-off import of `seed/meals.json` into an empty catalog | Archived 2026-12-14 |
 | 5 | `planning-generate-draft` | Planning | Week menu, generate the next week's draft obeying the generation rules, pinned and empty slots | Archived 2026-12-15 |
 | 6 | `planning-edit-menu` | Planning | Replace with suggestions and search, move (swap), rule warnings | Archived 2026-12-15 |
-| 7 | `planning-confirm` | Planning | Confirm, served history, publish `MenuConfirmed` / `ConfirmedMenuChanged`, confirmed slots view, delete a never-served meal | Planned |
+| 7 | `planning-confirm` | Planning | Confirm, served history, publish `MenuConfirmed` / `ConfirmedMenuChanged`, delete a never-served meal | Planned |
 | 8 | `shopping-staging-list` | Shopping | Ingredient needs from confirmed menus, per-ingredient copy, clear list | Planned |
 | 9 | `announcements-speaker` | Catalog, Announcements | Per-meal announcement setting, "Probar" through Home Assistant | Planned |
-| 10 | `announcements-scheduling` | Announcements | Minute worker, deliveries (sent/failed), Avisos screen | Planned |
+| 10 | `announcements-scheduling` | Announcements | Confirmed slots view, minute worker, deliveries (sent/failed), Avisos screen | Planned |
 
 ## After the MVP
 
