@@ -71,6 +71,7 @@ Terms and boundaries shared by several services belong in the context repo, not 
 | All lasting documentation in `docs/`, only work in progress elsewhere | It survives a change of tool | Trying |
 | A test has the exact name of its scenario, and a check finds scenarios without one | Specs and tests drift apart unnoticed | Trying |
 | The glossary says what a word means, the spec says what the rule is | The same rule in both had already become contradictory | Trying |
+| In review, break each new rule on purpose and check that a test fails | A test passed whatever the code did, and reading it had not shown it | Trying |
 
 The scenario check would be written in each repo's own test stack; it only compares names in Markdown and test files.
 

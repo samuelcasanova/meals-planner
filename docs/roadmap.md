@@ -24,4 +24,4 @@ Decisions behind the order: [interview-outcome.md](inputs/interview-outcome.md).
 | # | Change | Context | Scope | Status |
 |---|---|---|---|---|
 | 11 | `shopping-todo-sync` | Shopping | Microsoft To Do integration (Graph, anti-corruption layer), ingredient destinations (~7 lists), list grouped by destination | Deferred |
-| 12 | `weekly-fixed-meals` | Catalog, Planning | Meals fixed to one slot every week | In progress |
+| 12 | `weekly-fixed-meals` | Catalog, Planning | Meals fixed to one slot every week | Archived 2026-12-16 |

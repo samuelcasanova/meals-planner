@@ -5,7 +5,7 @@
 
 ## Context
 
-Some meals go in the same slot every week, and the score works against a meal served the week before. Design: [weekly-fixed-meals](../../openspec/changes/weekly-fixed-meals/design.md).
+Some meals go in the same slot every week, and the score works against a meal served the week before. Design: [weekly-fixed-meals](../../openspec/changes/archive/2026-12-16-weekly-fixed-meals/design.md).
 
 ## Decision
 

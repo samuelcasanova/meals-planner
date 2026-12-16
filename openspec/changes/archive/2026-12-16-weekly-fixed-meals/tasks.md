@@ -25,7 +25,7 @@ Tests that prove a scenario carry its exact name.
 
 ## 4. Close and release
 
-- [ ] 4.1 Bump the version, tag `v0.9.0`, deploy, run the smoke test; verify on the deployed app that Pizza and Embutidos, once fixed, are in their slots after generating
+- [x] 4.1 Bump the version, tag `v0.9.0`, deploy, run the smoke test; verify on the deployed app that Pizza and Embutidos, once fixed, are in their slots after generating
 - [x] 4.2 Write `docs/adr/0013-fixed-meals-are-part-of-placement.md`; verify it lists the options and why one won
 
 ## Workflow follow-up
