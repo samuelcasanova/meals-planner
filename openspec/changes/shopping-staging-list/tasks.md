@@ -4,14 +4,14 @@ Groups 1 and 2 each end with something usable on screen. Tests that prove a scen
 
 ## 1. Shopping list from confirmed menus
 
-- [ ] 1.1 Glossary: add **Week needs**, and **Ingredient need** covers days from today and current names; verify both match the spec
-- [ ] 1.2 `WeekNeeds.reconcile`; verify `WeekNeeds.test.ts` (a meal recorded once, pending dropped when it leaves the menu, days gone by, same result when repeated, meal without ingredients)
-- [ ] 1.3 `WeekNeedsRepository`, in memory and SQLite, with its migration; verify `WeekNeedsRepository.test.ts` against both (first save, saving again, only weeks with something pending)
-- [ ] 1.4 `ReconcileWeekNeeds` with the `ShoppingCatalog` and `Clock` ports; verify `ReconcileWeekNeeds.test.ts` (the scenarios of "Needs of a confirmed menu" and "Pending needs follow the confirmed menu", and "Meal edited after confirming")
-- [ ] 1.5 `GetShoppingList`; verify `GetShoppingList.test.ts` (the scenarios of "Shopping list", "Renamed ingredient on the shopping list" and "Deleted ingredient leaves the shopping list")
-- [ ] 1.6 `CatalogShoppingCatalog` over `ListMeals` and `ListIngredients`; verify `CatalogShoppingCatalog.test.ts` and `architecture.test.ts`
-- [ ] 1.7 Subscribe to the event bus and add `GET /api/shopping-list`; verify `shoppingList.routes.test.ts` (confirm a menu, then replace a meal, over HTTP)
-- [ ] 1.8 Compra section with the list and its empty and error states; verify `Compra.test.tsx` and `App.test.tsx` (Menú, Compra, Platos)
+- [x] 1.1 Glossary: add **Week needs**, and **Ingredient need** covers days from today and current names; verify both match the spec
+- [x] 1.2 `WeekNeeds.reconcile`; verify `WeekNeeds.test.ts` (a meal recorded once, pending dropped when it leaves the menu, days gone by, same result when repeated, meal without ingredients)
+- [x] 1.3 `WeekNeedsRepository`, in memory and SQLite, with its migration; verify `WeekNeedsRepository.test.ts` against both (first save, saving again, only weeks with something pending)
+- [x] 1.4 `ReconcileWeekNeeds` with the `ShoppingCatalog` and `Clock` ports; verify `ReconcileWeekNeeds.test.ts` (the scenarios of "Needs of a confirmed menu" and "Pending needs follow the confirmed menu", and "Meal edited after confirming")
+- [x] 1.5 `GetShoppingList`; verify `GetShoppingList.test.ts` (the scenarios of "Shopping list", "Renamed ingredient on the shopping list" and "Deleted ingredient leaves the shopping list")
+- [x] 1.6 `CatalogShoppingCatalog` over `ListMeals` and `ListIngredients`; verify `CatalogShoppingCatalog.test.ts` and `architecture.test.ts`
+- [x] 1.7 Subscribe to the event bus and add `GET /api/shopping-list`; verify `shoppingList.routes.test.ts` (confirm a menu, then replace a meal, over HTTP)
+- [x] 1.8 Compra section with the list and its empty and error states; verify `Compra.test.tsx` and `App.test.tsx` (Menú, Compra, Platos)
 
 ## 2. Copy and clear
 

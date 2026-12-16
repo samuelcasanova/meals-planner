@@ -7,7 +7,7 @@ import { App } from './App.tsx';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('App', () => {
-  it('lands on Menú for an unknown path and offers Menú and Platos', async () => {
+  it('lands on Menú for an unknown path and offers Menú, Compra and Platos', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
@@ -27,6 +27,6 @@ describe('App', () => {
     );
 
     expect(await screen.findByRole('heading', { name: 'Menú semanal' })).toBeTruthy();
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Menú', 'Platos']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Menú', 'Compra', 'Platos']);
   });
 });
