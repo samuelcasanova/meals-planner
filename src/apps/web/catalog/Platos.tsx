@@ -1,16 +1,24 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { mealSchema } from '../../contracts/meals.ts';
+import { mealSchema, type Placement } from '../../contracts/meals.ts';
 import { describeMealtimes } from '../shared/mealtimes.ts';
 import { useDebouncedValue } from '../shared/useDebouncedValue.ts';
 import { categoryLabels } from '../shared/categories.ts';
-import { fetchMeals, mealListQueryKey, type MealFilter } from './mealsApi.ts';
+import { describeSlot } from './calendarLabels.ts';
+import { fetchMeals, mealListQueryKey, wholeCatalog, type MealFilter } from './mealsApi.ts';
 import styles from './CatalogScreen.module.css';
 
 const searchDelayInMilliseconds = 300;
-const everything: MealFilter = { search: '' };
 const categories = mealSchema.shape.category.options;
+
+const describePlacement = ({ fixed, mealtimes, weekdays }: Placement): string => {
+  const [mealtime] = mealtimes;
+  const [weekday] = weekdays;
+  return fixed && mealtime && weekday
+    ? `${describeSlot(weekday, mealtime)} · todas las semanas`
+    : describeMealtimes(mealtimes);
+};
 
 export function Platos() {
   const [text, setText] = useState('');
@@ -21,7 +29,7 @@ export function Platos() {
     queryFn: () => fetchMeals(filter),
     placeholderData: keepPreviousData,
   });
-  const catalog = useQuery({ queryKey: mealListQueryKey(everything), queryFn: () => fetchMeals(everything) });
+  const catalog = useQuery({ queryKey: mealListQueryKey(wholeCatalog), queryFn: () => fetchMeals(wholeCatalog) });
 
   return (
     <>
@@ -81,9 +89,7 @@ export function Platos() {
                 <span aria-hidden="true" className={`${styles.dot} ${styles[meal.category]}`} />
                 <span className={styles.text}>
                   <span className={styles.name}>{meal.name}</span>
-                  <span className={styles.detail}>
-                    {meal.active ? describeMealtimes(meal.placement.mealtimes) : 'Inactivo'}
-                  </span>
+                  <span className={styles.detail}>{meal.active ? describePlacement(meal.placement) : 'Inactivo'}</span>
                 </span>
                 <span className={styles.category}>{categoryLabels[meal.category]}</span>
               </Link>

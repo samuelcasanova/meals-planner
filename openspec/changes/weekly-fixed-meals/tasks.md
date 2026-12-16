@@ -19,9 +19,9 @@ Tests that prove a scenario carry its exact name.
 
 ## 3. Meal form and Platos list
 
-- [ ] 3.1 "Todas las semanas" in `PlacementFields`, with one day and one mealtime; verify `MealForm.test.tsx` (several values cleared, a single one kept, gap hidden, unticking, sentence with and without a season)
-- [ ] 3.2 Message naming the meal that has the slot, and messages for a missing day or mealtime; verify `MealForm.test.tsx` (shown on choosing, not for the meal being edited, shown after a 409)
-- [ ] 3.3 Slot of each fixed meal in Platos; verify `Platos.test.tsx` (fixed, and fixed but inactive)
+- [x] 3.1 "Todas las semanas" in `PlacementFields`, with one day and one mealtime; verify `MealForm.test.tsx` (several values cleared, a single one kept, gap hidden, unticking, sentence with and without a season)
+- [x] 3.2 Message naming the meal that has the slot, and messages for a missing day or mealtime; verify `MealForm.test.tsx` (shown on choosing, not for the meal being edited, shown after a 409)
+- [x] 3.3 Slot of each fixed meal in Platos; verify `Platos.test.tsx` (fixed, and fixed but inactive)
 
 ## 4. Close and release
 

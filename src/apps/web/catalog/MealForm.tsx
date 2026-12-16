@@ -12,12 +12,13 @@ import styles from './CatalogForm.module.css';
 import screenStyles from './CatalogScreen.module.css';
 import { categoryDescriptions, categoryLabels } from '../shared/categories.ts';
 import { MealRejectedError } from './MealRejectedError.ts';
-import { addMeal, editMeal, fetchMeal, mealsQueryKey } from './mealsApi.ts';
+import { addMeal, editMeal, fetchMeal, mealListQueryKey, mealsQueryKey, wholeCatalog } from './mealsApi.ts';
 import { ActiveSwitch } from './ActiveSwitch.tsx';
 import { CreateIngredientDialog } from './CreateIngredientDialog.tsx';
 import { DeleteMealSection } from './DeleteMealSection.tsx';
 import { IngredientPicker } from './IngredientPicker.tsx';
 import { draftOf, PlacementFields, placementOf } from './PlacementFields.tsx';
+import { useFixedSlotHolder } from './useFixedSlotHolder.ts';
 
 type MealDraft = Pick<Meal, 'name' | 'category' | 'ingredients' | 'placement'>;
 
@@ -31,8 +32,16 @@ const rejectionMessages: Partial<Record<MealErrorCode, string>> = {
   'meal-not-found': 'Ese plato ya no está en el catálogo.',
 };
 
-const messageFor = (error: Error) =>
-  (error instanceof MealRejectedError && error.code && rejectionMessages[error.code]) || 'No se pudo guardar el plato.';
+const weeklyRejectionMessages: typeof rejectionMessages = {
+  ...rejectionMessages,
+  'mealtime-required': 'Elige comida o cena.',
+  'weekday-required': 'Elige un día.',
+};
+
+const messageFor = (error: Error, { placement }: EditMealRequest) => {
+  const messages = placement.fixed ? weeklyRejectionMessages : rejectionMessages;
+  return (error instanceof MealRejectedError && error.code && messages[error.code]) || 'No se pudo guardar el plato.';
+};
 
 export function MealForm() {
   const { id } = useParams();
@@ -55,7 +64,7 @@ export function MealForm() {
       {id === undefined && <MealFields initial={newMeal} save={addMeal} />}
       {id !== undefined && stored.data && (
         <>
-          <MealFields key={id} initial={stored.data} save={(meal) => editMeal(id, meal)} />
+          <MealFields key={id} id={id} initial={stored.data} save={(meal) => editMeal(id, meal)} />
           <DeleteMealSection id={id} />
         </>
       )}
@@ -63,12 +72,19 @@ export function MealForm() {
   );
 }
 
-function MealFields({ initial, save }: { initial: MealDraft; save: (meal: EditMealRequest) => Promise<void> }) {
+interface MealFieldsProps {
+  id?: string;
+  initial: MealDraft;
+  save: (meal: EditMealRequest) => Promise<void>;
+}
+
+function MealFields({ id, initial, save }: MealFieldsProps) {
   const [name, setName] = useState(initial.name);
   const [category, setCategory] = useState(initial.category);
   const [ingredients, setIngredients] = useState(initial.ingredients);
   const [ingredientToCreate, setIngredientToCreate] = useState<string>();
   const [placement, setPlacement] = useState(draftOf(initial.placement));
+  const takenBy = useFixedSlotHolder(placement, id);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const saving = useMutation({
@@ -76,6 +92,11 @@ function MealFields({ initial, save }: { initial: MealDraft; save: (meal: EditMe
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: mealsQueryKey });
       await navigate('/platos');
+    },
+    onError: async (error) => {
+      if (error instanceof MealRejectedError && error.code === 'fixed-slot-taken') {
+        await queryClient.invalidateQueries({ queryKey: mealListQueryKey(wholeCatalog) });
+      }
     },
   });
   const ids = { plato: useId(), category: useId(), ingredients: useId(), placement: useId() };
@@ -139,11 +160,11 @@ function MealFields({ initial, save }: { initial: MealDraft; save: (meal: EditMe
           <h2 id={ids.placement} className={styles.sectionTitle}>
             Dónde puede ir
           </h2>
-          <PlacementFields placement={placement} onChange={setPlacement} />
+          <PlacementFields placement={placement} takenBy={takenBy} onChange={setPlacement} />
         </section>
         {saving.isError && (
           <p role="alert" className={styles.error}>
-            {messageFor(saving.error)}
+            {messageFor(saving.error, saving.variables)}
           </p>
         )}
         <div className={styles.actions}>

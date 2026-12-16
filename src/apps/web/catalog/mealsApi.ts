@@ -15,6 +15,8 @@ export interface MealFilter {
   category?: Meal['category'];
 }
 
+export const wholeCatalog: MealFilter = { search: '' };
+
 export const mealListQueryKey = ({ search, category }: MealFilter) => [...mealsQueryKey, 'list', search, category];
 
 export async function fetchMeals({ search, category }: MealFilter): Promise<Meal[]> {

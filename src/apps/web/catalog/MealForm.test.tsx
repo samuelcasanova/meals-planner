@@ -245,6 +245,162 @@ describe('MealForm, Dónde puede ir', () => {
   });
 });
 
+describe('MealForm, Todas las semanas', () => {
+  const weekly = () => screen.getByRole<HTMLInputElement>('checkbox', { name: 'Todas las semanas' });
+  const radio = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name });
+  const checked = (names: string[]) => names.filter((name) => radio(name).checked);
+
+  async function openNewMeal() {
+    const rendered = renderAt('/platos/nuevo', () => Response.json(lentils, { status: 201 }));
+    await rendered.user.type(nameField(), 'Pizza');
+    return rendered;
+  }
+
+  it('asks for one mealtime and one day, choosing none when the meal allowed several', async () => {
+    const { user } = await openNewMeal();
+
+    await user.click(weekly());
+
+    expect(screen.getByRole('radiogroup', { name: 'Comida o cena' })).toBeDefined();
+    expect(screen.getByRole('radiogroup', { name: 'Día' })).toBeDefined();
+    expect(checked(['Comida', 'Cena'])).toEqual([]);
+    expect(checked(days)).toEqual([]);
+  });
+
+  it('keeps a mealtime or day that was the only one', async () => {
+    const { user } = await openNewMeal();
+    await user.click(screen.getByRole('button', { name: 'Comida' }));
+
+    await user.click(weekly());
+
+    expect(checked(['Comida', 'Cena'])).toEqual(['Cena']);
+    expect(checked(days)).toEqual([]);
+  });
+
+  it('hides the repeat gap', async () => {
+    const { user } = await openNewMeal();
+
+    await user.click(weekly());
+
+    expect(screen.queryByRole('combobox', { name: 'No repetir hasta pasadas' })).toBeNull();
+  });
+
+  it('keeps the chosen day and mealtime when unticked', async () => {
+    const { user } = await openNewMeal();
+    await user.click(weekly());
+    await user.click(radio('Cena'));
+    await user.click(radio('Domingo'));
+
+    await user.click(weekly());
+
+    expect(pressed(['Comida', 'Cena'])).toEqual(['Cena']);
+    expect(pressed(days)).toEqual(['Domingo']);
+    expect(gapSelect().value).toBe('2');
+  });
+
+  it('says where the meal goes once both are chosen, and saves it as fixed', async () => {
+    const { saved, user } = await openNewMeal();
+    await user.click(weekly());
+    await user.click(radio('Cena'));
+    expect(screen.queryByText(/^Sale todas las semanas/)).toBeNull();
+
+    await user.click(radio('Lunes'));
+    await user.click(radio('Domingo'));
+
+    expect(screen.getByText('Sale todas las semanas: domingo, cena.')).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('heading', { name: 'Platos' });
+    expect(saved[0]?.body).toMatchObject({
+      placement: { mealtimes: ['dinner'], weekdays: ['sunday'], fixed: true },
+    });
+  });
+
+  it('says that a meal with a season goes every week of it', async () => {
+    const { user } = await openNewMeal();
+    await user.click(screen.getByRole('button', { name: 'Enero' }));
+    await user.click(weekly());
+    await user.click(radio('Cena'));
+    await user.click(radio('Lunes'));
+
+    expect(screen.getByText('Sale todas las semanas de su temporada: lunes, cena.')).toBeDefined();
+  });
+
+  const cold: Meal = {
+    ...lentils,
+    id: crypto.randomUUID(),
+    name: 'Embutidos',
+    placement: { mealtimes: ['dinner'], weekdays: ['friday'], season: [], repeatGap: 1, fixed: true },
+  };
+  const taken = 'El viernes en la cena ya sale Embutidos todas las semanas.';
+  const catalogWith = (listed: () => Meal[]) => (url: string) => {
+    if (url === '/api/ingredients') return Response.json(listedIngredients);
+    return url === '/api/meals' ? Response.json(listed()) : Response.json(cold);
+  };
+
+  async function chooseFridayDinner(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(weekly());
+    await user.click(radio('Cena'));
+    await user.click(radio('Viernes'));
+  }
+
+  it('names the meal that already has the slot, as soon as it is chosen', async () => {
+    const { user } = renderAt(
+      '/platos/nuevo',
+      undefined,
+      catalogWith(() => [lentils, cold]),
+    );
+
+    await chooseFridayDinner(user);
+
+    expect(await screen.findByText(taken)).toBeDefined();
+    expect(screen.queryByText(/^Sale todas las semanas/)).toBeNull();
+  });
+
+  it('does not count the meal being edited', async () => {
+    renderAt(
+      `/platos/${cold.id}`,
+      undefined,
+      catalogWith(() => [cold]),
+    );
+
+    expect(await screen.findByText('Sale todas las semanas: viernes, cena.')).toBeDefined();
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/meals'));
+    expect(screen.queryByText(/ya sale/)).toBeNull();
+  });
+
+  it('names the meal that took the slot after a rejected save', async () => {
+    let listed: Meal[] = [];
+    const { user } = renderAt(
+      '/platos/nuevo',
+      () => {
+        listed = [cold];
+        return rejection('fixed-slot-taken', 409)();
+      },
+      catalogWith(() => listed),
+    );
+    await user.type(nameField(), 'Pizza');
+    await chooseFridayDinner(user);
+    await screen.findByText('Sale todas las semanas: viernes, cena.');
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText(taken)).toBeDefined();
+  });
+
+  it.each([
+    [rejection('mealtime-required', 400), 'Elige comida o cena.'],
+    [rejection('weekday-required', 400), 'Elige un día.'],
+  ])('asks for one when a weekly meal is missing its slot (%#)', async (answer, message) => {
+    const { user } = renderAt('/platos/nuevo', answer);
+    await user.type(nameField(), 'Pizza');
+    await user.click(weekly());
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+  });
+});
+
 describe('MealForm, ingredient picker', () => {
   const picker = () => screen.getByRole('combobox', { name: 'Añadir ingrediente' });
   const offered = () =>

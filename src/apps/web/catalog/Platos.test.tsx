@@ -50,6 +50,21 @@ describe('Platos', () => {
     ]);
   });
 
+  it('shows the slot of a meal that goes there every week, and Inactivo over it', async () => {
+    const weekly = (name: string): Meal => ({
+      ...meal(name, 'red'),
+      placement: { ...defaultPlacement, mealtimes: ['dinner'], weekdays: ['sunday'], repeatGap: 1, fixed: true },
+    });
+    renderPlatos(Response.json([weekly('Pizza'), { ...weekly('Tortilla'), active: false }]));
+
+    const rows = within(await screen.findByRole('list', { name: 'Lista de platos' })).getAllByRole('listitem');
+
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'PizzaDomingo, cena · todas las semanasRojo',
+      'TortillaInactivoRojo',
+    ]);
+  });
+
   it('links each meal to its Editar plato screen', async () => {
     const lentils = meal('Lentejas', 'green');
     renderPlatos(Response.json([lentils]));
