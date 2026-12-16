@@ -15,7 +15,7 @@ Decisions behind the order: [interview-outcome.md](inputs/interview-outcome.md).
 | 5 | `planning-generate-draft` | Planning | Week menu, generate the next week's draft obeying the generation rules, pinned and empty slots | Archived 2026-12-15 |
 | 6 | `planning-edit-menu` | Planning | Replace with suggestions and search, move (swap), rule warnings | Archived 2026-12-15 |
 | 7 | `planning-confirm` | Planning | Confirm, served history, publish `MenuConfirmed` / `ConfirmedMenuChanged`, delete a never-served meal | Archived 2026-12-16 |
-| 8 | `shopping-staging-list` | Shopping | Ingredient needs from confirmed menus, per-ingredient copy, clear list | Planned |
+| 8 | `shopping-staging-list` | Shopping | Ingredient needs from confirmed menus, per-ingredient copy, clear list | Archived 2026-12-16 |
 | 9 | `announcements-speaker` | Catalog, Announcements | Per-meal announcement setting, "Probar" through Home Assistant | Planned |
 | 10 | `announcements-scheduling` | Announcements | Confirmed slots view, minute worker, deliveries (sent/failed), Avisos screen | Planned |
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-Shopping records what confirmed menus need. A meal's ingredients must be recorded once per week, keep what they were when recorded, and stay cleared once bought. Design: [shopping-staging-list](../../openspec/changes/shopping-staging-list/design.md).
+Shopping records what confirmed menus need. A meal's ingredients must be recorded once per week, keep what they were when recorded, and stay cleared once bought. Design: [shopping-staging-list](../../openspec/changes/archive/2026-12-16-shopping-staging-list/design.md).
 
 ## Decision
 

@@ -32,7 +32,7 @@ Groups 1 and 2 each end with something usable on screen. Tests that prove a scen
 
 - [x] 4.1 Write `docs/adr/0012-week-needs-aggregate.md` and note the exception in ADR 0005; verify it lists the options and why one won
 - [x] 4.2 Smoke test opens Compra without writing; verify `npm run smoke` against a local server
-- [ ] 4.3 Bump the version, tag `v0.8.0`, deploy, run the smoke test; verify on a phone, over HTTPS, that Copiar pastes into To Do and the mark is still there on return
+- [x] 4.3 Bump the version, tag `v0.8.0`, deploy, run the smoke test; verify on a phone, over HTTPS, that Copiar pastes into To Do and the mark is still there on return
 
 ## Workflow follow-up
 
